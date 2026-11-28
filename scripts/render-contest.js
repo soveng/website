@@ -10,6 +10,10 @@ export function generateContest({ write, layout, escape: e }) {
   const date = value => new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   });
+  const cohortStartDay = new Date(`${cohort.startDate}T00:00:00Z`).getUTCDate();
+  const cohortEndDate = new Date(`${cohort.endDate}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).replace(/ (\d{4})$/, ', $1');
   const amount = value => Number(value.replaceAll(',', ''));
   const total = previous.prizes.reduce((sum, [, value]) => sum + amount(value), 0).toLocaleString('en-US');
   const deadline = `<time datetime="${e(contest.deadline)}">${e(date(contest.deadline))}</time>`;
@@ -31,11 +35,11 @@ export function generateContest({ write, layout, escape: e }) {
       <header class="swag-hero design-contest-hero">
         <div>
           <p class="section-index">${e(contest.cohort)} / Design contest</p>
-          <h1 id="design-contest-title">Design the<br>next <em>SovEng<br>t-shirt.</em></h1>
+          <h1 id="design-contest-title">Design the<br>next <em>SovEng<br>t-shirt</em></h1>
           <p class="content-lead">Give ${e(cohort.name)} something to wear. Win up to a million sats.</p>
           <a class="apply-button" href="#enter-contest">How to enter</a>
           <p class="design-contest-deadline">Submit by ${deadline}.</p>
-          <p class="design-contest-cohort">${e(cohort.name)} · ${e(cohort.location)}<br>Cohort dates: <time datetime="${e(cohort.startDate)}">${e(date(cohort.startDate))}</time> to <time datetime="${e(cohort.endDate)}">${e(date(cohort.endDate))}</time></p>
+          <p class="design-contest-cohort">${e(cohort.name)} · ${e(cohort.location)}<br><time datetime="${e(cohort.startDate)}">${e(cohortStartDay)}</time> - <time datetime="${e(cohort.endDate)}">${e(cohortEndDate)}</time></p>
         </div>
         ${hero}
       </header>
@@ -48,19 +52,18 @@ export function generateContest({ write, layout, escape: e }) {
       </section>
 
       <section class="design-contest-brief" aria-labelledby="contest-brief-title">
-        <h2 id="contest-brief-title">The brief.</h2>
+        <h2 id="contest-brief-title">The brief</h2>
         <div class="prose">${contest.brief.map(paragraph => `<p>${e(paragraph)}</p>`).join('')}<p><a href="/swag/">See the shirts from past cohorts.</a></p></div>
       </section>
 
       <section class="design-contest-requirements" aria-labelledby="contest-requirements-title">
         <p class="section-index">Design requirements</p>
-        <h2 id="contest-requirements-title">Make it screen-printable.</h2>
+        <h2 id="contest-requirements-title">Make it screen-printable</h2>
         <ul>${contest.requirements.map(rule => `<li>${e(rule)}</li>`).join('')}</ul>
       </section>
 
       <section class="design-contest-submit" id="enter-contest" aria-labelledby="contest-submit-title">
-        <p class="section-index">Submit on Nostr</p>
-        <h2 id="contest-submit-title">Enter the contest.</h2>
+        <p class="section-index" id="contest-submit-title">Enter the contest</p>
         <div class="prose content-lead"><p>Post your t-shirt mockup on Nostr with <a href="${e(previous.source.sovEngUrl)}">#SovEng</a> or tag ${account}. Include a link to your print-ready artwork files.</p></div>
         <a class="apply-button" href="${e(previous.source.sovereignEngineeringUrl)}">Find us on Nostr</a>
         <p class="design-contest-deadline">Submit by ${deadline}.</p>
