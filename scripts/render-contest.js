@@ -10,10 +10,11 @@ export function generateContest({ write, layout, escape: e }) {
   const date = value => new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   });
-  const cohortStartDay = new Date(`${cohort.startDate}T00:00:00Z`).getUTCDate();
-  const cohortEndDate = new Date(`${cohort.endDate}T00:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-  }).replace(/ (\d{4})$/, ', $1');
+  const cohortStartDate = new Date(`${cohort.startDate}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'long', day: 'numeric', timeZone: 'UTC',
+  });
+  const cohortEndDay = new Date(`${cohort.endDate}T00:00:00Z`).getUTCDate();
+  const cohortYear = new Date(`${cohort.endDate}T00:00:00Z`).getUTCFullYear();
   const amount = value => Number(value.replaceAll(',', ''));
   const total = previous.prizes.reduce((sum, [, value]) => sum + amount(value), 0).toLocaleString('en-US');
   const deadline = `<time datetime="${e(contest.deadline)}">${e(date(contest.deadline))}</time>`;
@@ -39,7 +40,7 @@ export function generateContest({ write, layout, escape: e }) {
           <p class="content-lead">Give ${e(cohort.name)} something to wear. Win up to a million sats.</p>
           <a class="apply-button" href="#enter-contest">How to enter</a>
           <p class="design-contest-deadline">Submit by ${deadline}.</p>
-          <p class="design-contest-cohort">${e(cohort.name)} · ${e(cohort.location)}<br><time datetime="${e(cohort.startDate)}">${e(cohortStartDay)}</time> - <time datetime="${e(cohort.endDate)}">${e(cohortEndDate)}</time></p>
+          <p class="design-contest-cohort">${e(cohort.name)} · ${e(cohort.location)}<br><time datetime="${e(cohort.startDate)}">${e(cohortStartDate)}</time> - <time datetime="${e(cohort.endDate)}">${e(cohortEndDay)}, ${e(cohortYear)}</time></p>
         </div>
         ${hero}
       </header>
