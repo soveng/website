@@ -64,7 +64,7 @@ function art(path, image) {
       .replace(/<svg[^>]*>/, '<svg x="590" y="100" width="650" height="500" viewBox="170 20 1000 880">');
     return `${mountainArt}<rect x="590" y="100" width="650" height="90" fill="url(#fade-down)"/><rect x="590" y="550" width="650" height="50" fill="url(#fade-up)"/><rect x="580" y="100" width="250" height="500" fill="url(#fade)"/>`;
   }
-  if (path === '/swag/') {
+  if (path === '/swag/' || path === '/sec-09-contest/') {
     return `<g transform="translate(795 205)"><path d="M80 0 L30 22 L-30 92 L22 132 L52 98 V300 H258 V98 L288 132 L340 92 L280 22 L230 0 Q155 66 80 0Z" fill="#20201c" stroke="#ba9c84" stroke-width="2"/><image x="120" y="100" width="70" height="82" href="${brandmark}"/></g>`;
   }
   if (path === '/books/') {
@@ -89,14 +89,15 @@ function art(path, image) {
 }
 export function socialPreview(title, description, path, image) {
   const mountain = path === '/mountain/';
+  const contest = path === '/sec-09-contest/' ? JSON.parse(readFileSync('content/sec-09-contest.json', 'utf8')) : null;
   const home = path === '/';
   const episode = path.startsWith('/podcast/') && path !== '/podcast/';
   const chapter = mountain ? parse(readFileSync('content/mountain.md','utf8').split('---')[1]).chapters[0] : null;
   const cardTitle = home ? 'Build the tools. Ship the future.' : mountain ? chapter.title : title.replace(/ — No Solutions$/, '');
   const explicitLines = path === '/loop/' ? ['The Weekly', 'Loop'] : home ? ['Build the tools.', 'Ship the future.'] : mountain ? chapter.title.split(/(?<=\.)\s+/) : null;
   const {lines,size} = fitTitle(cardTitle, explicitLines, episode);
-  const label = home ? 'SIX WEEKS / MADEIRA' : mountain ? chapter.day.toUpperCase() : episode ? 'NO SOLUTIONS / DIALOGUES' : path === '/podcast/' ? 'FREE-FLOWING DIALOGUES' : path.startsWith('/projects/') ? 'PROJECTS / OPEN BUILDING BLOCKS' : 'SOVEREIGN ENGINEERING / THE DETAILS';
-  const subtitle = home ? 'A program to ship something real.' : mountain ? 'A week of dialogue. 24 hours to build.' : path.startsWith('/podcast/') ? 'Walking towards a better internet.' : path.startsWith('/projects/') ? 'Explore the work. Connect the ideas.' : 'The program, the people, and what to expect.';
+  const label = home ? 'SIX WEEKS / MADEIRA' : mountain ? chapter.day.toUpperCase() : contest ? `${contest.cohort} / T-SHIRT DESIGN CONTEST` : episode ? 'NO SOLUTIONS / DIALOGUES' : path === '/podcast/' ? 'FREE-FLOWING DIALOGUES' : path.startsWith('/projects/') ? 'PROJECTS / OPEN BUILDING BLOCKS' : 'SOVEREIGN ENGINEERING / THE DETAILS';
+  const subtitle = home ? 'A program to ship something real.' : mountain ? 'A week of dialogue. 24 hours to build.' : contest ? `Submit on Nostr by ${new Date(`${contest.deadline}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.` : path.startsWith('/podcast/') ? 'Walking towards a better internet.' : path.startsWith('/projects/') ? 'Explore the work. Connect the ideas.' : 'The program, the people, and what to expect.';
   const episodeNumber = episode ? path.match(/^\/podcast\/(\d+)-/)?.[1] : null;
   const footer = episodeNumber !== null && episodeNumber !== undefined ? `NOSOLUTIONS.SHOW/${Number(episodeNumber)}` : path === '/podcast/' ? 'NOSOLUTIONS.SHOW' : 'THINK TOGETHER. BUILD TOGETHER.';
   const background = mountain ? '#102529' : '#080808';
