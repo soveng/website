@@ -1,0 +1,19 @@
+{
+  "title": "SEC-09 t-shirt design contest",
+  "description": "Design the SEC-09 t-shirt for 21 Days of FIPS and win up to 1,000,000 sats. Submit on Nostr by January 7, 2027.",
+  "cohort": "SEC-09",
+  "deadline": "2027-01-07",
+  "heroImage": null,
+  "heroAlt": "SEC-09 t-shirt design contest artwork",
+  "brief": [
+    "Every cohort gets a shirt. Help us make the one for SEC-09.",
+    "21 Days of FIPS brings Sovereign Engineering back to Madeira for three weeks of work on an encrypted peer-to-peer mesh. Take that as inspiration, or go somewhere else entirely.",
+    "The theme is open. Make something fun, serious, or weird that works on a real t-shirt."
+  ],
+  "requirements": [
+    "Design for silk screen printing. Use bold shapes and no more than four solid spot colors. Each ink color must be separable.",
+    "Avoid gradients, semi-transparent effects, and very fine detail.",
+    "Supply vector artwork in AI, EPS, SVG, or vector PDF. Convert text to outlines and keep your editable source files.",
+    "Provide separate artwork for each print location, with the intended print dimensions. Show placement in your t-shirt mockup."
+  ]
+}
