@@ -11,9 +11,10 @@
     "The theme is open. Make something fun, serious, or weird that works on a real t-shirt."
   ],
   "requirements": [
-    "Design for silk screen printing. Use bold shapes and no more than four solid spot colors. Each ink color must be separable.",
-    "Avoid gradients, semi-transparent effects, and very fine detail.",
-    "Supply vector artwork in AI, EPS, SVG, or vector PDF. Convert text to outlines and keep your editable source files.",
-    "Provide separate artwork for each print location, with the intended print dimensions. Show placement in your t-shirt mockup."
+    "Design for silk screen printing. For this contest, use no more than four solid spot colors, with each ink color kept separate and clearly identified.",
+    "Use bold shapes and solid fills. Avoid gradients, semi-transparent effects, very fine lines, and tiny gaps.",
+    "Supply actual vector artwork in AI, EPS, SVG, or PDF. Embedding a JPG or PNG in one of these formats does not make it vector artwork.",
+    "Convert text to outlines and keep your editable source files.",
+    "Provide artwork at its intended print dimensions in a separate file for each print location. Include a t-shirt mockup showing placement and garment color. Keep any unprinted background transparent."
   ]
 }
