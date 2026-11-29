@@ -760,7 +760,6 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .design-contest-brief { display:grid; grid-template-columns:1fr 2.4fr; gap:7vw; padding:80px 0; }
 .design-contest-shirt { width:min(240px,100%); margin-top:32px; }
 .design-contest-shirt img { width:100%; height:auto; }
-.design-contest-shirt figcaption { margin-top:16px; color:var(--dim); text-align:center; }
 .design-contest-brief .prose { color:var(--dim); font-size:22px; }
 .design-contest-brief .prose p:first-child { color:var(--bone); }
 .design-contest-brief .prose p:last-child { margin-bottom:0; }

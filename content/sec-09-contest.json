@@ -1,12 +1,12 @@
 {
-  "title": "Dress the mesh | SEC-09 t-shirt contest",
-  "description": "Dress the mesh. Design the shirt for SEC-09's 21 Days of FIPS cohort and win up to 1,000,000 sats. Enter on Nostr by January 7, 2027.",
+  "title": "Dress the Mesh | SEC-09 T-shirt Contest",
+  "description": "Design the SEC-09 shirt and win up to a million sats.",
   "heading": "Dress the",
-  "headingAccent": "mesh",
+  "headingAccent": "Mesh",
   "lead": "FIPS has packet routing covered. You handle the wardrobe. Design the SEC-09 shirt and win up to a million sats.",
   "cohort": "SEC-09",
   "deadline": "2027-01-07",
-  "heroImage": "/images/contest/sec-09-contest-page-hero.webp",
+  "heroImage": "/images/contest/sec-09-contest-page-hero-final.webp",
   "heroAlt": "Two pigeons wearing Nostr key bands behind a t-shirt-shaped mesh. We're the network now.",
   "brief": [
     "FIPS already handles peer discovery. SEC-09 brings the human peers to Madeira for three weeks of work on the mesh. Design a shirt that helps them find each other away from the keyboard.",

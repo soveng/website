@@ -1,4 +1,5 @@
 import { creationLoopArt } from './render-creation-loop.js';
+import assert from 'node:assert/strict';
 import { weeklyLoopArt } from './render-weekly-loop.js';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -64,7 +65,10 @@ function art(path, image) {
       .replace(/<svg[^>]*>/, '<svg x="590" y="100" width="650" height="500" viewBox="170 20 1000 880">');
     return `${mountainArt}<rect x="590" y="100" width="650" height="90" fill="url(#fade-down)"/><rect x="590" y="550" width="650" height="50" fill="url(#fade-up)"/><rect x="580" y="100" width="250" height="500" fill="url(#fade)"/>`;
   }
-  if (path === '/swag/' || path === '/sec-09-contest/') {
+  if (path === '/sec-09-contest/') {
+    return `<image x="780" y="60" width="400" height="500" preserveAspectRatio="xMidYMid meet" href="${dataImage(`public${image}`)}"/>`;
+  }
+  if (path === '/swag/') {
     return `<g transform="translate(795 205)"><path d="M80 0 L30 22 L-30 92 L22 132 L52 98 V300 H258 V98 L288 132 L340 92 L280 22 L230 0 Q155 66 80 0Z" fill="#20201c" stroke="#ba9c84" stroke-width="2"/><image x="120" y="100" width="70" height="82" href="${brandmark}"/></g>`;
   }
   if (path === '/books/') {
@@ -94,12 +98,13 @@ export function socialPreview(title, description, path, image) {
   const episode = path.startsWith('/podcast/') && path !== '/podcast/';
   const chapter = mountain ? parse(readFileSync('content/mountain.md','utf8').split('---')[1]).chapters[0] : null;
   const cardTitle = home ? 'Build the tools. Ship the future.' : mountain ? chapter.title : title.replace(/ — No Solutions$/, '');
-  const explicitLines = path === '/loop/' ? ['The Weekly', 'Loop'] : home ? ['Build the tools.', 'Ship the future.'] : mountain ? chapter.title.split(/(?<=\.)\s+/) : null;
+  const explicitLines = contest ? [`${contest.heading} ${contest.headingAccent}`, `${contest.cohort} T-shirt Contest`] : path === '/loop/' ? ['The Weekly', 'Loop'] : home ? ['Build the tools.', 'Ship the future.'] : mountain ? chapter.title.split(/(?<=\.)\s+/) : null;
   const {lines,size} = fitTitle(cardTitle, explicitLines, episode);
-  const label = home ? 'SIX WEEKS / MADEIRA' : mountain ? chapter.day.toUpperCase() : contest ? `${contest.cohort} / T-SHIRT DESIGN CONTEST` : episode ? 'NO SOLUTIONS / DIALOGUES' : path === '/podcast/' ? 'FREE-FLOWING DIALOGUES' : path.startsWith('/projects/') ? 'PROJECTS / OPEN BUILDING BLOCKS' : 'SOVEREIGN ENGINEERING / THE DETAILS';
-  const subtitle = home ? 'A program to ship something real.' : mountain ? 'A week of dialogue. 24 hours to build.' : contest ? `Submit on Nostr by ${new Date(`${contest.deadline}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.` : path.startsWith('/podcast/') ? 'Walking towards a better internet.' : path.startsWith('/projects/') ? 'Explore the work. Connect the ideas.' : 'The program, the people, and what to expect.';
+  const label = home ? 'SIX WEEKS / MADEIRA' : mountain ? chapter.day.toUpperCase() : contest ? '21 DAYS OF FIPS' : episode ? 'NO SOLUTIONS / DIALOGUES' : path === '/podcast/' ? 'FREE-FLOWING DIALOGUES' : path.startsWith('/projects/') ? 'PROJECTS / OPEN BUILDING BLOCKS' : 'SOVEREIGN ENGINEERING / THE DETAILS';
+  const subtitle = home ? 'A program to ship something real.' : mountain ? 'A week of dialogue. 24 hours to build.' : contest ? description : path.startsWith('/podcast/') ? 'Walking towards a better internet.' : path.startsWith('/projects/') ? 'Explore the work. Connect the ideas.' : 'The program, the people, and what to expect.';
+  if (contest) assert.ok(textWidth(subtitle, 27) <= 660, 'Contest social description must fit on one line');
   const episodeNumber = episode ? path.match(/^\/podcast\/(\d+)-/)?.[1] : null;
-  const footer = episodeNumber !== null && episodeNumber !== undefined ? `NOSOLUTIONS.SHOW/${Number(episodeNumber)}` : path === '/podcast/' ? 'NOSOLUTIONS.SHOW' : 'THINK TOGETHER. BUILD TOGETHER.';
+  const footer = contest ? `ENTER BY ${new Date(`${contest.deadline}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase()}` : episodeNumber !== null && episodeNumber !== undefined ? `NOSOLUTIONS.SHOW/${Number(episodeNumber)}` : path === '/podcast/' ? 'NOSOLUTIONS.SHOW' : 'THINK TOGETHER. BUILD TOGETHER.';
   const background = mountain ? '#102529' : '#080808';
   const card = svg(`<defs><linearGradient id="fade"><stop stop-color="${background}"/><stop offset="1" stop-color="${background}" stop-opacity="0"/></linearGradient><linearGradient id="fade-down" x2="0" y2="1"><stop stop-color="${background}"/><stop offset="1" stop-color="${background}" stop-opacity="0"/></linearGradient><linearGradient id="fade-up" x2="0" y2="1"><stop stop-color="${background}" stop-opacity="0"/><stop offset="1" stop-color="${background}"/></linearGradient></defs><rect width="1200" height="630" fill="${background}"/><g transform="translate(0 ${episode ? -80 : 0})">${art(path,image)}${episode ? '' : `<image x="58" y="46" width="46" height="54" href="${brandmark}"/><g fill="#eee8dd" font-family="DM Mono" font-size="17" letter-spacing="2"><text x="124" y="68">SOVEREIGN</text><text x="124" y="92">ENGINEERING</text></g>`}${episode ? '' : `<text x="60" y="176" font-family="DM Mono" font-size="16" letter-spacing="1.4" fill="${mountain?'#e5aa80':'#a7a29a'}">${e(label)}</text>`}<g font-family="EB Garamond" font-size="${size}" letter-spacing="-2">${lines.map((line,i)=>`<text x="57" y="${(episode ? 190+size*.75 : 270)+i*size*.96}" fill="${i===lines.length-1&&lines.length>1?(mountain?'#e5aa80':'#ed3238'):'#eee8dd'}">${e(line)}</text>`).join('')}</g><text x="60" y="${episode ? 535 : Math.max(450,285+lines.length*size*.96)}" font-family="EB Garamond" font-size="27" fill="#c5c4b9">${e(subtitle)}</text><path d="M60 567 H700" stroke="#536057"/><text x="${episode ? 1140 : 60}" y="600" text-anchor="${episode ? 'end' : 'start'}" font-family="DM Mono" font-size="14" letter-spacing="2" fill="#a7a29a">${e(footer)}</text></g>`);
   const png = new Resvg(card,{font}).render().asPng();

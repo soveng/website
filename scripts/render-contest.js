@@ -59,7 +59,6 @@ export function generateContest({ write, layout, escape: e }) {
           <h2 id="contest-brief-title">The brief</h2>
           <figure class="design-contest-shirt">
             <img src="/images/contest/question-mark-white.png" alt="A t-shirt with a question mark where the design will go." width="546" height="595" loading="lazy" decoding="async">
-            <figcaption class="section-index">Request for clothing</figcaption>
           </figure>
         </div>
         <div class="prose">${contest.brief.map(paragraph => `<p>${e(paragraph)}</p>`).join('')}<p>Read about <a href="/projects/fips/">FIPS</a> or <a href="/swag/">see past cohort shirts</a>.</p></div>
@@ -77,5 +76,5 @@ export function generateContest({ write, layout, escape: e }) {
         <a class="apply-button" href="${e(previous.source.sovereignEngineeringUrl)}">Find us on Nostr</a>
         <p class="design-contest-deadline">Submit by ${deadline}.</p>
       </section>
-    </article>`));
+    </article>`, '/images/contest/sec-09-contest-portrait-final.png'));
 }
