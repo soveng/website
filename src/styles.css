@@ -951,6 +951,7 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .site-menu-links h2 { margin:0 0 20px; color:var(--dim); font:400 12px var(--mono); letter-spacing:.12em; text-transform:uppercase; }
 .site-menu-links a { display:block; width:fit-content; max-width:100%; padding:6px 0; font-size:clamp(20px,2.3vw,36px); line-height:1.25; text-decoration:none; }
 .site-menu-links a:hover { color:var(--red); }
+.site-menu-links a.nav-contest,.footer-sitemap a.nav-contest { color:var(--red); }
 .site-menu-location { margin:0; padding:20px 0 8px; border-top:1px solid #333; color:var(--dim); font:400 12px/1.6 var(--mono); }
 @media (max-width:700px) {
   .site-menu { padding:18px 24px max(24px,env(safe-area-inset-bottom)); }
