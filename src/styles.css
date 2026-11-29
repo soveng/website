@@ -740,6 +740,7 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .design-contest-hero h1 em { color:var(--red); font-style:normal; }
 .design-contest-hero > div { min-width:0; }
 .design-contest-hero > div > .section-index { color:var(--red); }
+.design-contest-hero .content-lead,.design-contest .prose,.design-contest-requirements li { text-align:justify; text-align-last:left; hyphens:auto; }
 .design-contest .apply-button { justify-content:center; text-align:center; color:var(--ink); }
 .design-contest-hero .apply-button { width:fit-content; max-width:100%; margin:32px 0 0; }
 .design-contest-deadline { margin-top:24px; color:var(--bone); font:400 var(--type-label)/1.7 var(--mono); }

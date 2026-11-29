@@ -19,7 +19,7 @@ export function generateContest({ write, layout, escape: e }) {
   const amount = value => Number(value.replaceAll(',', ''));
   const total = previous.prizes.reduce((sum, [, value]) => sum + amount(value), 0).toLocaleString('en-US');
   const deadline = `<time datetime="${e(contest.deadline)}">${e(date(contest.deadline))}</time>`;
-  const account = `<a href="${e(previous.source.sovereignEngineeringUrl)}">@SovereignEngineering</a>`;
+  const account = `<a href="${e(previous.source.sovereignEngineeringUrl)}">our account</a>`;
   const heroSize = contest.heroImage ? imageSize(readFileSync(`public${contest.heroImage}`)) : null;
   const hero = contest.heroImage
     ? `<img class="design-contest-image" src="${e(contest.heroImage)}" alt="${e(contest.heroAlt)}" width="${heroSize.width}" height="${heroSize.height}" fetchpriority="high">`
