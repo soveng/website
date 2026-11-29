@@ -9,7 +9,7 @@
   "heroImage": "/images/contest/sec-09-contest-page-hero.webp",
   "heroAlt": "Two pigeons wearing Nostr key bands behind a t-shirt-shaped mesh. We're the network now.",
   "brief": [
-    "SEC-09 is 21 Days of FIPS in Madeira. We're building an encrypted mesh where peers find each other and packets find a way through. The shirt is still an open problem.",
+    "FIPS already handles peer discovery. SEC-09 brings the human peers to Madeira for three weeks of work on the mesh. Design a shirt that helps them find each other away from the keyboard.",
     "FIPS works over Bluetooth, Ethernet, Tor, and other ways of moving packets. Your design needs to work over a torso. A pigeon with delusions of being an ISP is welcome. So is a routing joke that needs explaining at dinner.",
     "The theme is open. You can enter from anywhere. We'll print the winning design for SEC-09 and zap its creator a million sats."
   ],
