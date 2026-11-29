@@ -72,7 +72,7 @@ export function generateContest({ write, layout, escape: e }) {
 
       <section class="design-contest-submit" id="enter-contest" aria-labelledby="contest-submit-title">
         <p class="section-index" id="contest-submit-title">Enter the contest</p>
-        <div class="prose content-lead"><p>Post your t-shirt mockup on Nostr with <a href="${e(previous.source.sovEngUrl)}">#SovEng</a> and tag ${account}. Submit one or a ton, keep'em coming! And keep your print-ready artwork files handy.</p></div>
+        <div class="prose content-lead"><p>Post your t-shirt mockup on Nostr with <a href="${e(previous.source.sovEngUrl)}">#SovEng</a> and tag ${account}. Got more than one idea, submit them all! And keep your print-ready artwork files handy.</p></div>
         <p class="design-contest-deadline">Submit by ${deadline}.</p>
       </section>
     </article>`, '/images/contest/sec-09-contest-portrait-final.png'));
