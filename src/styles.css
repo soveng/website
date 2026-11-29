@@ -757,6 +757,9 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .design-contest-prizes li:first-child strong { color:var(--red); }
 .design-contest-prize-note { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; margin-top:20px; color:var(--dim); font:400 var(--type-label)/1.6 var(--mono); }
 .design-contest-brief { display:grid; grid-template-columns:1fr 2.4fr; gap:7vw; padding:80px 0; }
+.design-contest-shirt { width:min(240px,100%); margin-top:32px; }
+.design-contest-shirt img { width:100%; height:auto; }
+.design-contest-shirt figcaption { margin-top:16px; color:var(--dim); text-align:center; }
 .design-contest-brief .prose { color:var(--dim); font-size:22px; }
 .design-contest-brief .prose p:first-child { color:var(--bone); }
 .design-contest-brief .prose p:last-child { margin-bottom:0; }
@@ -779,6 +782,9 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
   .design-contest-prizes strong { font-size:clamp(32px,8vw,48px); margin:0; }
   .design-contest-prizes li > span:last-child { grid-column:2; }
   .design-contest-brief { grid-template-columns:1fr; gap:28px; padding:48px 0; }
+  .design-contest-brief-aside { display:contents; }
+  .design-contest-brief .prose { order:1; }
+  .design-contest-shirt { order:2; justify-self:center; width:min(220px,65vw); margin-top:4px; }
   .design-contest-brief .prose,.design-contest-requirements li { font-size:20px; }
   .design-contest-requirements { padding:32px 24px; }
   .design-contest-submit { padding-top:48px; }

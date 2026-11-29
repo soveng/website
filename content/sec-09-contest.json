@@ -1,14 +1,17 @@
 {
-  "title": "SEC-09 t-shirt design contest",
-  "description": "Design the SEC-09 t-shirt for 21 Days of FIPS and win up to 1,000,000 sats. Submit on Nostr by January 7, 2027.",
+  "title": "Dress the mesh | SEC-09 t-shirt contest",
+  "description": "Dress the mesh. Design the shirt for SEC-09's 21 Days of FIPS cohort and win up to 1,000,000 sats. Enter on Nostr by January 7, 2027.",
+  "heading": "Dress the",
+  "headingAccent": "mesh",
+  "lead": "FIPS has packet routing covered. You handle the wardrobe. Design the SEC-09 shirt and win up to a million sats.",
   "cohort": "SEC-09",
   "deadline": "2027-01-07",
   "heroImage": "/images/contest/sec-09-contest-page-hero.webp",
   "heroAlt": "Two pigeons wearing Nostr key bands behind a t-shirt-shaped mesh. We're the network now.",
   "brief": [
-    "Every cohort gets a shirt. Help us make the one for SEC-09.",
-    "21 Days of FIPS brings Sovereign Engineering back to Madeira for three weeks of work on an encrypted peer-to-peer mesh. Take that as inspiration, or go somewhere else entirely.",
-    "The theme is open. Make something fun, serious, or weird that works on a real t-shirt."
+    "SEC-09 is 21 Days of FIPS in Madeira. We're building an encrypted mesh where peers find each other and packets find a way through. The shirt is still an open problem.",
+    "FIPS works over Bluetooth, Ethernet, Tor, and other ways of moving packets. Your design needs to work over a torso. A pigeon with delusions of being an ISP is welcome. So is a routing joke that needs explaining at dinner.",
+    "The theme is open. You can enter from anywhere. We'll print the winning design for SEC-09 and zap its creator a million sats."
   ],
   "requirements": [
     "Design for silk screen printing. For this contest, use no more than four solid spot colors, with each ink color kept separate and clearly identified.",

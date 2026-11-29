@@ -38,8 +38,8 @@ export function generateContest({ write, layout, escape: e }) {
       <header class="swag-hero design-contest-hero">
         <div>
           <p class="section-index">${e(contest.cohort)} / Design contest</p>
-          <h1 id="design-contest-title">Design the<br>next <em>SovEng<br>t-shirt</em></h1>
-          <p class="content-lead">Give ${e(cohort.name)} something to wear. Win up to a million sats.</p>
+          <h1 id="design-contest-title">${e(contest.heading)}<br><em>${e(contest.headingAccent)}</em></h1>
+          <p class="content-lead">${e(contest.lead)}</p>
           <a class="apply-button" href="#enter-contest">How to enter</a>
           <p class="design-contest-deadline">Submit by ${deadline}.</p>
           <p class="design-contest-cohort">${e(cohort.name)} · ${e(cohort.location)}<br><time datetime="${e(cohort.startDate)}">${e(cohortStartDate)}</time> - <time datetime="${e(cohort.endDate)}">${e(cohortEndDay)}, ${e(cohortYear)}</time></p>
@@ -55,8 +55,14 @@ export function generateContest({ write, layout, escape: e }) {
       </section>
 
       <section class="design-contest-brief" aria-labelledby="contest-brief-title">
-        <h2 id="contest-brief-title">The brief</h2>
-        <div class="prose">${contest.brief.map(paragraph => `<p>${e(paragraph)}</p>`).join('')}<p><a href="/swag/">See the shirts from past cohorts.</a></p></div>
+        <div class="design-contest-brief-aside">
+          <h2 id="contest-brief-title">The brief</h2>
+          <figure class="design-contest-shirt">
+            <img src="/images/contest/question-mark-white.png" alt="A t-shirt with a question mark where the design will go." width="546" height="595" loading="lazy" decoding="async">
+            <figcaption class="section-index">Request for clothing</figcaption>
+          </figure>
+        </div>
+        <div class="prose">${contest.brief.map(paragraph => `<p>${e(paragraph)}</p>`).join('')}<p>Read about <a href="/projects/fips/">FIPS</a> or <a href="/swag/">see past cohort shirts</a>.</p></div>
       </section>
 
       <section class="design-contest-requirements" aria-labelledby="contest-requirements-title">
