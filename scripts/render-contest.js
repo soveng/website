@@ -37,7 +37,7 @@ export function generateContest({ write, layout, escape: e }) {
     <article class="design-contest" aria-labelledby="design-contest-title">
       <header class="swag-hero design-contest-hero">
         <div>
-          <p class="section-index">${e(contest.cohort)} / Design contest</p>
+          <p class="section-index">${e(contest.cohort)} / T-shirt Design Contest</p>
           <h1 id="design-contest-title">${e(contest.heading)} <em>${e(contest.headingAccent)}</em></h1>
           <p class="content-lead">${e(contest.lead)}</p>
           <a class="apply-button" href="#enter-contest">How to enter</a>
@@ -61,7 +61,7 @@ export function generateContest({ write, layout, escape: e }) {
             <img src="/images/contest/question-mark-white.png" alt="A t-shirt with a question mark where the design will go." width="546" height="595" loading="lazy" decoding="async">
           </figure>
         </div>
-        <div class="prose">${contest.brief.map(paragraph => `<p>${e(paragraph)}</p>`).join('')}<p>Read about <a href="/projects/fips/">FIPS</a> or <a href="/swag/">see past cohort shirts</a>.</p></div>
+        <div class="prose">${contest.brief.map(paragraph => `<p>${e(paragraph)}</p>`).join('')}<p>Read about <a href="/projects/fips/">FIPS</a> or <a href="/swag/">see past cohort t-shirts</a>.</p></div>
       </section>
 
       <section class="design-contest-requirements" aria-labelledby="contest-requirements-title">
@@ -72,8 +72,7 @@ export function generateContest({ write, layout, escape: e }) {
 
       <section class="design-contest-submit" id="enter-contest" aria-labelledby="contest-submit-title">
         <p class="section-index" id="contest-submit-title">Enter the contest</p>
-        <div class="prose content-lead"><p>Post your t-shirt mockup on Nostr with <a href="${e(previous.source.sovEngUrl)}">#SovEng</a> or tag ${account}. Include a link to your print-ready artwork files.</p></div>
-        <a class="apply-button" href="${e(previous.source.sovereignEngineeringUrl)}">Find us on Nostr</a>
+        <div class="prose content-lead"><p>Post your t-shirt mockup on Nostr with <a href="${e(previous.source.sovEngUrl)}">#SovEng</a> and tag ${account}. Include a link to your print-ready artwork files.</p></div>
         <p class="design-contest-deadline">Submit by ${deadline}.</p>
       </section>
     </article>`, '/images/contest/sec-09-contest-portrait-final.png'));

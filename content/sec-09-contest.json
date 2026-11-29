@@ -10,14 +10,14 @@
   "heroAlt": "Two pigeons wearing Nostr key bands behind a t-shirt-shaped mesh. We're the network now.",
   "brief": [
     "FIPS already handles peer discovery. SEC-09 brings the human peers to Madeira for three weeks of work on the mesh. Design a shirt that helps them find each other away from the keyboard.",
-    "FIPS works over Bluetooth, Ethernet, Tor, and other ways of moving packets. Your design needs to work over a torso. A pigeon with delusions of being an ISP is welcome. So is a routing joke that needs explaining at dinner.",
+    "FIPS works over Bluetooth, Ethernet, Tor, and other ways of moving packets. Your design needs to work over a torso. A pigeon with delusions of being an ISP or dolphins as the new transport is welcome. So is a routing joke that needs explaining at dinner.",
     "The theme is open. You can enter from anywhere. We'll print the winning design for SEC-09 and zap its creator a million sats."
   ],
   "requirements": [
     "Design for silk screen printing. For this contest, use no more than four solid spot colors, with each ink color kept separate and clearly identified.",
     "Use bold shapes and solid fills. Avoid gradients, semi-transparent effects, very fine lines, and tiny gaps.",
-    "Supply actual vector artwork in AI, EPS, SVG, or PDF. Embedding a JPG or PNG in one of these formats does not make it vector artwork.",
     "Convert text to outlines and keep your editable source files.",
+    "Supply actual vector artwork in AI, EPS, SVG, or PDF. Embedding a JPG or PNG in one of these formats does not make it vector artwork.",
     "Provide artwork at its intended print dimensions in a separate file for each print location. Include a t-shirt mockup showing placement and garment color. Keep any unprinted background transparent."
   ]
 }

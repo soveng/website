@@ -737,9 +737,10 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .contest-prizes strong { font:32px var(--serif); color:#d98775; margin:14px 0; }
 
 /* The active contest shares the swag hero and the editorial page typography. */
+.design-contest-hero h1 { font-size:clamp(32px,17cqw,128px); white-space:nowrap; }
 .design-contest-hero h1 em { color:var(--red); font-style:normal; }
-.design-contest-hero > div { min-width:0; }
-.design-contest-hero > div > .section-index { color:var(--red); }
+.design-contest-hero > div { min-width:0; container-type:inline-size; }
+.design-contest-hero > div > .section-index { color:var(--red); text-transform:none; }
 .design-contest-hero .content-lead,.design-contest .prose,.design-contest-requirements li { text-align:justify; text-align-last:left; hyphens:auto; }
 .design-contest .apply-button { justify-content:center; text-align:center; color:var(--ink); }
 .design-contest-hero .apply-button { width:fit-content; max-width:100%; margin:32px 0 0; }
@@ -773,7 +774,6 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .design-contest-submit > .section-index { color:var(--red); }
 .design-contest-submit .content-lead { margin:24px auto 0; }
 .design-contest-submit .prose p { margin-bottom:0; }
-.design-contest-submit .apply-button { margin-top:32px; }
 @media(max-width:720px) {
   .design-contest-hero .design-contest-placeholder,.design-contest-hero .design-contest-image { max-width:450px; justify-self:center; }
   .design-contest-prizes { grid-template-columns:1fr; gap:24px; padding:32px 0; }
