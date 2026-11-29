@@ -3,6 +3,7 @@ import { socialImageOrigin } from './social-preview.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import sharp from 'sharp';
 
 function pages(directory) {
   return readdirSync(directory,{withFileTypes:true}).flatMap(entry => {
@@ -49,6 +50,10 @@ for (const file of files) {
   assert.equal(png.readUInt32BE(20),630);
   assert.ok(png.length<5_000_000,`${file}: oversized preview`);
   assert.ok(image.pathname.endsWith(`${createHash('sha256').update(png).digest('hex').slice(0,12)}.png`));
+  if (page.pathname === '/sec-09-contest/') {
+    const { channels } = await sharp(png).extract({ left:780, top:60, width:400, height:500 }).stats();
+    assert.ok(channels.slice(0,3).every(channel => channel.max > 200 && channel.stdev > 30), 'Contest preview must contain the poster artwork');
+  }
   images.add(image.pathname);
 }
 assert.equal(images.size,files.length,'Each page should have its own preview');

@@ -4,6 +4,7 @@ import { weeklyLoopArt } from './render-weekly-loop.js';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { extname } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { Resvg } from '@resvg/resvg-js';
 import { parse } from 'yaml';
 import { renderMountain } from './render-mountain.js';
@@ -28,6 +29,11 @@ const e = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const font = { loadSystemFonts: false, fontFiles: ['scripts/social-fonts/EBGaramond.ttf', 'scripts/social-fonts/DMMono-Regular.ttf'], defaultFontFamily: 'EB Garamond' };
 const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">${body}</svg>`;
 const dataImage = file => {
+  // The SVG renderer cannot decode WebP, so embed a PNG without writing a copy.
+  if (extname(file) === '.webp') {
+    const png = execFileSync(process.execPath, ['--input-type=module', '-e', "import sharp from 'sharp'; import { readFileSync } from 'node:fs'; process.stdout.write(await sharp(readFileSync(0)).png().toBuffer());"], { input: readFileSync(file), maxBuffer: 10 * 1024 * 1024 });
+    return `data:image/png;base64,${png.toString('base64')}`;
+  }
   const type = {'.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg'}[extname(file)];
   return type ? `data:${type};base64,${readFileSync(file).toString('base64')}` : null;
 };
