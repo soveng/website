@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { imageSize } from 'image-size';
 
 export function generateContest({ write, layout, escape: e }) {
   const contest = JSON.parse(readFileSync('content/sec-09-contest.json', 'utf8'));
@@ -19,8 +20,9 @@ export function generateContest({ write, layout, escape: e }) {
   const total = previous.prizes.reduce((sum, [, value]) => sum + amount(value), 0).toLocaleString('en-US');
   const deadline = `<time datetime="${e(contest.deadline)}">${e(date(contest.deadline))}</time>`;
   const account = `<a href="${e(previous.source.sovereignEngineeringUrl)}">@SovereignEngineering</a>`;
+  const heroSize = contest.heroImage ? imageSize(readFileSync(`public${contest.heroImage}`)) : null;
   const hero = contest.heroImage
-    ? `<img class="design-contest-image" src="${e(contest.heroImage)}" alt="${e(contest.heroAlt)}" width="1200" height="1500" fetchpriority="high">`
+    ? `<img class="design-contest-image" src="${e(contest.heroImage)}" alt="${e(contest.heroAlt)}" width="${heroSize.width}" height="${heroSize.height}" fetchpriority="high">`
     : `<div class="design-contest-placeholder" role="img" aria-label="Placeholder for the SEC-09 contest hero image">
         <span class="section-index">${e(contest.cohort)}</span>
         <svg viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2">

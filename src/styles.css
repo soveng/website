@@ -744,9 +744,9 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .design-contest-hero .apply-button { width:fit-content; max-width:100%; margin:32px 0 0; }
 .design-contest-deadline { margin-top:24px; color:var(--bone); font:400 var(--type-label)/1.7 var(--mono); }
 .design-contest-cohort { max-width:42ch; margin-top:16px; padding-top:18px; border-top:1px solid #333; color:var(--dim); font:400 var(--type-label)/1.7 var(--mono); }
-.design-contest-placeholder,.design-contest-image { width:100%; aspect-ratio:4/5; }
+.design-contest-placeholder,.design-contest-image { width:100%; }
 .design-contest-image { height:auto; object-fit:contain; }
-.design-contest-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; position:relative; padding:32px 24px; border:1px solid #333; background:#111; color:var(--dim); }
+.design-contest-placeholder { aspect-ratio:4/5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; position:relative; padding:32px 24px; border:1px solid #333; background:#111; color:var(--dim); }
 .design-contest-placeholder > .section-index:first-child { position:absolute; top:20px; right:20px; color:var(--red); }
 .design-contest-placeholder svg { width:55%; max-width:240px; height:auto; }
 .design-contest-placeholder p { text-align:center; }

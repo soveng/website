@@ -3,8 +3,8 @@
   "description": "Design the SEC-09 t-shirt for 21 Days of FIPS and win up to 1,000,000 sats. Submit on Nostr by January 7, 2027.",
   "cohort": "SEC-09",
   "deadline": "2027-01-07",
-  "heroImage": null,
-  "heroAlt": "SEC-09 t-shirt design contest artwork",
+  "heroImage": "/images/contest/sec-09-poster-portrait.webp",
+  "heroAlt": "SEC-09 design contest poster showing two pigeons weaving a t-shirt-shaped mesh. We're the network now.",
   "brief": [
     "Every cohort gets a shirt. Help us make the one for SEC-09.",
     "21 Days of FIPS brings Sovereign Engineering back to Madeira for three weeks of work on an encrypted peer-to-peer mesh. Take that as inspiration, or go somewhere else entirely.",
