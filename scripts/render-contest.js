@@ -38,7 +38,7 @@ export function generateContest({ write, layout, escape: e }) {
       <header class="swag-hero design-contest-hero">
         <div>
           <p class="section-index">${e(contest.cohort)} / Design contest</p>
-          <h1 id="design-contest-title">${e(contest.heading)}<br><em>${e(contest.headingAccent)}</em></h1>
+          <h1 id="design-contest-title">${e(contest.heading)} <em>${e(contest.headingAccent)}</em></h1>
           <p class="content-lead">${e(contest.lead)}</p>
           <a class="apply-button" href="#enter-contest">How to enter</a>
           <p class="design-contest-deadline">Submit by ${deadline}.</p>
