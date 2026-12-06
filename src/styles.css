@@ -477,6 +477,8 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .application-faq:hover { color:var(--bone); border-color:var(--bone); }
 .application-faq:focus-visible,.apply-button:focus-visible { outline:2px solid var(--bone); outline-offset:5px; }
 .application-banner { background:var(--red); color:var(--ink); text-align:left; }
+.nav.over-application { color:var(--ink); mix-blend-mode:normal; background:transparent; border-bottom-color:transparent; }
+.nav.over-application .nav-brand img { filter:brightness(0); }
 .finale-main > .application-banner { margin:0 -3vw; border-top:2px solid var(--ink); }
 .application-banner-inner { width:90%; max-width:1296px; margin:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:64px; }
 .application-banner-copy { padding:48px 0; }
@@ -486,7 +488,7 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .application-banner .apply-button:hover { background:var(--bone); color:var(--ink); }
 .application-banner .apply-button:focus-visible { outline-color:var(--ink); }
 .application-banner-poster { align-self:stretch; width:100%; aspect-ratio:600 / 387; background:var(--red); isolation:isolate; }
-.application-banner-poster img { width:100%; height:100%; object-fit:cover; mix-blend-mode:multiply; transform:scale(.94); }
+.application-banner-poster img { width:100%; height:100%; object-fit:cover; mix-blend-mode:multiply; transform:scale(.8); }
 @media(max-width:760px) {
   .application-banner-inner { grid-template-columns:1fr; gap:0; }
   .application-banner-copy { padding:36px 0; }
