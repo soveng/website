@@ -474,19 +474,16 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .application-faq { display:inline-block; margin-top:24px; color:var(--dim); font:12px/1.5 var(--mono); border-bottom:1px solid #555; padding-bottom:4px; }
 .application-faq:hover { color:var(--bone); border-color:var(--bone); }
 .application-faq:focus-visible,.apply-button:focus-visible { outline:2px solid var(--bone); outline-offset:5px; }
-.application-opener { display:grid; grid-template-columns:1.2fr 1fr; align-items:center; column-gap:clamp(24px,5vw,80px); max-width:1100px; margin:auto; text-align:left; }
-.application-opener h2 { font-size:clamp(58px,6.8vw,110px); }
-.application-poster { grid-column:2; grid-row:1 / 3; justify-self:end; width:100%; max-width:400px; }
+.application-opener { display:flex; flex-direction:column; align-items:center; gap:28px; max-width:850px; margin:auto; text-align:center; }
+.application-opener h2 { font-size:clamp(44px,5.4vw,72px); line-height:1.02; }
+.application-poster { width:min(380px,88%); background:var(--ink); isolation:isolate; }
 .application-poster img { width:100%; height:auto; filter:invert(1) sepia(.15) brightness(.94); mix-blend-mode:screen; }
-.finale-main .application-opener .apply-button { grid-column:1; margin:32px 0 0; }
+.finale-main .application-opener .apply-button { margin:0; }
 .application-banner { width:90%; max-width:1296px; margin:0 auto; padding:36px 0; border-top:1px solid #383832; display:flex; align-items:center; justify-content:space-between; gap:32px; }
 .application-banner h2 { font:400 clamp(32px,3.5vw,52px)/1.1 var(--serif); letter-spacing:-.025em; margin:12px 0; }
 .application-banner-details { color:var(--dim); font:13px/1.6 var(--mono); }
 .application-banner .apply-button { width:240px; flex-shrink:0; margin:0; box-shadow:none; }
 @media(max-width:760px) {
-  .application-opener { display:flex; flex-direction:column; gap:24px; text-align:center; }
-  .application-poster { max-width:340px; }
-  .finale-main .application-opener .apply-button { margin:0; }
   .application-banner { flex-direction:column; align-items:flex-start; gap:24px; }
   .application-banner .apply-button { width:min(100%,440px); }
 }

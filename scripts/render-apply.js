@@ -10,7 +10,9 @@ export function renderApply(settings = JSON.parse(readFileSync('content/applicat
   const open = settings.status === 'open';
   if (open && !/^https:\/\//.test(settings.applicationUrl || '')) throw new Error('Open applications need an HTTPS application URL');
   const cohorts = renderCohortList();
-  const heading = `<h2>${open ? 'Apply to join' : 'Join'}<br><span class="invitation-accent">the next</span><br>adventure</h2>`;
+  const heading = open
+    ? '<h2>Apply to join<br><span class="invitation-accent">the next adventure</span></h2>'
+    : '<h2>Join<br><span class="invitation-accent">the next</span><br>adventure</h2>';
   return `<div class="finale-main" data-applications="${settings.status}">
     ${open ? `<div class="application-opener">
       ${heading}
