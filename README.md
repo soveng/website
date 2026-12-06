@@ -77,6 +77,11 @@ notification signup and a subtle FAQ link. The open state keeps notifications
 for other cohorts below the cohort list. Keep the FAQ’s cohort details
 in sync when opening applications.
 
+The open homepage invitation includes the original `men-wanted.png` clipping.
+Subpages show a compact application CTA before the footer; the mountain page
+keeps its own signup. The CTA matches `applicationUrl` to the cohort's `href`
+in `content/upcoming-cohorts.json` for its name, dates, and location.
+
 Release checks:
 
 - [x] Old-domain cutover verified on 2026-11-10: `sovereignengineering.io` and

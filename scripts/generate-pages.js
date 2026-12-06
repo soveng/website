@@ -8,6 +8,7 @@ import { generateContest } from './render-contest.js';
 import { generateLibrary } from './render-library.js';
 import { renderMountain } from "./render-mountain.js";
 import { renderFooter } from "./render-footer.js";
+import { renderApplicationBanner } from "./render-apply.js";
 import { generateProjects } from "./generate-projects.js";
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
@@ -55,6 +56,7 @@ function layout(title, description, path, body, image = "/images/nosolutions-og.
   ${renderMenu()}
   <script type="module" src="/src/navigation.js"></script>
   <main id="content" class="content-shell${path === "/mountain/" ? " mountain-shell" : ""}">${body}</main>
+  ${path === "/mountain/" ? '' : renderApplicationBanner()}
   ${renderFooter(path === "/mountain/" ? "mountain" : "sea")}
   <script type="module" src="/src/footer-animation.js"></script>
 </body>
