@@ -17,7 +17,7 @@ export function renderApply(settings = JSON.parse(readFileSync('content/applicat
     ${open ? `<div class="application-opener">
       ${heading}
       <figure class="application-poster"><img src="/assets/images/men-wanted.png" width="600" height="387" loading="lazy" decoding="async" alt="Men wanted for hazardous journey. Small wages, bitter cold, long months of complete darkness, constant danger, safe return doubtful. Honour and recognition in case of success. Ernest Shackleton."></figure>
-      <a href="${escape(settings.applicationUrl)}" class="apply-button" target="_blank" rel="noopener noreferrer"><span>Apply for SEC-09 · 21 Days of FIPS</span><span aria-hidden="true">↗</span></a>
+      <a href="${escape(settings.applicationUrl)}" class="apply-button" target="_blank" rel="noopener noreferrer"><span>Apply for SEC-09</span><span aria-hidden="true">↗</span></a>
     </div>` : `${heading}${renderSignup('upcoming')}`}
     ${cohorts}
     ${open ? renderSignup('upcoming', 'Get notified when applications open for other cohorts.') : ''}
