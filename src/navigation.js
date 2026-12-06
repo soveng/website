@@ -1,6 +1,20 @@
 const menu = document.querySelector('#site-menu');
 const trigger = document.querySelector('button.nav-more');
 
+const nav = document.querySelector('.nav');
+const applicationBanner = document.querySelector('.application-banner');
+if (nav && applicationBanner) {
+  const updateNavColor = () => {
+    const banner = applicationBanner.getBoundingClientRect();
+    const header = nav.getBoundingClientRect();
+    nav.classList.toggle('over-application', banner.top < header.top + header.height && banner.bottom > header.top);
+  };
+  window.addEventListener('scroll', updateNavColor, { passive: true });
+  window.addEventListener('resize', updateNavColor);
+  window.addEventListener('load', updateNavColor);
+  updateNavColor();
+}
+
 if (menu && trigger) {
   trigger.hidden = false;
   document.querySelector('.nav-menu-fallback').hidden = true;

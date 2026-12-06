@@ -8,6 +8,7 @@ import { generateContest } from './render-contest.js';
 import { generateLibrary } from './render-library.js';
 import { renderMountain } from "./render-mountain.js";
 import { renderFooter } from "./render-footer.js";
+import { renderApplicationBanner } from "./render-apply.js";
 import { generateProjects } from "./generate-projects.js";
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
@@ -21,9 +22,9 @@ const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&a
 const slug = title => title.replace(/^#/, "").replace(/[^a-zA-Z0-9\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
 const clean = html => sanitizeHtml(html, {
   allowedTags: sanitizeHtml.defaults.allowedTags,
-  allowedAttributes: { a: ["href", "title"] },
+  allowedAttributes: { a: ["href", "title", "target", "rel"] },
   allowedSchemes: ["https", "http", "mailto"],
-  transformTags: { a: (tagName, attrs) => ({ tagName, attribs: { ...attrs, href: (attrs.href || "").replace(/^https:\/\/sovereignengineering\.io\/podcast\//, "/podcast/") } }) },
+  transformTags: { a: (tagName, attrs) => ({ tagName, attribs: { ...attrs, href: (attrs.href || "").replace(/^https:\/\/sovereignengineering\.io\/podcast\//, "/podcast/"), ...(attrs.href?.startsWith('https://sovereignengineering.typeform.com/') ? { target: '_blank', rel: 'noopener noreferrer' } : {}) } }) },
 });
 const markdown = text => clean(marked.parse(text || ""));
 const textOnly = html => sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} });
@@ -55,6 +56,7 @@ function layout(title, description, path, body, image = "/images/nosolutions-og.
   ${renderMenu()}
   <script type="module" src="/src/navigation.js"></script>
   <main id="content" class="content-shell${path === "/mountain/" ? " mountain-shell" : ""}">${body}</main>
+  ${path === "/mountain/" ? '' : renderApplicationBanner()}
   ${renderFooter(path === "/mountain/" ? "mountain" : "sea")}
   <script type="module" src="/src/footer-animation.js"></script>
 </body>

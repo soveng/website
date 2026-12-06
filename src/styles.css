@@ -466,6 +466,8 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 @media(prefers-reduced-motion:reduce) { .footer-ship-rock { animation:none; } }
 
 .finale-main { padding:4vh 0 2vh; }
+.finale-stage:has(> [data-applications="open"]) { padding-top:0; }
+.finale-main[data-applications="open"] { margin-top:0; padding-top:0; }
 .finale-main h2 { font-size:clamp(58px,9vw,150px); line-height:.95; }
 .finale-main .invitation-accent { color:var(--red); }
 .application-invitation { max-width:42ch; margin:36px auto 0; color:var(--bone); font-size:clamp(21px,2vw,28px); line-height:1.45; }
@@ -474,6 +476,26 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .application-faq { display:inline-block; margin-top:24px; color:var(--dim); font:12px/1.5 var(--mono); border-bottom:1px solid #555; padding-bottom:4px; }
 .application-faq:hover { color:var(--bone); border-color:var(--bone); }
 .application-faq:focus-visible,.apply-button:focus-visible { outline:2px solid var(--bone); outline-offset:5px; }
+.application-banner { background:var(--red); color:var(--ink); text-align:left; }
+.nav.over-application { color:var(--ink); mix-blend-mode:normal; background:transparent; border-bottom-color:transparent; }
+.nav.over-application .nav-brand img { filter:brightness(0); }
+.finale-main > .application-banner { margin:0 -3vw; border-top:2px solid var(--ink); }
+.application-banner-inner { width:90%; max-width:1296px; margin:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:64px; }
+.application-banner-copy { padding:48px 0; }
+.application-banner h2 { font:400 clamp(32px,3.5vw,52px)/1.1 var(--serif); letter-spacing:-.025em; margin:12px 0; }
+.application-banner-details { font:13px/1.6 var(--mono); }
+.application-banner .apply-button { width:240px; margin:24px 0 0; background:var(--ink); color:var(--bone); box-shadow:none; }
+.application-banner .apply-button:hover { background:var(--bone); color:var(--ink); }
+.application-banner .apply-button:focus-visible { outline-color:var(--ink); }
+.application-banner-poster { align-self:stretch; width:100%; aspect-ratio:600 / 387; background:var(--red); isolation:isolate; }
+.application-banner-poster img { width:100%; height:100%; object-fit:cover; mix-blend-mode:multiply; transform:scale(.8); }
+@media(max-width:760px) {
+  .application-banner-inner { grid-template-columns:1fr; gap:0; }
+  .application-banner-copy { padding:36px 0; }
+  .application-banner-poster { aspect-ratio:auto; }
+  .application-banner-poster img { height:auto; }
+  .application-banner .apply-button { width:min(100%,440px); }
+}
 @media(max-width:420px) { .application-invitation br { display:none; } }
 
 @media(max-width:720px) {
@@ -830,6 +852,8 @@ details .prose { color:var(--dim); padding:0 24px 12px 0; }
 .upcoming-cohorts h3 { font:12px/1.5 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:20px; }
 .upcoming-cohorts ul { list-style:none; padding:0; margin:0; }
 .upcoming-cohorts li { border-top:1px solid #383832; }
+.finale-main .upcoming-cohorts li:not([data-cohort="SEC-09"]) { color:var(--dim); }
+.finale-main .upcoming-cohorts li:not([data-cohort="SEC-09"]) h4 span { color:inherit; }
 .upcoming-cohorts li:last-child { border-bottom:1px solid #383832; }
 .upcoming-cohort { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:24px 0; }
 .upcoming-cohort h4 { font:400 clamp(28px,3vw,40px)/1.15 var(--serif); letter-spacing:-.025em; }

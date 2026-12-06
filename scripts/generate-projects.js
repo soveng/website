@@ -11,7 +11,7 @@ export function generateProjects({ write, layout, escape: e }) {
     if (!/^https?:\/\//.test(url) && !/^\/(?!\/)/.test(url)) throw new Error(`Invalid project URL: ${url}`);
     return e(url);
   };
-  const link = (url, label, cls = "") => `<a class="${cls}" href="${href(url)}">${e(label)} <span aria-hidden="true">↗</span></a>`;
+  const link = (url, label, cls = "") => `<a class="${cls}" href="${href(url)}"${url.startsWith('https://sovereignengineering.typeform.com/') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${e(label)} <span aria-hidden="true">↗</span></a>`;
   const storyFor = p => stories.find(s => s.matches.includes(p.name));
   const entries = cohort => projects.filter(p => p.cohort === cohort).sort((a, b) => a.name.localeCompare(b.name));
   const intro = cohort => {

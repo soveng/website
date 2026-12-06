@@ -80,8 +80,4 @@ sections:
     afterContent: |
       <p class="mt-6"><a href="/loop">Next: See the Weekly Loop →</a></p>
 
-# Call to action
-cta:
-  text: 'Applications Closed'
-  link: '#'
 ---
