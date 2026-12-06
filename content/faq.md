@@ -24,7 +24,7 @@ sections:
     title: 'Program Information'
     questions:
       - question: 'When does the next Sovereign Engineering Cohort start?'
-        answer: "The next cohort is 21 Days of FIPS (SEC-09), from March 1–19, 2027 in Madeira. We’ll spend three weeks working on FIPS. [Leave your email](/#apply) to hear when applications open.\n\nAfter that, the [Spring Mountain Cohort](/mountain/) (SEC-10) runs from May 17–23, 2027 in South Tyrol: one week of hiking, dialogue, and building together."
+        answer: "The next cohort is 21 Days of FIPS (SEC-09), from March 1–19, 2027 in Madeira. We’ll spend three weeks working on FIPS. [Apply for SEC-09](https://sovereignengineering.typeform.com/sec-09-apply).\n\nAfter that, the [Spring Mountain Cohort](/mountain/) (SEC-10) runs from May 17–23, 2027 in South Tyrol: one week of hiking, dialogue, and building together."
 
       - question: 'Where does the Sovereign Engineering Cohort take place?'
         answer: "21 Days of FIPS and the Summer Cohort take place at Cowork Funchal in Madeira, Portugal.\n\nAddress: Rua das Mercês 41, 9000-224 Funchal, Portugal\n\nLocation pin: [///teamed.wiser.cans](https://what3words.com/teamed.wiser.cans)\n\nThe [Spring Mountain Cohort](/mountain/) is in South Tyrol. The Autumn Mountain Cohort is in Italy; we’ll share the exact location when the details are ready."
@@ -54,7 +54,7 @@ sections:
     title: 'Application & Contact'
     questions:
       - question: 'How do I apply?'
-        answer: "Applications are not open yet. [Leave your email on the homepage](/#apply) for cohort dates and application details, or [sign up on the mountain page](/mountain/#apply) if you’re interested in a mountain cohort. Signing up for updates does not reserve a place or commit you to paying a fee."
+        answer: "Applications for SEC-09, 21 Days of FIPS, are open. [Apply here](https://sovereignengineering.typeform.com/sec-09-apply) to join us in Madeira from March 1–19, 2027. Applications for the other cohorts are not open yet. [Leave your email on the homepage](/#apply) for updates, or [sign up on the mountain page](/mountain/#apply) if you’re interested in a mountain cohort. Signing up for updates does not reserve a place or commit you to paying a fee."
 
       - question: 'What is your selection policy?'
         answer: 'We select participants based on merit, public proof-of-work, and alignment with our philosophy. Read our full [policies and guidelines](/policy) for details on selection, non-discrimination, and partnerships.'

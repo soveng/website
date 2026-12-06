@@ -78,10 +78,11 @@ sections:
       Build useful tools, find stronger ideas, and leave with better instincts than you came with.
     image: 'stay-weird.jpg'
     afterContent: |
+      <p><a href="https://sovereignengineering.typeform.com/sec-09-apply">Apply for SEC-09: 21 Days of FIPS →</a></p>
       <p class="mt-6"><a href="/loop">Next: See the Weekly Loop →</a></p>
 
 # Call to action
 cta:
-  text: 'Applications Closed'
-  link: '#'
+  text: 'Apply for SEC-09'
+  link: 'https://sovereignengineering.typeform.com/sec-09-apply'
 ---

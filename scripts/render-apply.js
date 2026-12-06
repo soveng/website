@@ -10,8 +10,9 @@ export function renderApply(settings = JSON.parse(readFileSync('content/applicat
   const cohorts = renderCohortList();
   return `<div class="finale-main" data-applications="${settings.status}">
     <h2>${open ? 'Apply to join' : 'Join'}<br><span class="invitation-accent">the next</span><br>adventure</h2>
-    ${open ? `<a href="${escape(settings.applicationUrl)}" class="apply-button"><span>Apply to join the crew</span><span aria-hidden="true">↗</span></a>` : renderSignup('upcoming')}
+    ${open ? `<a href="${escape(settings.applicationUrl)}" class="apply-button"><span>Apply for SEC-09 · 21 Days of FIPS</span><span aria-hidden="true">↗</span></a>` : renderSignup('upcoming')}
     ${cohorts}
+    ${open ? renderSignup('upcoming', 'Get notified when applications open for other cohorts.') : ''}
     <a href="/faq/" class="application-faq">Read the FAQ <span aria-hidden="true">↗</span></a>
   </div>`;
 }

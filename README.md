@@ -73,7 +73,8 @@ preserved at `/.well-known/nostr.json`.
 The final homepage invitation is rendered by `scripts/render-apply.js`. Set
 `content/applications.json` to `"status": "open"` and supply the HTTPS
 `applicationUrl` to show the primary application button. The closed state shows a
-short availability message and a subtle FAQ link. Keep the FAQ’s cohort details
+notification signup and a subtle FAQ link. The open state keeps notifications
+for other cohorts below the cohort list. Keep the FAQ’s cohort details
 in sync when opening applications.
 
 Release checks:
@@ -89,7 +90,7 @@ Release checks:
 - [ ] Final general mobile and desktop browser review.
 - For subsequent releases, run `npm run check:migration` and
   `npm run check:live-links -- https://sovereignengineering.io`.
-- Applications remain closed.
+- SEC-09 applications are open. Other cohorts retain notification signup.
 - [x] Live Buttondown newsletter signup test passed — confirmed by Gigi on
   2026-10-10.
 
