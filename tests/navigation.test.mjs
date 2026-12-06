@@ -21,7 +21,15 @@ test('navigation switches to dark ink over the CTA and restores after leaving', 
   bannerBounds = { top: 100, bottom: 400 };
   handlers.scroll();
   assert.ok(!classes.has('over-application'), 'Navigation should restore before the CTA');
-  bannerBounds = { top: 40, bottom: 400 };
+  bannerBounds = { top: 60, bottom: 400 };
+  handlers.scroll();
+  assert.ok(classes.has('over-application'), 'Dark navigation must start when the CTA first touches the header');
+  bannerBounds = { top: -300, bottom: 20 };
+  handlers.scroll();
+  assert.ok(classes.has('over-application'), 'Dark navigation must remain while any CTA overlaps the header');
+  bannerBounds = { top: 80, bottom: 400 };
+  handlers.scroll();
+  assert.ok(!classes.has('over-application'));
   navHeight = 100;
   handlers.resize();
   assert.ok(classes.has('over-application'), 'Overlap should follow the navigation height');

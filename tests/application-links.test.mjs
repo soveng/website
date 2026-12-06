@@ -55,6 +55,15 @@ test('shared CTA disappears when applications close', () => {
   assert.equal(applications.renderApplicationBanner({ status: 'closed' }), '');
 });
 
+test('contest, FIPS, and concept pages keep application links in the shared CTA', () => {
+  for (const path of ['sec-09-contest/index.html', 'projects/fips/index.html', 'concept/index.html']) {
+    const doc = parseDocument(readFileSync(`dist/${path}`, 'utf8'));
+    const links = D.findAll(el => el.name === 'a' && el.attribs.href === 'https://sovereignengineering.typeform.com/sec-09-apply', doc.children);
+    assert.equal(links.length, 1, `${path}: duplicate application link`);
+    assert.equal(links[0].attribs.class, 'apply-button');
+  }
+});
+
 test('shared CTA rejects an application URL without matching cohort details', () => {
   assert.throws(() => applications.renderApplicationBanner({ status: 'open', applicationUrl: 'https://example.com/wrong-form' }), /matching cohort/);
 });

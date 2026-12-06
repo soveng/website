@@ -7,8 +7,7 @@ if (nav && applicationBanner) {
   const updateNavColor = () => {
     const banner = applicationBanner.getBoundingClientRect();
     const header = nav.getBoundingClientRect();
-    const center = header.top + header.height / 2;
-    nav.classList.toggle('over-application', banner.top <= center && banner.bottom > center);
+    nav.classList.toggle('over-application', banner.top < header.top + header.height && banner.bottom > header.top);
   };
   window.addEventListener('scroll', updateNavColor, { passive: true });
   window.addEventListener('resize', updateNavColor);
