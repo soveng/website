@@ -55,6 +55,14 @@ test('shared CTA disappears when applications close', () => {
   assert.equal(applications.renderApplicationBanner({ status: 'closed' }), '');
 });
 
+test('closed homepage disables application links and keeps cohort information links', () => {
+  const html = applications.renderApply({ status: 'closed', applicationUrl: null });
+  const doc = parseDocument(html);
+  assert.equal(D.findAll(el => el.name === 'a' && el.attribs.href?.startsWith('https://sovereignengineering.typeform.com/'), doc.children).length, 0);
+  assert.ok(D.findOne(el => el.name === 'a' && el.attribs.href === '/mountain/', doc.children));
+  assert.equal(D.findAll(el => el.name === 'form' && 'data-cohort-signup' in el.attribs, doc.children).length, 1);
+});
+
 test('contest, FIPS, and concept pages keep application links in the shared CTA', () => {
   for (const path of ['sec-09-contest/index.html', 'projects/fips/index.html', 'concept/index.html']) {
     const doc = parseDocument(readFileSync(`dist/${path}`, 'utf8'));

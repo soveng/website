@@ -10,7 +10,9 @@ export function renderApply(settings = JSON.parse(readFileSync('content/applicat
   if (!['open', 'closed'].includes(settings.status)) throw new Error('Application status must be open or closed');
   const open = settings.status === 'open';
   if (open && !/^https:\/\//.test(settings.applicationUrl || '')) throw new Error('Open applications need an HTTPS application URL');
-  const cohorts = renderCohortList();
+  const cohorts = renderCohortList(open ? upcomingCohorts : upcomingCohorts.map(cohort =>
+    cohort.href?.startsWith('https://sovereignengineering.typeform.com/') ? { ...cohort, href: null } : cohort
+  ));
   return `<div class="finale-main" data-applications="${settings.status}">
     ${open ? renderApplicationBanner(settings) : `<h2>Join<br><span class="invitation-accent">the next</span><br>adventure</h2>${renderSignup('upcoming')}`}
     ${cohorts}
