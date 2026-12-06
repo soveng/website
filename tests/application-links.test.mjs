@@ -37,7 +37,9 @@ test('subpages offer one active application CTA before the footer', () => {
     assert.match(D.textContent(banners[0]), /SEC-09/);
     assert.match(D.textContent(banners[0]), /March 1–19, 2027/);
     assert.ok(html.indexOf('class="application-banner"') < html.indexOf('<footer'));
-    assert.ok(!html.includes('men-wanted.png'), `${path}: clipping belongs on homepage`);
+    const copy = D.findOne(el => el.attribs?.class === 'application-banner-copy', banners[0].children);
+    assert.ok(copy && D.findOne(el => el.name === 'a' && el.attribs.class === 'apply-button', copy.children), `${path}: button belongs under cohort copy`);
+    assert.equal(D.findAll(el => el.name === 'img' && el.attribs.src === '/assets/images/men-wanted.png', banners[0].children).length, 1, `${path}: missing CTA clipping`);
   }
   for (const path of ['index.html', 'mountain/index.html']) {
     assert.ok(!readFileSync(`dist/${path}`, 'utf8').includes('class="application-banner"'), `${path}: existing invitation should stay separate`);
