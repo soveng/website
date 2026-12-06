@@ -43,7 +43,7 @@ export function generateContest({ write, layout, escape: e }) {
           <a class="apply-button" href="#enter-contest">How to enter</a>
           <p class="design-contest-deadline">Submit by ${deadline}.</p>
           <p class="design-contest-cohort">${e(cohort.name)} · ${e(cohort.location)}<br><time datetime="${e(cohort.startDate)}">${e(cohortStartDate)}</time> - <time datetime="${e(cohort.endDate)}">${e(cohortEndDay)}, ${e(cohortYear)}</time></p>
-          <a class="text-link" href="${e(cohort.href)}">Apply for ${e(cohort.number)} ↗</a>
+          <a class="text-link" href="${e(cohort.href)}" target="_blank" rel="noopener noreferrer">Apply for ${e(cohort.number)} ↗</a>
         </div>
         ${hero}
       </header>
