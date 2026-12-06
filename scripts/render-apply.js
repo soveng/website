@@ -11,15 +11,8 @@ export function renderApply(settings = JSON.parse(readFileSync('content/applicat
   const open = settings.status === 'open';
   if (open && !/^https:\/\//.test(settings.applicationUrl || '')) throw new Error('Open applications need an HTTPS application URL');
   const cohorts = renderCohortList();
-  const heading = open
-    ? '<h2>Apply to join<br><span class="invitation-accent">the next adventure</span></h2>'
-    : '<h2>Join<br><span class="invitation-accent">the next</span><br>adventure</h2>';
   return `<div class="finale-main" data-applications="${settings.status}">
-    ${open ? `<div class="application-opener">
-      ${heading}
-      <figure class="application-poster">${recruitmentClipping}</figure>
-      <a href="${escape(settings.applicationUrl)}" class="apply-button" target="_blank" rel="noopener noreferrer"><span>Apply for SEC-09</span><span aria-hidden="true">↗</span></a>
-    </div>` : `${heading}${renderSignup('upcoming')}`}
+    ${open ? renderApplicationBanner(settings) : `<h2>Join<br><span class="invitation-accent">the next</span><br>adventure</h2>${renderSignup('upcoming')}`}
     ${cohorts}
     ${open ? renderSignup('upcoming', 'Get notified when applications open for other cohorts.') : ''}
     <a href="/faq/" class="application-faq">Read the FAQ <span aria-hidden="true">↗</span></a>
@@ -35,7 +28,7 @@ export function renderApplicationBanner(settings = JSON.parse(readFileSync('cont
       <div class="application-banner-copy"><p class="section-index">Applications open / ${escape(cohort.number)}</p>
         <h2 id="application-banner-title">${escape(cohort.name)}</h2>
         <p class="application-banner-details">${escape(cohortDates(cohort, true))} · ${escape(cohort.location)}</p>
-        <a class="apply-button" href="${escape(settings.applicationUrl)}" target="_blank" rel="noopener noreferrer"><span>Apply for ${escape(cohort.number)}</span><span aria-hidden="true">↗</span></a>
+        <a class="apply-button" href="${escape(settings.applicationUrl)}" aria-label="Apply for ${escape(cohort.number)}" target="_blank" rel="noopener noreferrer"><span>Apply</span><span aria-hidden="true">↗</span></a>
       </div>
       <figure class="application-banner-poster">${recruitmentClipping}</figure>
     </div>

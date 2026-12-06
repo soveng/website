@@ -77,10 +77,10 @@ notification signup and a subtle FAQ link. The open state keeps notifications
 for other cohorts below the cohort list. Keep the FAQ’s cohort details
 in sync when opening applications.
 
-The open homepage invitation includes the original `men-wanted.png` clipping.
-Subpages show a red application banner with cohort details, button, and clipping
-before the footer; the mountain page
-keeps its own signup. The CTA matches `applicationUrl` to the cohort's `href`
+The same red application banner appears above upcoming cohorts on the homepage
+and before subpage footers, with cohort details, an Apply button, and the original
+`men-wanted.png` clipping. The mountain page keeps its own signup.
+The CTA matches `applicationUrl` to the cohort's `href`
 in `content/upcoming-cohorts.json` for its name, dates, and location.
 
 Release checks:

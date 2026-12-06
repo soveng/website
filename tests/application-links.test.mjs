@@ -20,16 +20,19 @@ test('SEC-09 application links open safely in new tabs', () => {
   }
 });
 
-test('recruitment clipping appears only in the open homepage invitation', () => {
-  const open = parseDocument(applications.renderApply());
+test('homepage places the shared CTA above upcoming cohorts', () => {
+  const html = applications.renderApply();
+  const open = parseDocument(html);
+  assert.equal(D.findAll(el => el.attribs?.class === 'application-banner', open.children).length, 1);
+  assert.ok(html.indexOf('class="application-banner"') < html.indexOf('class="upcoming-cohorts"'));
   const posters = D.findAll(el => el.name === 'img' && el.attribs.src === '/assets/images/men-wanted.png', open.children);
   assert.equal(posters.length, 1);
   assert.ok(posters[0].attribs.alt.includes('hazardous journey'));
   assert.ok(!applications.renderApply({ status: 'closed' }).includes('men-wanted.png'));
 });
 
-test('subpages offer one active application CTA before the footer', () => {
-  for (const path of ['faq/index.html', 'projects/fips/index.html', 'sec-09-contest/index.html', 'blog/index.html', 'podcast/index.html']) {
+test('homepage and subpages offer one shared application CTA', () => {
+  for (const path of ['index.html', 'faq/index.html', 'projects/fips/index.html', 'sec-09-contest/index.html', 'blog/index.html', 'podcast/index.html']) {
     const html = readFileSync(`dist/${path}`, 'utf8');
     const doc = parseDocument(html);
     const banners = D.findAll(el => el.attribs?.class === 'application-banner', doc.children);
@@ -39,9 +42,11 @@ test('subpages offer one active application CTA before the footer', () => {
     assert.ok(html.indexOf('class="application-banner"') < html.indexOf('<footer'));
     const copy = D.findOne(el => el.attribs?.class === 'application-banner-copy', banners[0].children);
     assert.ok(copy && D.findOne(el => el.name === 'a' && el.attribs.class === 'apply-button', copy.children), `${path}: button belongs under cohort copy`);
+    const button = D.findOne(el => el.name === 'a' && el.attribs.class === 'apply-button', copy.children);
+    assert.equal(D.textContent(button.children[0]), 'Apply', `${path}: expected short button label`);
     assert.equal(D.findAll(el => el.name === 'img' && el.attribs.src === '/assets/images/men-wanted.png', banners[0].children).length, 1, `${path}: missing CTA clipping`);
   }
-  for (const path of ['index.html', 'mountain/index.html']) {
+  for (const path of ['mountain/index.html']) {
     assert.ok(!readFileSync(`dist/${path}`, 'utf8').includes('class="application-banner"'), `${path}: existing invitation should stay separate`);
   }
 });
