@@ -34,12 +34,27 @@ export function renderFips(escape) {
       </div>
     </section>
     <section class="fips-brief">
+      <div><p class="section-index">No Solutions</p><h2>Meet the cohort&nbsp;leads</h2></div>
+      <div class="fips-leads">
+        <a href="/podcast/24-building-fips-w-johnathan-corgan/">
+          <img src="/images/johnathan-corgan-avatar.jpg" width="400" height="400" alt="" loading="lazy">
+          <h3>Johnathan Corgan</h3>
+          <span><span aria-hidden="true">▶</span> #24 · Building FIPS</span>
+        </a>
+        <a href="/podcast/37-advanced-malware-w-arjen/">
+          <img src="/images/arjen-avatar.webp" width="300" height="300" alt="" loading="lazy">
+          <h3>Arjen</h3>
+          <span><span aria-hidden="true">▶</span> #37 · Advanced Malware</span>
+        </a>
+      </div>
+    </section>
+    <section class="fips-brief">
       <div><p class="section-index">Madeira, Portugal</p><h2>From dialogue to code</h2></div>
       <div class="fips-copy">
         <p>We start <a href="/loop/">each week</a> with a long walk. You might set out with a pretty good idea of what you want to build and come back wanting to work on something else entirely.</p>
-        <p>That’s a big part of why we get together in person. You can pick up the conversation over lunch, pull up the code afterwards and try out the idea with the person who suggested it.</p>
+        <p>That’s a big part of why we get together in person. You can pick up the conversation over lunch, pull up the code afterwards, and try out the idea with the person who suggested it.</p>
         <p>We’ll be at Cowork Funchal, ${escape(fipsDates)}. Plan to be here for all three weeks. Bring your laptop and any hardware you want to try on the mesh.</p>
-        <p>There’s no program fee. We cover the workspace and excursions. You’ll pay for your own travel, accommodation and meals. <a href="/faq/#travel-accommodation">Plan your stay</a>.</p>
+        <p>There’s no program fee. We cover the workspace and excursions. You’ll pay for your own travel, accommodation, and meals. <a href="/faq/#travel-accommodation">Plan your stay</a>.</p>
         <div id="apply">${apply}</div>
       </div>
     </section>
