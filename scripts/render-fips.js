@@ -61,7 +61,10 @@ export function renderFips(escape) {
         <p>Say a message in your chat app doesn’t get through. Should the app try again, or should FIPS handle it? Pull up a chair next to the person working on routing, <a href="/concept/#dia-logos">talk it through</a>, and test both ideas together.</p>
         <p>Plan to be in Madeira for the full three weeks, ${escape(fipsDates)}. Bring your laptop and any hardware you want to try on the mesh.</p>
         <p>There’s no program fee. We cover the workspace and excursions. You’ll pay for your own travel, accommodation, and meals. <a href="/faq/#travel-accommodation">Plan your stay</a>.</p>
-        <div id="apply">${apply}</div>
+        <div id="apply">
+          ${fipsOpen ? '<p>We’re looking for senior protocol engineers and experienced application developers.</p>' : ''}
+          ${apply}
+        </div>
       </div>
     </section>
   </article>`;
