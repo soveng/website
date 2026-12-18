@@ -54,7 +54,7 @@ export function renderFips(escape) {
       </div>
     </section>
     <section class="fips-brief">
-      <div><p class="section-index">Madeira, Portugal</p><h2>From dialogue to code</h2></div>
+      <div><p class="section-index">Madeira, Portugal</p><h2>From dialogue to working code</h2></div>
       <div class="fips-copy">
         <p>We start <a href="/loop/">each week</a> with a long walk. If someone suggests a better way to solve the problem you’re working on, you can sit down together after lunch and try it.</p>
         <p>We’ll be at Cowork Funchal, ${escape(fipsDates)}. Plan to be here for all three weeks. Bring your laptop and any hardware you want to try on the mesh.</p>
