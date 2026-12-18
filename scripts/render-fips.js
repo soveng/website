@@ -20,7 +20,7 @@ export function renderFips(escape) {
       <svg class="fips-sky" viewBox="0 0 850 760" role="img" aria-label="The FIPS mesh as a constellation over the lights of Funchal">${fipsSky()}</svg>
       <script type="module" src="/src/fips-mesh.js"></script>
       <div class="fips-invitation">
-        <p>Join us in Madeira for three weeks of <a href="/concept/#dia-logos">dialogue</a> and development on the FIPS mesh.</p>
+        <p>Join us in Madeira for three weeks of dialogue and development on the FIPS mesh.</p>
         <time datetime="${escape(fips.startDate)}">${escape(fipsDates)}</time>
         ${apply}
       </div>
@@ -57,7 +57,7 @@ export function renderFips(escape) {
       <div><p class="section-index">Madeira, Portugal</p><h2>From dialogue to working code</h2></div>
       <div class="fips-copy">
         <p>At Cowork Funchal, the people building FIPS and the people writing apps for it will work side by side.</p>
-        <p>Say a message in your chat app doesn’t get through. Should the app try again, or should FIPS handle it? Pull up a chair next to the person working on routing, talk it through, and test both ideas together.</p>
+        <p>Say a message in your chat app doesn’t get through. Should the app try again, or should FIPS handle it? Pull up a chair next to the person working on routing, <a href="/concept/#dia-logos">talk it through</a>, and test both ideas together.</p>
         <p>Plan to be in Madeira for the full three weeks, ${escape(fipsDates)}. Bring your laptop and any hardware you want to try on the mesh.</p>
         <p>There’s no program fee. We cover the workspace and excursions. You’ll pay for your own travel, accommodation, and meals. <a href="/faq/#travel-accommodation">Plan your stay</a>.</p>
         <div id="apply">${apply}</div>
