@@ -49,7 +49,8 @@ export function renderFips(escape) {
         </a>
       </div>
       <div class="fips-copy">
-        <p>Arjen wanted <a href="/projects/tollgate/">TollGate</a> routers to find each other by public key. He built a prototype at SEC-05 and talked it over with Johnathan in Costa Rica. A month later, Johnathan had designed FIPS.</p>
+        <p>Johnathan Corgan designed the FIPS protocol and is its lead maintainer.</p>
+        <p>The idea grew out of Arjen’s work on <a href="/projects/tollgate/">TollGate</a>. He wanted routers to find each other by public key. He built a prototype at SEC-05 and talked it over with Johnathan in Costa Rica.</p>
         <a class="fips-story" href="https://opensats.org/blog/developer-spotlight-arjen-tollgate">The Long Road to FIPS <span aria-hidden="true">↗</span></a>
       </div>
     </section>
