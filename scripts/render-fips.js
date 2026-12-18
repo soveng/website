@@ -34,7 +34,7 @@ export function renderFips(escape) {
       </div>
     </section>
     <section class="fips-brief">
-      <div><p class="section-index">No Solutions</p><h2>Meet the cohort&nbsp;leads</h2></div>
+      <div><p class="section-index">No Solutions</p><h2>Meet the captains</h2></div>
       <div class="fips-leads">
         <a href="/podcast/24-building-fips-w-johnathan-corgan/">
           <img src="/images/johnathan-corgan-avatar.jpg" width="400" height="400" alt="" loading="lazy">
