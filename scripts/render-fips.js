@@ -28,31 +28,35 @@ export function renderFips(escape) {
     <section class="fips-brief">
       <div><p class="section-index">SEC-09</p><h2>Why a whole cohort for FIPS?</h2></div>
       <div class="fips-copy">
-        <p>The first <a href="/projects/fips/">FIPS</a> prototype came out of SEC-05 here in Madeira. It’s an encrypted mesh network that lets devices talk to each other over whatever connections they have handy. One hop might be over Bluetooth, the next over Ethernet.</p>
-        <p>For SEC-09, we’ll split our time equally between protocol development and application development. You might work on how a node finds a new route when a connection drops, or build a chat app that uses the mesh.</p>
-        <p>During SEC-08, someone figured out how to <a href="/projects/SEC-08/#luks-over-fips">unlock an encrypted drive remotely</a> over FIPS. We also got to see <a href="/projects/SEC-08/#fips-pong">Pong running across three computers</a> on the mesh.</p>
+        <p><a href="/projects/fips/">FIPS</a> is an encrypted mesh network. One hop might go over Bluetooth, the next over Ethernet. At SEC-08, we used it to <a href="/projects/SEC-08/#luks-over-fips">unlock an encrypted drive remotely</a> and <a href="/projects/SEC-08/#fips-pong">play Pong across three computers</a>.</p>
+        <p>We’ll split our time equally between protocol development and application development. You might help nodes find a better route or build a chat app for the mesh.</p>
       </div>
     </section>
-    <section class="fips-brief">
-      <div><p class="section-index">No Solutions</p><h2>Meet the captains</h2></div>
+    <section class="fips-brief fips-captains">
+      <h2>Meet the captains</h2>
       <div class="fips-leads">
         <a href="/podcast/24-building-fips-w-johnathan-corgan/">
           <img src="/images/johnathan-corgan-avatar.jpg" width="400" height="400" alt="" loading="lazy">
+          <span class="section-index">Protocol development</span>
           <h3>Johnathan Corgan</h3>
-          <span><span aria-hidden="true">▶</span> #24 · Building FIPS</span>
+          <span class="fips-episode"><span aria-hidden="true">▶</span> No Solutions #24<span> · Building FIPS</span></span>
         </a>
         <a href="/podcast/37-advanced-malware-w-arjen/">
           <img src="/images/arjen-avatar.webp" width="300" height="300" alt="" loading="lazy">
+          <span class="section-index">Application development</span>
           <h3>Arjen</h3>
-          <span><span aria-hidden="true">▶</span> #37 · Advanced Malware</span>
+          <span class="fips-episode"><span aria-hidden="true">▶</span> No Solutions #37<span> · Advanced Malware</span></span>
         </a>
+      </div>
+      <div class="fips-copy">
+        <p>Arjen wanted <a href="/projects/tollgate/">TollGate</a> routers to find each other by public key. He built a prototype at SEC-05 and talked it over with Johnathan in Costa Rica. A month later, Johnathan had designed FIPS.</p>
+        <a class="fips-story" href="https://opensats.org/blog/developer-spotlight-arjen-tollgate">The Long Road to FIPS · OpenSats <span aria-hidden="true">↗</span></a>
       </div>
     </section>
     <section class="fips-brief">
       <div><p class="section-index">Madeira, Portugal</p><h2>From dialogue to code</h2></div>
       <div class="fips-copy">
-        <p>We start <a href="/loop/">each week</a> with a long walk. You might set out with a pretty good idea of what you want to build and come back wanting to work on something else entirely.</p>
-        <p>That’s a big part of why we get together in person. You can pick up the conversation over lunch, pull up the code afterwards, and try out the idea with the person who suggested it.</p>
+        <p>We start <a href="/loop/">each week</a> with a long walk. If someone suggests a better way to solve the problem you’re working on, you can sit down together after lunch and try it.</p>
         <p>We’ll be at Cowork Funchal, ${escape(fipsDates)}. Plan to be here for all three weeks. Bring your laptop and any hardware you want to try on the mesh.</p>
         <p>There’s no program fee. We cover the workspace and excursions. You’ll pay for your own travel, accommodation, and meals. <a href="/faq/#travel-accommodation">Plan your stay</a>.</p>
         <div id="apply">${apply}</div>
