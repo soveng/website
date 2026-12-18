@@ -18,6 +18,7 @@ export function renderFips(escape) {
         <h1>21 Days of <span>FIPS</span></h1>
       </div>
       <svg class="fips-sky" viewBox="0 0 850 760" role="img" aria-label="The FIPS mesh as a constellation over the lights of Funchal">${fipsSky()}</svg>
+      <script type="module" src="/src/fips-mesh.js"></script>
       <div class="fips-invitation">
         <p>Join us in Funchal for three weeks of dialogue and development on the FIPS mesh.</p>
         <time datetime="${escape(fips.startDate)}">${escape(fipsDates)}</time>

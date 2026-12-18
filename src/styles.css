@@ -1038,7 +1038,9 @@ html:has(.site-menu:modal) { overflow:hidden; }
 .fips-cohort .section-index { font-size:clamp(11px,1vw,15px); color:var(--ice); }
 .fips-title h1 { font-size:clamp(64px,min(8.5vw,14svh),142px); line-height:.97; margin:30px 0 24px -.035em; }
 .fips-title h1 span { display:block; font-size:1.9em; letter-spacing:-.055em; line-height:.82; color:var(--ice); margin-left:-.01em; }
-.fips-sky { grid-area:1/2/-1; width:124%; max-height:max(510px,100svh - 156px); justify-self:center; margin-right:-2%; pointer-events:none; }
+.fips-sky { grid-area:1/2/-1; width:124%; max-height:max(510px,100svh - 156px); justify-self:center; margin-right:-2%; pointer-events:none; touch-action:pan-y pinch-zoom; }
+.fips-surface { pointer-events:all; cursor:crosshair; }
+.fips-roaming { display:none; }
 .fips-invitation { grid-area:3/1; position:relative; }
 .fips-invitation p { color:#d5d1c9; font-size:clamp(21px,2vw,32px); line-height:1.25; max-width:26ch; }
 .fips-invitation time { display:block; margin-top:32px; font:clamp(14px,1.15vw,18px)/1.4 var(--mono); }
@@ -1054,6 +1056,10 @@ html:has(.site-menu:modal) { overflow:hidden; }
 .fips-copy p a:hover { color:var(--bone); }
 .fips-copy #apply { margin-top:40px; }
 @media (prefers-reduced-motion:no-preference) {
+  .fips-roaming { display:inline; animation:fips-light 1.5s .4s backwards; }
+  .fips-sky.is-paused .fips-packets path { animation-play-state:paused; }
+  .fips-visitor { transition:opacity .25s; }
+  .fips-visitor[opacity="1"] { transition-duration:.06s; }
   .fips-links path { stroke-dasharray:1; animation:fips-connect 2.8s ease-out backwards; }
   .fips-links path:nth-child(even) { animation-delay:.35s; }
   @keyframes fips-connect { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
