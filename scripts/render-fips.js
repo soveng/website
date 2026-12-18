@@ -56,8 +56,9 @@ export function renderFips(escape) {
     <section class="fips-brief">
       <div><p class="section-index">Madeira, Portugal</p><h2>From dialogue to working code</h2></div>
       <div class="fips-copy">
-        <p>We start <a href="/loop/">each week</a> with a long walk. If someone suggests a better way to solve the problem you’re working on, you can sit down together after lunch and try it.</p>
-        <p>We’ll be at Cowork Funchal, ${escape(fipsDates)}. Plan to be here for all three weeks. Bring your laptop and any hardware you want to try on the mesh.</p>
+        <p>At Cowork Funchal, the people building FIPS and the people writing apps for it will work side by side.</p>
+        <p>Say a message in your chat app doesn’t get through. Should the app try again, or should FIPS handle it? Pull up a chair next to the person working on routing, talk it through, and test both ideas together.</p>
+        <p>Plan to be in Madeira for the full three weeks, ${escape(fipsDates)}. Bring your laptop and any hardware you want to try on the mesh.</p>
         <p>There’s no program fee. We cover the workspace and excursions. You’ll pay for your own travel, accommodation, and meals. <a href="/faq/#travel-accommodation">Plan your stay</a>.</p>
         <div id="apply">${apply}</div>
       </div>
