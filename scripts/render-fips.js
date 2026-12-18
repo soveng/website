@@ -19,23 +19,25 @@ export function renderFips(escape) {
       </div>
       <svg class="fips-sky" viewBox="0 0 850 760" role="img" aria-label="The FIPS mesh as a constellation over the lights of Funchal">${fipsSky()}</svg>
       <div class="fips-invitation">
-        <p>Three weeks in Funchal to build and test an encrypted mesh network together.</p>
+        <p>Join us in Funchal for three weeks of dialogue and development on the FIPS mesh.</p>
         <time datetime="${escape(fips.startDate)}">${escape(fipsDates)}</time>
         ${apply}
       </div>
     </header>
     <section class="fips-brief">
-      <div><p class="section-index">The mesh</p><h2>What happens when you pull the plug?</h2></div>
+      <div><p class="section-index">SEC-09</p><h2>Why a whole cohort for FIPS?</h2></div>
       <div class="fips-copy">
-        <p>Say your laptop can reach mine over Ethernet. Unplug the cable. Can we still talk if the only way through is a phone on the other side of the room?</p>
-        <p>With <a href="/projects/fips/">FIPS</a>, the Free Internetworking Peering System, devices pass encrypted traffic from peer to peer. A single route can cross a Bluetooth link, a wired network and the internet.</p>
-        <p>Past cohorts got FIPS running on <a href="/projects/SEC-07/#fips-android">Android</a> and built a <a href="/projects/SEC-08/#fips-mac">Mac menu bar app</a> to run a node. Bring a device you’d like to connect, an idea for an app, or a routing problem you’ve been stuck on.</p>
+        <p>The first <a href="/projects/fips/">FIPS</a> prototype came out of SEC-05 here in Madeira. It’s an encrypted mesh network that lets devices talk to each other over whatever connections they have handy. One hop might be over Bluetooth, the next over Ethernet.</p>
+        <p>For SEC-09, we’ll split our time equally between protocol development and application development. You might work on how a node finds a new route when a connection drops, or build a chat app that uses the mesh.</p>
+        <p>During SEC-08, someone figured out how to <a href="/projects/SEC-08/#luks-over-fips">unlock an encrypted drive remotely</a> over FIPS. We also got to see <a href="/projects/SEC-08/#fips-pong">Pong running across three computers</a> on the mesh.</p>
       </div>
     </section>
     <section class="fips-brief">
-      <div><p class="section-index">On the island</p><h2>Three Fridays.<br>Three demos.</h2></div>
+      <div><p class="section-index">Madeira, Portugal</p><h2>From dialogue to code</h2></div>
       <div class="fips-copy">
-        <p>We’ll work together at Cowork Funchal, ${escape(fipsDates)}. On Monday we go for a walk and talk through what to build. On Friday you show the group what you got working. <a href="/loop/">See how the week works</a>.</p>
+        <p>We start <a href="/loop/">each week</a> with a long walk. You might set out with a pretty good idea of what you want to build and come back wanting to work on something else entirely.</p>
+        <p>That’s a big part of why we get together in person. You can pick up the conversation over lunch, pull up the code afterwards and try out the idea with the person who suggested it.</p>
+        <p>We’ll be at Cowork Funchal, ${escape(fipsDates)}. Plan to be here for all three weeks. Bring your laptop and any hardware you want to try on the mesh.</p>
         <p>There’s no program fee. We cover the workspace and excursions. You’ll pay for your own travel, accommodation and meals. <a href="/faq/#travel-accommodation">Plan your stay</a>.</p>
         <div id="apply">${apply}</div>
       </div>
