@@ -26,7 +26,7 @@ export function renderFips(escape) {
       </div>
     </header>
     <section class="fips-brief">
-      <div><p class="section-index">SEC-09</p><h2>Why a whole cohort for FIPS?</h2></div>
+      <div><p class="section-index">SEC-09</p><h2>Why a dedicated cohort for FIPS?</h2></div>
       <div class="fips-copy">
         <p><a href="/projects/fips/">FIPS</a> is an encrypted mesh network. One hop might go over Bluetooth, the next over Ethernet. At SEC-08, we used it to <a href="/projects/SEC-08/#luks-over-fips">unlock an encrypted drive remotely</a> and <a href="/projects/SEC-08/#fips-pong">play Pong across three computers</a>.</p>
         <p>We’ll split our time equally between protocol development and application development. You might help nodes find a better route or build a chat app for the mesh.</p>
