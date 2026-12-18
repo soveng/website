@@ -1076,9 +1076,9 @@ html:has(.site-menu:modal) { overflow:hidden; }
 }
 .fips-copy { max-width:43ch; font-size:clamp(21px,1.9vw,29px); line-height:1.43; color:#c8c6bf; }
 .fips-copy p+p { margin-top:1em; }
-.fips-copy p a,.design-contest-cohort a { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; }
-.fips-copy p a { color:var(--ice); }
-.fips-copy p a:hover { color:var(--bone); }
+.fips-cohort p a,.design-contest-cohort a { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; }
+.fips-cohort p a { color:var(--ice); }
+.fips-cohort p a:hover { color:var(--bone); }
 .fips-copy #apply { margin-top:40px; }
 @media (prefers-reduced-motion:no-preference) {
   .fips-roaming { display:inline; animation:fips-light 1.5s .4s backwards; }
