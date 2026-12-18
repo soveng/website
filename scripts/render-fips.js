@@ -4,11 +4,11 @@ import { fipsSky } from './fips-sky.js';
 
 export const fips = upcomingCohorts.find(c => c.id === 'fips-2027');
 export const fipsDates = cohortDates(fips, true);
+const settings = JSON.parse(readFileSync('content/applications.json', 'utf8'));
+export const fipsOpen = settings.status === 'open' && settings.applicationUrl === fips.applicationUrl;
 
 export function renderFips(escape) {
-  const settings = JSON.parse(readFileSync('content/applications.json', 'utf8'));
-  const open = settings.status === 'open' && settings.applicationUrl === fips.applicationUrl;
-  const apply = open
+  const apply = fipsOpen
     ? `<a class="apply-button" href="${escape(fips.applicationUrl)}" target="_blank" rel="noopener noreferrer">Apply for ${escape(fips.number)} <span aria-hidden="true">↗</span></a>`
     : '<p class="section-index">Applications closed</p>';
   return `<article class="fips-cohort">

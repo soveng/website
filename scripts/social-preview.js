@@ -1,5 +1,5 @@
 import { fipsSky } from './fips-sky.js';
-import { fips, fipsDates } from './render-fips.js';
+import { fips, fipsDates, fipsOpen } from './render-fips.js';
 import { creationLoopArt } from './render-creation-loop.js';
 import assert from 'node:assert/strict';
 import { weeklyLoopArt } from './render-weekly-loop.js';
@@ -102,6 +102,11 @@ function art(path, image) {
 function fipsCard() {
   return svg(`<rect width="1200" height="630" fill="#080808"/>
     <svg x="505" y="0" width="705" height="630" viewBox="0 0 850 760">${fipsSky()}</svg>
+    ${fipsOpen ? `<g transform="translate(658 511)">
+      <rect width="400" height="82" fill="#a0e3de"/>
+      <text x="32" y="52" font-family="DM Mono" font-size="31" letter-spacing="2" fill="#080808">APPLY NOW</text>
+      <path d="M342 53l24-24m-23 0h23v23" stroke="#080808" stroke-width="3.5" fill="none"/>
+    </g>` : ''}
     <image x="58" y="46" width="46" height="54" href="${brandmark}"/>
     <g font-family="DM Mono" font-size="17" letter-spacing="2" fill="#eee8dd">
       <text x="124" y="68">SOVEREIGN</text><text x="124" y="92">ENGINEERING</text>
@@ -135,7 +140,7 @@ export function socialPreview(title, description, path, image) {
   mkdirSync('public/social', {recursive:true});
   writeFileSync(`public/social/${filename}`,png);
   const imageUrl = `${socialImageOrigin}/social/${filename}`;
-  const alt = path === '/fips/' ? `${title} in ${fips.location}, ${fipsDates}. The FIPS constellation above Funchal.` : `${title} — Sovereign Engineering. ${cardTitle}`;
+  const alt = path === '/fips/' ? `${title} in ${fips.location}, ${fipsDates}. The FIPS constellation above Funchal.${fipsOpen ? ' Apply now.' : ''}` : `${title} — Sovereign Engineering. ${cardTitle}`;
   return `<link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
