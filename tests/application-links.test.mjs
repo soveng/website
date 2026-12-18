@@ -6,7 +6,7 @@ import * as applications from '../scripts/render-apply.js';
 
 test('SEC-09 application links open safely in new tabs', () => {
   const url = 'https://sovereignengineering.typeform.com/sec-09-apply';
-  for (const path of ['index.html', 'faq/index.html', 'concept/index.html', 'projects/fips/index.html', 'sec-09-contest/index.html']) {
+  for (const path of ['index.html', 'fips/index.html', 'faq/index.html', 'concept/index.html', 'projects/fips/index.html', 'sec-09-contest/index.html']) {
     const doc = parseDocument(readFileSync(`dist/${path}`, 'utf8'));
     const links = D.findAll(el => el.name === 'a' && el.attribs.href === url, doc.children);
     assert.ok(links.length, `${path}: missing application link`);
@@ -46,7 +46,7 @@ test('homepage and subpages offer one shared application CTA', () => {
     assert.equal(D.textContent(button.children[0]), 'Apply', `${path}: expected short button label`);
     assert.equal(D.findAll(el => el.name === 'img' && el.attribs.src === '/assets/images/men-wanted.png', banners[0].children).length, 1, `${path}: missing CTA clipping`);
   }
-  for (const path of ['mountain/index.html']) {
+  for (const path of ['mountain/index.html', 'fips/index.html']) {
     assert.ok(!readFileSync(`dist/${path}`, 'utf8').includes('class="application-banner"'), `${path}: existing invitation should stay separate`);
   }
 });

@@ -10,9 +10,7 @@ export function renderApply(settings = JSON.parse(readFileSync('content/applicat
   if (!['open', 'closed'].includes(settings.status)) throw new Error('Application status must be open or closed');
   const open = settings.status === 'open';
   if (open && !/^https:\/\//.test(settings.applicationUrl || '')) throw new Error('Open applications need an HTTPS application URL');
-  const cohorts = renderCohortList(open ? upcomingCohorts : upcomingCohorts.map(cohort =>
-    cohort.href?.startsWith('https://sovereignengineering.typeform.com/') ? { ...cohort, href: null } : cohort
-  ));
+  const cohorts = renderCohortList();
   return `<div class="finale-main" data-applications="${settings.status}">
     ${open ? renderApplicationBanner(settings) : `<h2>Join<br><span class="invitation-accent">the next</span><br>adventure</h2>${renderSignup('upcoming')}`}
     ${cohorts}
@@ -23,12 +21,12 @@ export function renderApply(settings = JSON.parse(readFileSync('content/applicat
 
 export function renderApplicationBanner(settings = JSON.parse(readFileSync('content/applications.json', 'utf8'))) {
   if (settings.status !== 'open') return '';
-  const cohort = upcomingCohorts.find(cohort => cohort.href === settings.applicationUrl);
+  const cohort = upcomingCohorts.find(cohort => cohort.applicationUrl === settings.applicationUrl);
   if (!cohort || !/^https:\/\//.test(settings.applicationUrl)) throw new Error('Open applications need a matching cohort and HTTPS application URL');
   return `<section class="application-banner" aria-labelledby="application-banner-title">
     <div class="application-banner-inner">
       <div class="application-banner-copy"><p class="section-index">Applications open / ${escape(cohort.number)}</p>
-        <h2 id="application-banner-title">${escape(cohort.name)}</h2>
+        <h2 id="application-banner-title">${cohort.href ? `<a href="${escape(cohort.href)}">${escape(cohort.name)}</a>` : escape(cohort.name)}</h2>
         <p class="application-banner-details">${escape(cohortDates(cohort, true))} · ${escape(cohort.location)}</p>
         <a class="apply-button" href="${escape(settings.applicationUrl)}" aria-label="Apply for ${escape(cohort.number)}" target="_blank" rel="noopener noreferrer"><span>Apply</span><span aria-hidden="true">↗</span></a>
       </div>

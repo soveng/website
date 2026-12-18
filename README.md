@@ -79,9 +79,11 @@ in sync when opening applications.
 
 The same red application banner appears above upcoming cohorts on the homepage
 and before subpage footers, with cohort details, an Apply button, and the original
-`men-wanted.png` clipping. The mountain page keeps its own signup.
-The CTA matches `applicationUrl` to the cohort's `href`
-in `content/upcoming-cohorts.json` for its name, dates, and location.
+`men-wanted.png` clipping. The mountain and FIPS pages have their own invitations.
+In `content/upcoming-cohorts.json`, `href` leads to the cohort page and
+`applicationUrl` identifies the form. The banner and the Apply buttons on
+`/fips/` use the matching open form in `content/applications.json`.
+The FIPS page and social card share the artwork in `scripts/fips-sky.js`.
 
 Release checks:
 

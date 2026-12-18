@@ -6,6 +6,7 @@ import { generateRestored } from './generate-restored.js';
 import { generateSwag } from './render-swag.js';
 import { generateContest } from './render-contest.js';
 import { generateLibrary } from './render-library.js';
+import { renderFips, fips, fipsDates } from "./render-fips.js";
 import { renderMountain } from "./render-mountain.js";
 import { renderFooter } from "./render-footer.js";
 import { renderApplicationBanner } from "./render-apply.js";
@@ -56,7 +57,7 @@ function layout(title, description, path, body, image = "/images/nosolutions-og.
   ${renderMenu()}
   <script type="module" src="/src/navigation.js"></script>
   <main id="content" class="content-shell${path === "/mountain/" ? " mountain-shell" : ""}">${body}</main>
-  ${path === "/mountain/" ? '' : renderApplicationBanner()}
+  ${['/mountain/', '/fips/'].includes(path) ? '' : renderApplicationBanner()}
   ${renderFooter(path === "/mountain/" ? "mountain" : "sea")}
   <script type="module" src="/src/footer-animation.js"></script>
 </body>
@@ -76,7 +77,7 @@ export function generatePages() {
   if (!episodes.length || new Set(episodes.map(ep => ep.slug)).size !== episodes.length) throw new Error("Missing or duplicate episodes");
   const files = [];
   // These directories contain only generated output, never editable source.
-  for (const directory of ["podcast", "faq", "policy", "projects", "mountain", "books", "timeline", "swag", "alumni", "blog", "media", "concept", "philosophy", "loop", "contest", "sec-09-contest", "public/social"]) rmSync(directory, { recursive: true, force: true });
+  for (const directory of ["podcast", "faq", "policy", "projects", "mountain", "fips", "books", "timeline", "swag", "alumni", "blog", "media", "concept", "philosophy", "loop", "contest", "sec-09-contest", "public/social"]) rmSync(directory, { recursive: true, force: true });
   const write = (path, html) => {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, preserveLegacyFragments(html, "/"+path.replace(/index\.html$/, "")));
@@ -129,6 +130,7 @@ export function generatePages() {
       <header class="text-hero"><p class="section-index">Sovereign Engineering / ${name === "faq" ? "The practical details" : "How we work"}</p><h1>${name === "faq" ? "Before you<br>join us." : escape(data.title)}</h1><div class="content-lead">${name === "faq" ? "Cohort dates, costs, and what to expect." : markdown(data.intro.content)}</div></header>
       <div class="faq-layout"><aside class="section-menu" aria-label="On this page">${data.sections.map(section => `<a href="#${escape(section.id)}">${escape(section.title)}</a>`).join("")}</aside><div>${sections}</div></div><script type="module" src="/src/content.js"></script>`, "/images/sovereign-engineering.png"));
   }
+  write("fips/index.html", layout(fips.name, `Join ${fips.number} in ${fips.location}, ${fipsDates}. Spend three weeks building and testing the FIPS mesh together.`, "/fips/", renderFips(escape)));
   write("mountain/index.html", layout("Mountain cohorts — May & September 2027", "Seven days in the mountains: May 17–23 or September 20–26, 2027. Dialogue, a 24-hour build, and Demo Day.", "/mountain/", renderMountain(), "/images/sovereign-engineering.png"));
   generateProjects({ write, layout, escape });
   generateLibrary({ write, layout, escape });
