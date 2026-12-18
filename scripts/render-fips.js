@@ -28,7 +28,7 @@ export function renderFips(escape) {
     <section class="fips-brief">
       <div><p class="section-index">SEC-09</p><h2>Why a dedicated cohort for FIPS?</h2></div>
       <div class="fips-copy">
-        <p><a href="/projects/fips/">FIPS</a> is an encrypted mesh network. One hop might go over Bluetooth, the next over Ethernet. At SEC-08, we used it to <a href="/projects/SEC-08/#luks-over-fips">unlock an encrypted drive remotely</a>. You can also <a href="https://njump.to/nevent1qqsyvgycv2kd2kztv8m6eg0dzmp9c7gadxj3ts9je4leg5c6ufz3y7cppemhxue69uhkummn9ekx7mp0qgsy2ga7trfetvd3j65m3jptqw9k39wtq2mg85xz2w542p5dhg06e5qrqsqqqqqpzwppy9">play Quake in your browser</a>.</p>
+        <p><a href="/projects/fips/">FIPS</a> is an encrypted mesh network. One hop might go over Bluetooth, the next over Ethernet. At SEC-08, we used it to <a href="/projects/SEC-08/#luks-over-fips">unlock an encrypted drive remotely</a> and <a href="/projects/SEC-08/#fips-pong">play Pong across three computers</a>. You can also <a href="https://njump.to/nevent1qqsyvgycv2kd2kztv8m6eg0dzmp9c7gadxj3ts9je4leg5c6ufz3y7cppemhxue69uhkummn9ekx7mp0qgsy2ga7trfetvd3j65m3jptqw9k39wtq2mg85xz2w542p5dhg06e5qrqsqqqqqpzwppy9">play Quake in your browser</a>.</p>
         <p>We’ll split our time equally between protocol development and application development. You might help nodes find a better route or build a chat app for the mesh.</p>
       </div>
     </section>
