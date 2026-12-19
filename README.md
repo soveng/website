@@ -247,6 +247,10 @@ git commit -m "problem: describe unwanted behavior"
 
 Check `git status` before `git add .` so you know which files will be saved.
 
+Run `npm run verify` for a production build, Node tests, migration checks,
+social preview checks, and podcast artwork checks. Checks reuse the same build
+and stop at the first failure. Live link checks run separately.
+
 ### 7. Push your branch
 
 ```sh

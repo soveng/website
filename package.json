@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "verify": "npm run build && node --test && node scripts/check-migration.mjs && node scripts/check-social-previews.mjs && node scripts/check-podcast-artwork.mjs",
     "preview": "vite preview",
     "check:social": "npm run build && node scripts/check-social-previews.mjs",
     "check:migration": "npm run build && node scripts/check-migration.mjs",
