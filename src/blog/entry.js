@@ -22,16 +22,24 @@ if (section) {
     const label = link.textContent?.trim() ?? '';
     return label.startsWith('npub1') || label.startsWith('nprofile1');
   });
+  let profileObserver;
   if (profileLinks.length) {
-    import('./profiles').then(({mountBlogProfiles}) => {
-      if (!disposed) cleanups.push(mountBlogProfiles(profileLinks, section.dataset.profileRelays.split(' ')));
-    }).catch(() => {});
+    profileObserver = new IntersectionObserver(entries => {
+      if (disposed || !profileObserver || !entries.some(entry => entry.isIntersecting)) return;
+      profileObserver.disconnect();
+      profileObserver = null;
+      import('./profiles').then(({mountBlogProfiles}) => {
+        if (!disposed) cleanups.push(mountBlogProfiles(profileLinks, section.dataset.profileRelays.split(' ')));
+      }).catch(() => {});
+    }, {rootMargin:`${window.innerHeight * 3}px 0px`});
+    profileLinks.forEach(link => profileObserver.observe(link));
   }
   window.addEventListener('pagehide', (event) => {
     // Keep observers, mounts and in-flight requests alive for a bfcache return.
     if (event.persisted) return;
     disposed=true;
     observer.disconnect();
+    profileObserver?.disconnect();
     cleanups.forEach(stop=>stop());
   });
 }
