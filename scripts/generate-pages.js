@@ -43,7 +43,7 @@ export function generatePages() {
   generateProjects({ write, layout, escape, projectData });
   generateLibrary({ write, layout, escape });
   generateSwag({ write, layout, escape });
-  generateContest({ write, layout, escape });
+  generateContest({ write, layout });
   generateReading({ write, layout });
   const profiles = generateAlumni({ write, layout });
   generateBlog({ write, layout, writeAsset });
