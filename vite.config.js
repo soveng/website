@@ -30,7 +30,17 @@ export default defineConfig({
   appType: "mpa",
   plugins: [{
     name: "canonical-content-routes",
-    transformIndexHtml: (html,ctx) => ctx.path !== "/index.html" && ctx.path !== "/" ? html : preserveLegacyFragments(html.replace("<!-- FONT_STYLES -->", renderFonts()).replace("<!-- NAV_LINKS -->", renderNavLinks()).replace("<!-- SITE_MENU -->", renderMenu()).replace("<!-- SOCIAL_PREVIEW -->", homePreview).replace("<!-- TESTIMONIALS -->", renderTestimonials()).replace("<!-- FOOTER -->", renderFooter()).replace("<!-- APPLY -->", renderApply()), "/"),
+    transformIndexHtml: (html,ctx) => {
+      if (ctx.path !== "/index.html" && ctx.path !== "/") return html;
+      return preserveLegacyFragments(html
+        .replace("<!-- FONT_STYLES -->", () => renderFonts())
+        .replace("<!-- NAV_LINKS -->", () => renderNavLinks())
+        .replace("<!-- SITE_MENU -->", () => renderMenu())
+        .replace("<!-- SOCIAL_PREVIEW -->", () => homePreview)
+        .replace("<!-- TESTIMONIALS -->", () => renderTestimonials())
+        .replace("<!-- FOOTER -->", () => renderFooter())
+        .replace("<!-- APPLY -->", () => renderApply()), "/");
+    },
     configureServer: canonicalRoutes,
     configurePreviewServer(server) {
       canonicalRoutes(server);
