@@ -15,6 +15,13 @@ if (form) {
   const initialLimit = more ? 18 : cards.length;
   let limit = initialLimit;
   form.hidden = status.hidden = false;
+  function hashCard() {
+    if (!location.hash) return null;
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return null; }
+    const target = document.getElementById(id);
+    return target?.classList.contains('project-record') ? target : null;
+  }
   function update(save = true) {
     const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const active = !searchFirst || words.length > 0 || Boolean(cohort?.value);
@@ -28,22 +35,27 @@ if (form) {
     if (more) more.hidden = matching.length <= limit;
     if (save) {
       const url = new URL(location.href);
+      if (!linkedCard && hashCard()) url.hash = '';
       for (const [key, value] of [['q', query.value.trim()], ['cohort', cohort?.value]]) value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
       history.replaceState(null, '', url);
     }
   }
   form.addEventListener('submit', event => event.preventDefault());
-  form.addEventListener('input', () => { linkedCard = null; limit = initialLimit; update(); });
-  form.addEventListener('reset', () => { requestAnimationFrame(() => { linkedCard = null; limit = initialLimit; update(); query.focus(); }); });
+  function applyFilters() {
+    linkedCard = null;
+    limit = initialLimit;
+    update();
+  }
+  form.addEventListener('input', applyFilters);
+  form.addEventListener('reset', () => requestAnimationFrame(() => { applyFilters(); query.focus(); }));
   more?.addEventListener('click', () => {
     const firstHidden = cards.filter(c => c.hidden).find(c => (!cohort?.value || c.dataset.cohort === cohort.value) && query.value.trim().toLowerCase().split(/\s+/).every(w => c.dataset.search.includes(w)));
     limit += 18; update();
     if (firstHidden) { firstHidden.tabIndex = -1; firstHidden.focus({ preventScroll: true }); }
   });
   function revealHash() {
-    if (!location.hash) return;
-    const target = document.getElementById((() => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } })());
-    if (target?.classList.contains('project-record')) {
+    const target = hashCard();
+    if (target) {
       linkedCard = target; query.value = ''; if (cohort) cohort.value = ''; limit = cards.length; update(false);
       requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant', block: 'start' }));
     }
