@@ -6,7 +6,7 @@ import { generateRestored } from './generate-restored.js';
 import { generateSwag } from './render-swag.js';
 import { generateContest } from './render-contest.js';
 import { generateLibrary } from './render-library.js';
-import { renderFips, fips, fipsDates } from "./render-fips.js";
+import { renderFips, fips, fipsDates, fipsOpen } from "./render-fips.js";
 import { renderMountain } from "./render-mountain.js";
 import { renderFooter } from "./render-footer.js";
 import { renderApplicationBanner } from "./render-apply.js";
@@ -28,6 +28,12 @@ const clean = html => sanitizeHtml(html, {
   transformTags: { a: (tagName, attrs) => ({ tagName, attribs: { ...attrs, href: (attrs.href || "").replace(/^https:\/\/sovereignengineering\.io\/podcast\//, "/podcast/"), ...(attrs.href?.startsWith('https://sovereignengineering.typeform.com/') ? { target: '_blank', rel: 'noopener noreferrer' } : {}) } }) },
 });
 const markdown = text => clean(marked.parse(text || ""));
+export function renderFaqAnswer(answer, copy, open = fipsOpen) {
+  const text = answer.replace(/\{\{(\w+)\}\}/g, (_, name) =>
+    copy[name][open ? "open" : "closed"].replace("{{applicationUrl}}", () => fips.applicationUrl));
+  return markdown(text);
+}
+
 const textOnly = html => sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} });
 const safeUrl = url => {
   if (!/^https?:\/\//.test(url || "")) throw new Error(`Invalid podcast URL: ${url}`);
@@ -123,7 +129,7 @@ export function generatePages() {
     const data = parse(source.split("---")[1]);
     const sections = data.sections.map(section => `<section class="faq-section" id="${escape(section.id)}"><h2>${escape(section.title)}</h2>${section.questions ? markdown(section.content) : ""}${section.questions ? section.questions.map(q => {
       const id = slug(q.question);
-      const answer = `<div class="prose">${markdown(q.answer)}</div>`;
+      const answer = `<div class="prose">${name === "faq" ? renderFaqAnswer(q.answer, data.application_copy) : markdown(q.answer)}</div>`;
       return `<details id="${id}"><summary>${escape(q.question)}</summary>${answer}</details>`;
     }).join("") : `<div class="prose">${markdown(section.content)}</div>`}</section>`).join("");
     write(`${name}/index.html`, layout(name === "faq" ? "Frequently asked questions" : data.title, data.description, `/${name}/`, `
