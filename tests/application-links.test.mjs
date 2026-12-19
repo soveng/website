@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseDocument, DomUtils as D } from 'htmlparser2';
+import { parse } from 'yaml';
+import { renderFaqAnswer } from '../scripts/generate-pages.js';
+import { fips } from '../scripts/render-fips.js';
 import * as applications from '../scripts/render-apply.js';
 
 test('SEC-09 application links open safely in new tabs', () => {
@@ -74,4 +77,26 @@ test('contest, FIPS, and concept pages keep application links in the shared CTA'
 
 test('shared CTA rejects an application URL without matching cohort details', () => {
   assert.throws(() => applications.renderApplicationBanner({ status: 'open', applicationUrl: 'https://example.com/wrong-form' }), /matching cohort/);
+});
+
+test('FAQ application links and wording follow FIPS availability', () => {
+  const data = parse(readFileSync('content/faq.md', 'utf8').replace(/^---\n|\n---\s*$/g, ''));
+  const answers = data.sections.flatMap(section => section.questions || []).map(q => q.answer);
+  for (const open of [true, false, true]) {
+    const html = answers.map(answer => renderFaqAnswer(answer, data.application_copy, open)).join('');
+    const doc = parseDocument(html);
+    const links = D.findAll(el => el.name === 'a', doc.children);
+    const apply = links.filter(el => el.attribs.href === fips.applicationUrl);
+    assert.equal(apply.length, open ? 2 : 0);
+    for (const link of apply) {
+      assert.equal(link.attribs.target, '_blank');
+      assert.deepEqual(link.attribs.rel.split(/\s+/).sort(), ['noopener', 'noreferrer']);
+    }
+    for (const href of ['/fips/', '/mountain/', '/#apply', '/mountain/#apply'])
+      assert.ok(links.some(link => link.attribs.href === href));
+    assert.ok(!html.includes('{{'));
+    const text = D.textContent(doc);
+    assert.equal(text.includes('are open.'), open);
+    assert.equal(text.includes('are closed.'), !open);
+  }
 });
