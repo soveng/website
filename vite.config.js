@@ -1,56 +1,49 @@
-import { renderFonts } from "./scripts/render-fonts.js";
-import { renderMenu, renderNavLinks } from "./scripts/render-navigation.js";
-import { preserveLegacyFragments } from './scripts/legacy-fragments.js';
-import { prepareRelease } from "./scripts/prepare-release.js";
-import { existsSync, readFileSync } from "node:fs";
-import { homeSocialPreview } from "./scripts/social-preview.js";
-import { renderApply } from "./scripts/render-apply.js";
-import { renderFooter } from "./scripts/render-footer.js";
-import { defineConfig } from "vite";
-import { renderTestimonials } from "./scripts/generate-projects.js";
-import { generatePages } from "./scripts/generate-pages.js";
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { defineConfig, normalizePath } from 'vite';
 
-const pages = generatePages();
-const homePreview = homeSocialPreview();
-prepareRelease(pages);
-const routes = new Set(pages.filter(path => path.endsWith("/index.html")).map(path => "/" + path.replace(/\/index\.html$/, "")));
-const legacyRedirects = JSON.parse(readFileSync("content/legacy-redirects.json", "utf8"));
-function canonicalRoutes(server) {
+const legacyRedirects = JSON.parse(readFileSync('content/legacy-redirects.json', 'utf8'));
+
+function canonicalRoutes(server, pages) {
+  const routes = new Set(pages.map(normalizePath)
+    .filter(path => path.endsWith('/index.html'))
+    .map(path => '/' + path.slice(0, -'/index.html'.length)));
   server.middlewares.use((request, response, next) => {
-    const url = new URL(request.url, "http://localhost");
+    const url = new URL(request.url, 'http://localhost');
     const legacy = legacyRedirects[url.pathname.replace(/\/$/, '')];
-    if (legacy) { response.writeHead(308, {Location:legacy + (url.search && !legacy.includes('#') ? url.search : '')}); response.end(); return; }
+    if (legacy) {
+      response.writeHead(308, { Location: legacy + (legacy.includes('#') ? '' : url.search) });
+      response.end();
+      return;
+    }
     if (!routes.has(url.pathname)) return next();
-    response.writeHead(308, { Location: url.pathname + "/" + url.search });
+    response.writeHead(308, { Location: url.pathname + '/' + url.search });
     response.end();
   });
 }
 
-export default defineConfig({
-  appType: "mpa",
-  plugins: [{
-    name: "canonical-content-routes",
-    transformIndexHtml: (html,ctx) => {
-      if (ctx.path !== "/index.html" && ctx.path !== "/") return html;
-      return preserveLegacyFragments(html
-        .replace("<!-- FONT_STYLES -->", () => renderFonts())
-        .replace("<!-- NAV_LINKS -->", () => renderNavLinks())
-        .replace("<!-- SITE_MENU -->", () => renderMenu())
-        .replace("<!-- SOCIAL_PREVIEW -->", () => homePreview)
-        .replace("<!-- TESTIMONIALS -->", () => renderTestimonials())
-        .replace("<!-- FOOTER -->", () => renderFooter())
-        .replace("<!-- APPLY -->", () => renderApply()), "/");
-    },
-    configureServer: canonicalRoutes,
-    configurePreviewServer(server) {
-      canonicalRoutes(server);
-      return () => server.middlewares.use((request,response,next) => {
-        const path = new URL(request.url, "http://localhost").pathname;
-        if (existsSync(`dist${path}`)) return next();
-        response.writeHead(404, {'Content-Type':'text/html; charset=utf-8'});
-        response.end(readFileSync('dist/404.html'));
-      });
-    },
-  }],
-  build: { rollupOptions: { input: ["index.html", ...pages] } },
+function configurePreviewServer(server) {
+  const dist = resolve(server.config.root, server.config.build.outDir);
+  if (!existsSync(join(dist, 'index.html'))) throw new Error('Run npm run build before preview.');
+  canonicalRoutes(server, readdirSync(dist, { recursive: true }));
+  return () => server.middlewares.use((request, response, next) => {
+    const path = new URL(request.url, 'http://localhost').pathname;
+    if (existsSync(join(dist, path))) return next();
+    response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    response.end(readFileSync(join(dist, '404.html')));
+  });
+}
+
+export default defineConfig(async ({ isPreview }) => {
+  const name = 'canonical-content-routes';
+  if (isPreview) return { appType: 'mpa', plugins: [{ name, configurePreviewServer }] };
+
+  // Generators read editable content at import time. Preview only needs the built pages.
+  const { buildConfig } = await import('./scripts/vite-build-config.js');
+  const { pages, transformIndexHtml } = buildConfig();
+  return {
+    appType: 'mpa',
+    plugins: [{ name, transformIndexHtml, configureServer: server => canonicalRoutes(server, pages) }],
+    build: { rollupOptions: { input: ['index.html', ...pages] } },
+  };
 });

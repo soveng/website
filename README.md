@@ -44,8 +44,9 @@ coordinates rather than stretching the desktop network vertically.
 ## Podcast and FAQ content
 
 The podcast archive, individual episodes, FAQ, and policies are static pages
-generated when Vite starts or builds. Edit the sources, then restart the dev
-server to regenerate the pages:
+generated when the dev server starts or you run `npm run build`.
+`npm run preview` serves the last build in `dist/` without regenerating pages.
+After editing these sources, restart the dev server or rebuild before previewing.
 
 - `public/dialogues.xml`: the No Solutions RSS feed and source for all episodes.
   Preserve existing GUIDs, enclosures, and titles (titles determine the existing
