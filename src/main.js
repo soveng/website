@@ -117,11 +117,20 @@ function createShardGlobe(canvas, image) {
     angle: Math.sin(index * 17.17) * Math.PI
   }));
 
+  let flatFrame = null;
+
   function render() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const rawFlattenProgress = gsap.utils.clamp(0, 1, (state.progress - .48) / .32);
+    // Once the tiles settle, only CSS opacity changes during the city fade.
+    if (rawFlattenProgress === 1 && flatFrame &&
+        flatFrame.width === width && flatFrame.height === height &&
+        flatFrame.ratio === ratio && flatFrame.rotation === state.rotation) return;
+    flatFrame = null;
+
     const backingWidth = Math.round(width * ratio);
     const backingHeight = Math.round(height * ratio);
     if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
@@ -153,7 +162,6 @@ function createShardGlobe(canvas, image) {
     const centerX = width / 2;
     const centerY = height / 2;
     const assembleProgress = gsap.utils.clamp(0, 1, state.progress / .32);
-    const rawFlattenProgress = gsap.utils.clamp(0, 1, (state.progress - .48) / .32);
     const flattenProgress = rawFlattenProgress * rawFlattenProgress * (3 - 2 * rawFlattenProgress);
     const flightScatter = Math.sin(flattenProgress * Math.PI) * Math.max(width, height) * .045;
 
@@ -210,8 +218,13 @@ function createShardGlobe(canvas, image) {
       context.restore();
     });
 
+    if (rawFlattenProgress === 1) flatFrame = { width, height, ratio, rotation: state.rotation };
   }
 
+  canvas.addEventListener("contextrestored", () => {
+    flatFrame = null;
+    render();
+  });
   render();
   window.addEventListener("resize", render);
   return { state, render };
