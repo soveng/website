@@ -205,6 +205,13 @@ those generated copies out of Git.
 Run `npm run verify` and [inspect the affected pages](CONTRIBUTING.md#6-test-and-commit).
 Check snapshot freshness against the source separately.
 
+### Closing the SEC-09 contest
+
+After January 7, 2027, set `closed` to `true` in `content/sec-09-contest.json`.
+Run `npm run verify` and check the contest page and social card before release.
+The switch keeps the brief and prizes and replaces the invitation with
+"This contest has ended."
+
 ## Run locally
 
 Use Node.js 20.19 or later in the 20.x series, or 22.12 or later, with npm.

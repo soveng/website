@@ -5,6 +5,8 @@ import { upcomingCohorts } from './upcoming-cohorts.js';
 import { imageSize } from 'image-size';
 
 export function generateContest({ write, layout, contest = json('sec-09-contest'), cohorts = upcomingCohorts }) {
+  const closed = contest.closed === true;
+  const ended = 'This contest has ended.';
   const cohort = cohorts.find(({ number }) => number === contest.cohort);
   if (!cohort) throw new Error(`Missing cohort details for ${contest.cohort}`);
 
@@ -38,15 +40,15 @@ export function generateContest({ write, layout, contest = json('sec-09-contest'
         <p class="section-index">Hero image coming soon</p>
       </div>`;
 
-  write('sec-09-contest/index.html', layout(contest.title, contest.description, '/sec-09-contest/', `
+  write('sec-09-contest/index.html', layout(contest.title, closed ? ended : contest.description, '/sec-09-contest/', `
     <article class="design-contest" aria-labelledby="design-contest-title">
       <header class="swag-hero design-contest-hero">
         <div>
           <p class="section-index">${e(contest.cohort)} / T-shirt Design Contest</p>
           <h1 id="design-contest-title">${e(contest.heading)} <em>${e(contest.headingAccent)}</em></h1>
-          <p class="content-lead">${e(contest.lead)}</p>
-          <a class="apply-button" href="#enter-contest">How to enter</a>
-          <p class="design-contest-deadline">Submit by ${deadline}.</p>
+          <p class="content-lead">${e(closed ? ended : contest.lead)}</p>
+          ${closed ? '' : `<a class="apply-button" href="#enter-contest">How to enter</a>
+          <p class="design-contest-deadline">Submit by ${deadline}.</p>`}
           <p class="design-contest-cohort"><a href="/fips/">${e(cohort.name)}</a> · ${e(cohort.location)}<br><time datetime="${e(cohort.startDate)}">${e(cohortStartDate)}</time> - <time datetime="${e(cohort.endDate)}">${e(cohortEndDate)}</time></p>
         </div>
         ${hero}
@@ -76,9 +78,9 @@ export function generateContest({ write, layout, contest = json('sec-09-contest'
       </section>
 
       <section class="design-contest-submit" id="enter-contest" aria-labelledby="contest-submit-title">
-        <p class="section-index" id="contest-submit-title">Enter the contest</p>
-        <div class="prose content-lead"><p>Post your t-shirt mockup on Nostr with <a href="${e(contest.source.sovEngUrl)}">#SovEng</a> and tag ${account}. Got more than one idea, submit them all! And keep your print-ready artwork files handy.</p></div>
-        <p class="design-contest-deadline">Submit by ${deadline}.</p>
+        <p class="section-index" id="contest-submit-title">${closed ? ended : 'Enter the contest'}</p>
+        ${closed ? '' : `<div class="prose content-lead"><p>Post your t-shirt mockup on Nostr with <a href="${e(contest.source.sovEngUrl)}">#SovEng</a> and tag ${account}. Got more than one idea, submit them all! And keep your print-ready artwork files handy.</p></div>
+        <p class="design-contest-deadline">Submit by ${deadline}.</p>`}
       </section>
     </article>`, '/images/contest/sec-09-contest-portrait-final.webp'));
 }

@@ -7,10 +7,10 @@ import { upcomingCohorts } from '../scripts/upcoming-cohorts.js';
 const current = json('sec-09-contest');
 const cohort = upcomingCohorts.find(item => item.number === current.cohort);
 
-function render({ prizes = current.prizes, startDate, endDate } = {}) {
+function render({ closed = false, prizes = current.prizes, startDate, endDate } = {}) {
   let output;
   generateContest({
-    contest: { ...current, prizes, heroImage: null },
+    contest: { ...current, closed, prizes, heroImage: null },
     cohorts: [startDate ? { ...cohort, startDate, endDate } : cohort],
     layout: (title, description, path, html) => html,
     write: (path, html) => { output = html; },
@@ -36,3 +36,17 @@ for (const [startDate, endDate, start, end] of [
     assert.ok(html.includes(`<time datetime="${startDate}">${start}</time> - <time datetime="${endDate}">${end}</time>`));
   });
 }
+
+test('closing SEC-09 keeps the brief and anchor but removes entry prompts', () => {
+  const open = render();
+  const closed = render({ closed: true });
+  assert.match(open, /How to enter/);
+  assert.match(open, /Submit by/);
+  assert.doesNotMatch(open, /This contest has ended/);
+  assert.match(closed, /This contest has ended[.]/);
+  assert.doesNotMatch(closed, /How to enter|Submit by|Enter the contest|Post your t-shirt mockup/);
+  assert.match(closed, /id="enter-contest"/);
+  const brief = html => html.slice(html.indexOf('<section class="design-contest-bounty"'), html.indexOf('<section class="design-contest-submit"'));
+  assert.match(brief(closed), /The brief/);
+  assert.equal(brief(closed), brief(open));
+});
