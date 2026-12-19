@@ -2,14 +2,9 @@ import { nip19, SimplePool, verifyEvent, type Event } from 'nostr-tools';
 
 import { nostrProfileName } from './profile-name';
 
-export function mountBlogProfiles(content: HTMLElement, relays: string[]) {
-  const links = content.querySelectorAll<HTMLAnchorElement>('a[href^="https://njump.me/nprofile1"], a[href^="https://njump.me/npub1"]');
+export function mountBlogProfiles(links: HTMLAnchorElement[], relays: string[]) {
   const byPubkey = new Map<string, HTMLAnchorElement[]>();
   for (const link of links) {
-    const label = link.textContent?.trim() ?? '';
-    if (!label.startsWith('npub1') && !label.startsWith('nprofile1')) {
-      continue;
-    }
     let pubkey: string;
     try {
       const decoded = nip19.decode(link.pathname.slice(1));
