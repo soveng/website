@@ -129,12 +129,12 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     const copy = canvas.closest(".project-plant")?.querySelector(".plant-copy");
     const copyTop = copy ? copy.offsetTop - parseFloat(canvas.style.top) : Infinity;
     const inkOpacity = y => 1 - smooth((y - copyTop + 50) / 100) * .65;
-    const canvasRect = canvas.getBoundingClientRect();
-    const titleRect = copy?.querySelector("h3").getBoundingClientRect();
-    const textRect = copy?.querySelector("p").getBoundingClientRect();
+    const canvasRect = !portrait && canvas.getBoundingClientRect();
+    const titleRect = !portrait && copy?.querySelector("h3").getBoundingClientRect();
+    const textRect = !portrait && copy?.querySelector("p").getBoundingClientRect();
     // Portrait branches and hairs finish by (.49 + .2) * .65, before packets start at .5.
     // Only landscape rootlets follow the moving title and description.
-    const finished = portrait ? progress >= .5 : progress === 1;
+    const finished = portrait ? progress >= .45 : progress === 1;
     const cacheable = finished && visible && !state.reducedMotion && !document.hidden
       && canvas.width * canvas.height <= 4 * 1024 * 1024;
     const geometry = cacheable ? (portrait ? [width, height, copyTop] : [
@@ -150,16 +150,17 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
 
     function filament(branch, start, end, color, weight) {
       const steps = 18;
+      context.strokeStyle = color;
+      let a = project(at(branch, start));
       for (let step = 0; step < steps; step++) {
         const t = start + (end - start) * step / steps;
-        const a = project(at(branch, t));
         const b = project(at(branch, start + (end - start) * (step + 1) / steps));
         context.beginPath();
         context.moveTo(a.x, a.y); context.lineTo(b.x, b.y);
         context.globalAlpha = inkOpacity((a.y + b.y) / 2);
-        context.strokeStyle = color;
         context.lineWidth = weight * (1 - t * .38);
         context.stroke();
+        a = b;
       }
     }
 
@@ -282,5 +283,10 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   resize();
   window.addEventListener("resize", resize);
   document.fonts.ready.then(resize);
-  return { state, draw };
+  function drawProgress() {
+    // While packets move, the existing tick paints the same completed portrait roots.
+    if (portrait && frame && state.progress >= .5 && !state.reducedMotion && !document.hidden) return;
+    draw();
+  }
+  return { state, draw: drawProgress };
 }
