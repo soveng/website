@@ -1,6 +1,6 @@
-import { sceneResizeHandler } from "./scene-canvas.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prepareSceneCanvas } from "./scene-canvas.js";
 
 export function animateBlocks(reducedMotion) {
   const section = document.querySelector(".chapter-alumni");
@@ -24,10 +24,8 @@ export function animateBlocks(reducedMotion) {
   for (const u of [1, 3, 5]) add(u, 0, 4, 2, 4, 1);
   for (const u of [2, 4]) add(u, 0, 5, 2, 4, 1);
   add(3, 0, 6, 2, 4, 1);
-  let frame = 0;
 
   function draw() {
-    frame = 0;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
@@ -84,8 +82,11 @@ export function animateBlocks(reducedMotion) {
     context.globalAlpha = 1;
   }
 
-  const render = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  const resize = sceneResizeHandler(canvas, context, render);
+  const { render, start } = prepareSceneCanvas({
+    canvas, context, section, draw, reducedMotion,
+    hasProgress: () => state.progress > 0,
+  });
+
   if (!reducedMotion) {
     section.classList.add("blocks-scroll");
     gsap.registerPlugin(ScrollTrigger);
@@ -102,6 +103,5 @@ export function animateBlocks(reducedMotion) {
       },
     });
   }
-  resize();
-  window.addEventListener("resize", resize);
+  start();
 }

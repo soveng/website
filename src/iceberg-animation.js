@@ -1,6 +1,6 @@
-import { sceneResizeHandler } from "./scene-canvas.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prepareSceneCanvas } from "./scene-canvas.js";
 
 export function animateIceberg(reducedMotion) {
   const section = document.querySelector(".ice-journey");
@@ -26,10 +26,8 @@ export function animateIceberg(reducedMotion) {
     ["#d4edf0", "#94c8d4", "#5b9cb1", "#b4d9e1"],
     ["#99c5d3", "#497f98", "#70aabd", "#c2dce5"],
   ];
-  let frame = 0;
 
   function draw() {
-    frame = 0;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
@@ -135,8 +133,10 @@ export function animateIceberg(reducedMotion) {
     context.globalAlpha = 1;
   }
 
-  const render = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  const resize = sceneResizeHandler(canvas, context, render);
+  const { render, start } = prepareSceneCanvas({
+    canvas, context, section, draw, reducedMotion,
+    hasProgress: () => state.progress > 0,
+  });
 
   if (!reducedMotion) {
     section.classList.add("ice-animated");
@@ -164,6 +164,5 @@ export function animateIceberg(reducedMotion) {
       },
     });
   }
-  resize();
-  window.addEventListener("resize", resize);
+  start();
 }

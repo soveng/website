@@ -117,18 +117,27 @@ function createShardGlobe(canvas, image) {
     angle: Math.sin(index * 17.17) * Math.PI
   }));
 
-  function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    render();
-  }
+  let flatFrame = null;
 
   function render() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const rawFlattenProgress = gsap.utils.clamp(0, 1, (state.progress - .48) / .32);
+    // Once the tiles settle, only CSS opacity changes during the city fade.
+    if (rawFlattenProgress === 1 && flatFrame &&
+        flatFrame.width === width && flatFrame.height === height &&
+        flatFrame.ratio === ratio && flatFrame.rotation === state.rotation) return;
+    flatFrame = null;
+
+    const backingWidth = Math.round(width * ratio);
+    const backingHeight = Math.round(height * ratio);
+    if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
+      canvas.width = backingWidth;
+      canvas.height = backingHeight;
+    }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
 
     const imageRatio = image.naturalWidth / image.naturalHeight;
@@ -153,7 +162,6 @@ function createShardGlobe(canvas, image) {
     const centerX = width / 2;
     const centerY = height / 2;
     const assembleProgress = gsap.utils.clamp(0, 1, state.progress / .32);
-    const rawFlattenProgress = gsap.utils.clamp(0, 1, (state.progress - .48) / .32);
     const flattenProgress = rawFlattenProgress * rawFlattenProgress * (3 - 2 * rawFlattenProgress);
     const flightScatter = Math.sin(flattenProgress * Math.PI) * Math.max(width, height) * .045;
 
@@ -210,10 +218,15 @@ function createShardGlobe(canvas, image) {
       context.restore();
     });
 
+    if (rawFlattenProgress === 1) flatFrame = { width, height, ratio, rotation: state.rotation };
   }
 
-  resize();
-  window.addEventListener("resize", resize);
+  canvas.addEventListener("contextrestored", () => {
+    flatFrame = null;
+    render();
+  });
+  render();
+  window.addEventListener("resize", render);
   return { state, render };
 }
 
@@ -246,7 +259,16 @@ function initOpening(cityImage) {
 
   if (historyReturn) opening.progress(1);
 
-  gsap.to(".city-bloom", { scale: 1.25, opacity: .55, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  const bloom = gsap.to(".city-bloom", { scale: 1.25, opacity: .55, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  const bloomStart = bloom.startTime();
+  // Catch up to the original pulse before the opening scrolls back into view.
+  ScrollTrigger.create({
+    trigger: ".opening",
+    start: "top bottom",
+    end: "bottom -200px",
+    onLeave: () => bloom.pause(),
+    onEnterBack: () => bloom.resume().totalTime(gsap.globalTimeline.time() - bloomStart, true),
+  });
 
   const firstLine = "Build the tools.";
   const secondLine = "Ship the future.";

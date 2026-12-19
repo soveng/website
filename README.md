@@ -281,8 +281,16 @@ at different sizes in the plant canvas.
 
 ### Cohort email notifications
 
-The summer and mountain signup forms send email addresses to Buttondown through
-`api/subscribe.js`, a Vercel Function. The account is https://buttondown.com/soveng.
+The **Notify me** forms at `/#apply` and `/mountain/#apply` ask only for an
+email address. Each form supplies its own hidden `cohort` value and an empty
+`website` field for bot detection. The Vercel Function in `api/subscribe.js`
+sends signups to https://buttondown.com/soveng.
+
+The endpoint accepts only `email`, `cohort` and optional `website` strings.
+It checks the 2 KiB limit against the reported content length and raw text
+when available. For parsed requests without a length, it can only count the
+UTF-8 bytes in the decoded values.
+
 Set `BUTTONDOWN_API_KEY` in the Vercel project's **Settings → Environment Variables**
 for Production, then redeploy. Enable it for Preview only if preview signups should
 also enter the real list. Never use a `VITE_` prefix: the key stays server-side.
@@ -291,8 +299,11 @@ The initial signup's `cohort_interest` metadata records `upcoming` for the share
 homepage form, or `mountain` on the mountain page. The previous `summer` value
 remains supported. Dates in `content/upcoming-cohorts.json` supply the homepage
 cohort lineup and the mountain page's exact dates.
-Existing subscribers are preserved; submitting again does not overwrite their metadata
-or automatically reactivate an unsubscribed address.
+
+On repeat signup, [Buttondown](https://docs.buttondown.com/api-subscribers-create)
+merges subscriber data under the `add` policy. Its documentation leaves the
+outcome for duplicate metadata keys unspecified. We send `type: unactivated`
+so previously unsubscribed visitors must confirm again.
 
 For local API testing, put the key in ignored `.env.local` and run `vercel dev`.
 Vite's dev/preview server serves the pages but does not run Vercel Functions.

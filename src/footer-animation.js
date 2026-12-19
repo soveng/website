@@ -4,9 +4,13 @@ if (sea) {
   const water = sea.querySelector('.footer-water');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let frame;
+  let lastProgress;
+  let lastDistance;
   function draw() {
     frame = 0;
     if (reduced.matches) {
+      lastProgress = undefined;
+      lastDistance = undefined;
       ship.style.removeProperty('transform');
       ship.style.removeProperty('opacity');
       water.style.removeProperty('clip-path');
@@ -19,6 +23,9 @@ if (sea) {
     const progress = Math.max(0, Math.min(1, (scrollY - start) / Math.max(1, end - start)));
     const eased = progress * progress * (3 - 2 * progress);
     const distance = Math.min(sea.clientWidth * .32, 280);
+    if (progress === lastProgress && distance === lastDistance) return;
+    lastProgress = progress;
+    lastDistance = distance;
     ship.style.transform = `translateX(calc(-50% - ${distance * (1 - eased)}px))`;
     ship.style.opacity = String(eased);
     water.style.clipPath = `inset(0 ${(1 - eased) * 50}% 0 ${(1 - eased) * 50}%)`;
