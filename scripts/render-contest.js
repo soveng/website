@@ -82,7 +82,7 @@ export function generateContest({ write, layout, contest = json('sec-09-contest'
         ${closed ? '' : `<div class="prose content-lead"><p>Post your t-shirt mockup on Nostr with <a href="${e(contest.source.sovEngUrl)}">#SovEng</a> and tag ${account}. Got more than one idea, submit them all! And keep your print-ready artwork files handy.</p></div>
         <p class="design-contest-deadline">Submit by ${deadline}.</p>`}
       </section>
-    </article>`, '/images/contest/sec-09-contest-portrait-final.webp'));
+    </article>`, closed ? contest.heroImage : '/images/contest/sec-09-contest-portrait-final.webp'));
 }
 
 export function generateArchivedContest({ write, layout }) {

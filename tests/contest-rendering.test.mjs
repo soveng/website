@@ -10,7 +10,7 @@ const cohort = upcomingCohorts.find(item => item.number === current.cohort);
 function render({ closed = false, prizes = current.prizes, startDate, endDate } = {}) {
   let output;
   generateContest({
-    contest: { ...current, closed, prizes, heroImage: null },
+    contest: { ...current, closed, prizes },
     cohorts: [startDate ? { ...cohort, startDate, endDate } : cohort],
     layout: (title, description, path, html) => html,
     write: (path, html) => { output = html; },
@@ -49,4 +49,14 @@ test('closing SEC-09 keeps the brief and anchor but removes entry prompts', () =
   const brief = html => html.slice(html.indexOf('<section class="design-contest-bounty"'), html.indexOf('<section class="design-contest-submit"'));
   assert.match(brief(closed), /The brief/);
   assert.equal(brief(closed), brief(open));
+});
+
+test('closed contest social art omits the entry instructions on the poster', () => {
+  let art;
+  generateContest({
+    contest: { ...current, closed: true },
+    layout: (title, description, path, html, image) => { art = image; },
+    write: () => {},
+  });
+  assert.equal(art, current.heroImage);
 });
