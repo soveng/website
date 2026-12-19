@@ -14,9 +14,19 @@ if (section) {
     }
   },{rootMargin:'400px'});
   observer.observe(section);
-  import('./profiles').then(({mountBlogProfiles}) => {
-    if (!disposed) cleanups.push(mountBlogProfiles(document.querySelector('.article-body'),section.dataset.profileRelays.split(' ')));
-  }).catch(() => {});
+  const content = document.querySelector('.article-body');
+  const candidates = content?.querySelectorAll(
+    'a[href^="https://njump.me/nprofile1"], a[href^="https://njump.me/npub1"]'
+  );
+  const profileLinks = Array.from(candidates ?? []).filter(link => {
+    const label = link.textContent?.trim() ?? '';
+    return label.startsWith('npub1') || label.startsWith('nprofile1');
+  });
+  if (profileLinks.length) {
+    import('./profiles').then(({mountBlogProfiles}) => {
+      if (!disposed) cleanups.push(mountBlogProfiles(profileLinks, section.dataset.profileRelays.split(' ')));
+    }).catch(() => {});
+  }
   window.addEventListener('pagehide', (event) => {
     // Keep observers, mounts and in-flight requests alive for a bfcache return.
     if (event.persisted) return;
