@@ -1,3 +1,4 @@
+import { upcomingCohorts, formatEstimatedCost } from './upcoming-cohorts.js';
 import { responsiveArtwork } from "./podcast-artwork.js";
 import { renderFonts } from "./render-fonts.js";
 import { renderMenu, renderNavLinks } from "./render-navigation.js";
@@ -28,9 +29,14 @@ const clean = html => sanitizeHtml(html, {
   transformTags: { a: (tagName, attrs) => ({ tagName, attribs: { ...attrs, href: (attrs.href || "").replace(/^https:\/\/sovereignengineering\.io\/podcast\//, "/podcast/"), ...(attrs.href?.startsWith('https://sovereignengineering.typeform.com/') ? { target: '_blank', rel: 'noopener noreferrer' } : {}) } }) },
 });
 const markdown = text => clean(marked.parse(text || ""));
-export function renderFaqAnswer(answer, copy, open = fipsOpen) {
-  const text = answer.replace(/\{\{(\w+)\}\}/g, (_, name) =>
-    copy[name][open ? "open" : "closed"].replace("{{applicationUrl}}", () => fips.applicationUrl));
+export function renderFaqAnswer(answer, data, open = fipsOpen, cohorts = upcomingCohorts) {
+  const text = answer.replace(/\{\{(\w+)\}\}/g, (_, name) => {
+    if (name === 'sec10Estimate') {
+      const price = formatEstimatedCost(cohorts.find(cohort => cohort.number === 'SEC-10')?.estimatedCostEur);
+      return price ? ` ${data.price_copy.sec10Estimate.replace('{{estimatedCostEur}}', price)}` : '';
+    }
+    return data.application_copy[name][open ? "open" : "closed"].replace("{{applicationUrl}}", () => fips.applicationUrl);
+  });
   return markdown(text);
 }
 
@@ -129,7 +135,7 @@ export function generatePages() {
     const data = parse(source.split("---")[1]);
     const sections = data.sections.map(section => `<section class="faq-section" id="${escape(section.id)}"><h2>${escape(section.title)}</h2>${section.questions ? markdown(section.content) : ""}${section.questions ? section.questions.map(q => {
       const id = slug(q.question);
-      const answer = `<div class="prose">${name === "faq" ? renderFaqAnswer(q.answer, data.application_copy) : markdown(q.answer)}</div>`;
+      const answer = `<div class="prose">${name === "faq" ? renderFaqAnswer(q.answer, data) : markdown(q.answer)}</div>`;
       return `<details id="${id}"><summary>${escape(q.question)}</summary>${answer}</details>`;
     }).join("") : `<div class="prose">${markdown(section.content)}</div>`}</section>`).join("");
     write(`${name}/index.html`, layout(name === "faq" ? "Frequently asked questions" : data.title, data.description, `/${name}/`, `

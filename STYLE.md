@@ -10,8 +10,9 @@ and CSS rules across lines. Keep unrelated formatting out of the diff.
   Keep scene behavior in its module and layout in templates and CSS.
   Blog modules use TypeScript in `src/blog/`. Share rules across JS and TS.
 - Edit application status in `content/applications.json` and dates and estimates
-  in `content/upcoming-cohorts.json`. Check prices in `scripts/render-cohort-list.js`
-  and `content/faq.md` too. Keep historical milestones in `content/timeline.json`.
+  in `content/upcoming-cohorts.json`. Edit FAQ price wording in
+  `content/faq.md` and keep its price placeholder. Historical milestones belong
+  in `content/timeline.json`.
 - Edit projects in `content/projects.json` and stories in `content/project-stories.json`.
   See [README](README.md) for the podcast feed, artwork and other content.
 - `vite.config.js` runs generators in `scripts/`. Restart Vite after content
