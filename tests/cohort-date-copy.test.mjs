@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
-import { parse } from 'yaml';
+import { readFrontmatter } from '../scripts/frontmatter.js';
 import { upcomingCohorts, cohortDates } from '../scripts/upcoming-cohorts.js';
 import { renderCohortList } from '../scripts/render-cohort-list.js';
 import { mountainData, renderMountain } from '../scripts/render-mountain.js';
@@ -18,7 +17,7 @@ test('changed dates reach FAQ application copy and named cohorts regardless of o
   const autumn = cohorts.find(c => c.number === 'SEC-12');
   autumn.startDate = '2030-09-02';
   autumn.endDate = '2030-09-08';
-  const data = parse(readFileSync('content/faq.md', 'utf8').replace(/^---\n|\n---\s*$/g, ''));
+  const data = readFrontmatter('content/faq.md').data;
   const answers = data.sections.flatMap(s => s.questions || []).map(q => renderFaqAnswer(q.answer, data, true, cohorts)).join('');
   assert.equal(answers.match(/Sep 2–20, 2028/g)?.length, 2);
   assert.match(answers, /April 3–9, 2029/);

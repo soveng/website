@@ -15,7 +15,7 @@ import { generateProjects } from "./generate-projects.js";
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
-import { parse } from "yaml";
+import { readFrontmatter } from "./frontmatter.js";
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
 
@@ -136,8 +136,7 @@ export function generatePages() {
       <a class="text-link" href="/podcast/">← All dialogues</a>`, ep["itunes:image"]["@_href"]));
   }
   for (const name of ["faq", "policy"]) {
-    const source = readFileSync(`content/${name}.md`, "utf8");
-    const data = parse(source.split("---")[1]);
+    const { data } = readFrontmatter(`content/${name}.md`);
     const sections = data.sections.map(section => `<section class="faq-section" id="${escape(section.id)}"><h2>${escape(section.title)}</h2>${section.questions ? markdown(section.content) : ""}${section.questions ? section.questions.map(q => {
       const id = slug(q.question);
       const answer = `<div class="prose">${name === "faq" ? renderFaqAnswer(q.answer, data) : markdown(q.answer)}</div>`;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseDocument, DomUtils as D } from 'htmlparser2';
-import { parse } from 'yaml';
+import { readFrontmatter } from '../scripts/frontmatter.js';
 import { renderFaqAnswer } from '../scripts/generate-pages.js';
 import { renderCohortList } from '../scripts/render-cohort-list.js';
 import { upcomingCohorts } from '../scripts/upcoming-cohorts.js';
@@ -81,7 +81,7 @@ test('shared CTA rejects an application URL without matching cohort details', ()
   assert.throws(() => applications.renderApplicationBanner({ status: 'open', applicationUrl: 'https://example.com/wrong-form' }), /matching cohort/);
 });
 
-const faq = parse(readFileSync('content/faq.md', 'utf8').replace(/^---\n|\n---\s*$/g, ''));
+const faq = readFrontmatter('content/faq.md').data;
 const answers = faq.sections.flatMap(section => section.questions || []).map(q => q.answer);
 
 test('FAQ application links and wording follow FIPS availability', () => {

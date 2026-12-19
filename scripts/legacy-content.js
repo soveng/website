@@ -4,10 +4,10 @@ import { createHash } from 'node:crypto';
 import { Marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import { nip19, verifyEvent } from 'nostr-tools';
-import { parse } from 'yaml';
+import { readFrontmatter } from './frontmatter.js';
 
 export const json = name => JSON.parse(readFileSync(`content/${name}.json`, 'utf8'));
-export const frontmatter = name => parse(readFileSync(`content/${name}.md`, 'utf8').split('---')[1]);
+export const frontmatter = name => readFrontmatter(`content/${name}.md`).data;
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const slug = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 export const safeImage = value => /^(https?:\/\/|\/(?!\/))/.test(value || '') ? value : '';
