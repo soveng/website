@@ -27,9 +27,10 @@ over time on the individual project pages, pausing while offscreen. FIPS packets
 continue through the roots after growth finishes. Reduced motion shows the
 finished illustration, and visitors without JavaScript see the project logo.
 Project pages opt into a brighter dark-background palette; the homepage keeps
-its original colors. Project pages take species and seeds from
-`content/project-stories.json`. The homepage uses the species in `index.html`
-and seeds plants by their order. It prepares the garden as you approach it.
+its original colors. Both pages take species and seeds from
+`content/project-stories.json`. `scripts/homepage-garden.js` selects the homepage
+stories and fills the garden tokens in `index.html`, including names and story
+links. The homepage prepares the garden as you approach it.
 
 `src/fips-animation.js` grows a branching root network directly from the base
 of TollGate’s mangrove, showing FIPS emerging from TollGate. The two canvases
