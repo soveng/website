@@ -6,6 +6,7 @@ export function animateBlocks(reducedMotion) {
   const stage = section.querySelector(".blocks-stage");
   const canvas = section.querySelector(".blocks-canvas");
   const context = canvas.getContext("2d");
+  if (!context) return null;
   const state = { progress: reducedMotion ? 1 : 0 };
   const clamp = value => Math.max(0, Math.min(1, value));
   const bricks = [];

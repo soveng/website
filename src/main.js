@@ -83,6 +83,7 @@ const SHARD_COUNT = SHARD_COLUMNS * SHARD_ROWS;
 
 function createShardGlobe(canvas, image) {
   const context = canvas.getContext("2d", { alpha: true });
+  if (!context) return null;
   const state = { progress: 0, rotation: 0 };
   const shards = Array.from({ length: SHARD_COUNT }, (_, index) => ({
     column: index % SHARD_COLUMNS,
@@ -196,6 +197,10 @@ function createShardGlobe(canvas, image) {
 function initOpening(cityImage) {
   const shardCanvas = document.querySelector(".shard-canvas");
   const globe = createShardGlobe(shardCanvas, cityImage);
+  if (!globe) {
+    gsap.set(".prologue, .shard-canvas", { display: "none" });
+    return;
+  }
 
   document.body.classList.add("sharding");
   document.body.style.overflow = "hidden";
@@ -307,8 +312,10 @@ function runChapters() {
       onUpdate: self => {
         initGarden();
         const renderer = renderers[index];
-        renderer.state.progress = self.progress;
-        renderer.draw();
+        if (renderer) {
+          renderer.state.progress = self.progress;
+          renderer.draw();
+        }
         const copyProgress = gsap.utils.clamp(0, 1, (self.progress - .72) / .2);
         gsap.set(plant, { rotate: ["mycelium", "mangrove"].includes(plant.dataset.species) ? 0 : (index % 2 ? 1 : -1) * 10 * self.progress, transformOrigin: "50% 100%" });
         gsap.set(copy, { opacity: copyProgress, y: (1 - copyProgress) * 32 });
