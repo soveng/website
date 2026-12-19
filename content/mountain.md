@@ -1,7 +1,6 @@
 ---
 chapters:
-  - day: Mountain cohorts / 2027
-    title: Seven days. One shared mission.
+  - title: Seven days. One shared mission.
     body: We’re spending a week in the mountains to talk through ideas and work out what to build together. We call this dialogical development. Most of the week is for conversation, away from our devices. Back in the valley, we have 24 hours to build before Demo Day.
   - day: Day 01 / The valley
     title: Assemble

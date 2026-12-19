@@ -1,4 +1,4 @@
-import { upcomingCohorts, formatEstimatedCost } from './upcoming-cohorts.js';
+import { upcomingCohorts, cohortDates, formatEstimatedCost } from './upcoming-cohorts.js';
 import { responsiveArtwork } from "./podcast-artwork.js";
 import { renderFonts } from "./render-fonts.js";
 import { renderMenu, renderNavLinks } from "./render-navigation.js";
@@ -8,7 +8,7 @@ import { generateSwag } from './render-swag.js';
 import { generateContest } from './render-contest.js';
 import { generateLibrary } from './render-library.js';
 import { renderFips, fips, fipsDates, fipsOpen } from "./render-fips.js";
-import { renderMountain } from "./render-mountain.js";
+import { mountainData, renderMountain } from "./render-mountain.js";
 import { renderFooter } from "./render-footer.js";
 import { renderApplicationBanner } from "./render-apply.js";
 import { generateProjects } from "./generate-projects.js";
@@ -30,14 +30,19 @@ const clean = html => sanitizeHtml(html, {
 });
 const markdown = text => clean(marked.parse(text || ""));
 export function renderFaqAnswer(answer, data, open = fipsOpen, cohorts = upcomingCohorts) {
-  const text = answer.replace(/\{\{(\w+)\}\}/g, (_, name) => {
+  const spring = cohorts.find(cohort => cohort.number === 'SEC-10');
+  const text = answer.replace(/\{\{(sec10Estimate|fipsLink|fipsStatus)\}\}/g, (_, name) => {
     if (name === 'sec10Estimate') {
-      const price = formatEstimatedCost(cohorts.find(cohort => cohort.number === 'SEC-10')?.estimatedCostEur);
+      const price = formatEstimatedCost(spring?.estimatedCostEur);
       return price ? ` ${data.price_copy.sec10Estimate.replace('{{estimatedCostEur}}', price)}` : '';
     }
     return data.application_copy[name][open ? "open" : "closed"].replace("{{applicationUrl}}", () => fips.applicationUrl);
   });
-  return markdown(text);
+  return markdown(text.replace(/\{\{(\w+)\}\}/g, (_, name) => {
+    if (name === 'springDates') return cohortDates(spring, true);
+    if (name === 'fipsDates') return cohortDates(cohorts.find(cohort => cohort.id === fips.id), true);
+    throw new Error(`Unknown FAQ placeholder: ${name}`);
+  }));
 }
 
 const textOnly = html => sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} });
@@ -143,7 +148,8 @@ export function generatePages() {
       <div class="faq-layout"><aside class="section-menu" aria-label="On this page">${data.sections.map(section => `<a href="#${escape(section.id)}">${escape(section.title)}</a>`).join("")}</aside><div>${sections}</div></div><script type="module" src="/src/content.js"></script>`, "/images/sovereign-engineering.png"));
   }
   write("fips/index.html", layout(fips.name, `Join ${fips.number} in ${fips.location}, ${fipsDates}. Spend three weeks building and testing the FIPS mesh together.`, "/fips/", renderFips(escape)));
-  write("mountain/index.html", layout("Mountain cohorts — May & September 2027", "Seven days in the mountains: May 17–23 or September 20–26, 2027. Dialogue, a 24-hour build, and Demo Day.", "/mountain/", renderMountain(), "/images/sovereign-engineering.png"));
+  const mountain = mountainData();
+  write("mountain/index.html", layout(mountain.title, mountain.description, "/mountain/", renderMountain(mountain), "/images/sovereign-engineering.png"));
   generateProjects({ write, layout, escape });
   generateLibrary({ write, layout, escape });
   generateSwag({ write, layout, escape });

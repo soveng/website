@@ -26,7 +26,7 @@ application_copy:
     open: "[Apply for SEC-09]({{applicationUrl}})."
     closed: "Applications for SEC-09 are closed."
   fipsStatus:
-    open: "Applications for SEC-09, 21 Days of FIPS, are open. [Apply here]({{applicationUrl}}) to join us in Madeira from March 1–19, 2027."
+    open: "Applications for SEC-09, 21 Days of FIPS, are open. [Apply here]({{applicationUrl}}) to join us in Madeira from {{fipsDates}}."
     closed: "Applications for SEC-09, 21 Days of FIPS, are closed."
 
 # FAQ sections
@@ -35,7 +35,7 @@ sections:
     title: 'Program Information'
     questions:
       - question: 'When does the next Sovereign Engineering Cohort start?'
-        answer: "The next cohort is [21 Days of FIPS](/fips/) (SEC-09), from March 1–19, 2027 in Madeira. We’ll spend three weeks working on FIPS. {{fipsLink}}\n\nAfter that, the [Spring Mountain Cohort](/mountain/) (SEC-10) runs from May 17–23, 2027 in South Tyrol: one week of hiking, dialogue, and building together."
+        answer: "The next cohort is [21 Days of FIPS](/fips/) (SEC-09), from {{fipsDates}} in Madeira. We’ll spend three weeks working on FIPS. {{fipsLink}}\n\nAfter that, the [Spring Mountain Cohort](/mountain/) (SEC-10) runs from {{springDates}} in South Tyrol: one week of hiking, dialogue, and building together."
 
       - question: 'Where does the Sovereign Engineering Cohort take place?'
         answer: "21 Days of FIPS and the Summer Cohort take place at Cowork Funchal in Madeira, Portugal.\n\nAddress: Rua das Mercês 41, 9000-224 Funchal, Portugal\n\nLocation pin: [///teamed.wiser.cans](https://what3words.com/teamed.wiser.cans)\n\nThe [Spring Mountain Cohort](/mountain/) is in South Tyrol. The Autumn Mountain Cohort is in Italy; we’ll share the exact location when the details are ready."

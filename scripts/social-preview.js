@@ -8,8 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { Resvg } from '@resvg/resvg-js';
-import { parse } from 'yaml';
-import { renderMountain } from './render-mountain.js';
+import { mountainData, renderMountain } from './render-mountain.js';
 
 // Public canonicals stay on the main domain, including when previewing on Vercel.
 const origin = process.env.SITE_URL || 'https://soveng.com';
@@ -123,7 +122,7 @@ export function socialPreview(title, description, path, image) {
   const contest = path === '/sec-09-contest/' ? JSON.parse(readFileSync('content/sec-09-contest.json', 'utf8')) : null;
   const home = path === '/';
   const episode = path.startsWith('/podcast/') && path !== '/podcast/';
-  const chapter = mountain ? parse(readFileSync('content/mountain.md','utf8').split('---')[1]).chapters[0] : null;
+  const chapter = mountain ? mountainData().chapters[0] : null;
   const cardTitle = home ? 'Build the tools. Ship the future.' : mountain ? chapter.title : title.replace(/ — No Solutions$/, '');
   const explicitLines = contest ? [`${contest.heading} ${contest.headingAccent}`, `${contest.cohort} T-shirt Contest`] : path === '/loop/' ? ['The Weekly', 'Loop'] : home ? ['Build the tools.', 'Ship the future.'] : mountain ? chapter.title.split(/(?<=\.)\s+/) : null;
   const {lines,size} = fitTitle(cardTitle, explicitLines, episode);

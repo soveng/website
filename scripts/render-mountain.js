@@ -1,13 +1,27 @@
-import { upcomingCohorts, cohortDates } from './upcoming-cohorts.js';
+import { upcomingCohorts, cohortDates, cohortMonth, cohortYears } from './upcoming-cohorts.js';
 import { renderCohortList } from './render-cohort-list.js';
 import { renderSignup } from './render-signup.js';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 
-export function renderMountain() {
-  const data = parse(readFileSync('content/mountain.md', 'utf8').split('---')[1]);
-  const cohorts = upcomingCohorts.filter(cohort => cohort.href === '/mountain/');
-  data.chapters[0].detail = cohorts.map(cohort => cohortDates(cohort)).join(' · ');
+export function mountainData(allCohorts = upcomingCohorts) {
+  const { chapters } = parse(readFileSync('content/mountain.md', 'utf8').split('---')[1]);
+  const cohorts = allCohorts.filter(cohort => cohort.href === '/mountain/');
+  const { label, multipleYears } = cohortYears(cohorts);
+  const months = cohorts.map(cohortMonth).join(' & ');
+  const dates = cohorts.map(cohort => cohortDates(cohort, multipleYears, true)).join(' or ');
+  chapters[0].day = `Mountain cohorts / ${label}`;
+  chapters[0].detail = cohorts.map(cohort => cohortDates(cohort, multipleYears)).join(' · ');
+  return {
+    chapters,
+    cohorts,
+    title: `Mountain cohorts — ${months} ${label}`,
+    description: `Seven days in the mountains: ${dates}${multipleYears ? '' : `, ${label}`}. Dialogue, a 24-hour build, and Demo Day.`,
+  };
+}
+
+export function renderMountain(data = mountainData()) {
+  const { cohorts } = data;
   const e = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ascent = "M224 806 C286 785 307 738 359 704 S415 646 455 614 S526 588 522 540 S568 492 589 461 S611 416 635 413";
   const summit = `${ascent} C620 375 659 339 646 302 S649 231 659 202 S664 158 671 141`;
