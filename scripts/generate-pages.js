@@ -1,3 +1,4 @@
+import { escapeHtmlOrEmpty as escape } from './escape-html.js';
 import { upcomingCohorts, cohortDates, formatEstimatedCost } from './upcoming-cohorts.js';
 import { responsiveArtwork } from "./podcast-artwork.js";
 import { renderFonts } from "./render-fonts.js";
@@ -21,7 +22,6 @@ import sanitizeHtml from "sanitize-html";
 
 import { prepareRelease } from "./prepare-release.js";
 import { homeSocialPreview, socialPreview } from "./social-preview.js";
-const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const slug = title => title.replace(/^#/, "").replace(/[^a-zA-Z0-9\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
 const clean = html => sanitizeHtml(html, {
   allowedTags: sanitizeHtml.defaults.allowedTags,

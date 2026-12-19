@@ -1,3 +1,4 @@
+import { escapeHtml as e } from './escape-html.js';
 import { upcomingCohorts, cohortDates, cohortMonth, cohortYears } from './upcoming-cohorts.js';
 import { renderCohortList } from './render-cohort-list.js';
 import { renderSignup } from './render-signup.js';
@@ -22,7 +23,6 @@ export function mountainData(allCohorts = upcomingCohorts) {
 
 export function renderMountain(data = mountainData()) {
   const { cohorts } = data;
-  const e = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ascent = "M224 806 C286 785 307 738 359 704 S415 646 455 614 S526 588 522 540 S568 492 589 461 S611 416 635 413";
   const summit = `${ascent} C620 375 659 339 646 302 S649 231 659 202 S664 158 671 141`;
   const route = `${summit} C694 182 696 244 714 281 S694 359 705 414 S706 477 725 508 S753 559 797 603 S811 692 848 738 S883 778 931 806`;

@@ -1,3 +1,4 @@
+import { escapeHtml as e } from './escape-html.js';
 import { fipsSky } from './fips-sky.js';
 import { fips, fipsDates, fipsOpen } from './render-fips.js';
 import { creationLoopArt } from './render-creation-loop.js';
@@ -26,7 +27,6 @@ if (parsedImageOrigin.protocol !== 'https:' || parsedImageOrigin.pathname !== '/
   throw new Error('SOCIAL_IMAGE_ORIGIN must be an HTTPS origin without a path, query, or fragment');
 }
 export const socialImageOrigin = parsedImageOrigin.origin;
-const e = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const font = { loadSystemFonts: false, fontFiles: ['scripts/social-fonts/EBGaramond.ttf', 'scripts/social-fonts/DMMono-Regular.ttf'], defaultFontFamily: 'EB Garamond' };
 const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">${body}</svg>`;
 const dataImage = file => {

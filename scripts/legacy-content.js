@@ -1,3 +1,4 @@
+import { escapeHtmlOrEmpty as escape } from './escape-html.js';
 import { imageSize } from 'image-size';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -8,7 +9,7 @@ import { readFrontmatter } from './frontmatter.js';
 
 export const json = name => JSON.parse(readFileSync(`content/${name}.json`, 'utf8'));
 export const frontmatter = name => readFrontmatter(`content/${name}.md`).data;
-export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export { escape };
 export const slug = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 export const safeImage = value => /^(https?:\/\/|\/(?!\/))/.test(value || '') ? value : '';
 const replacements = {
