@@ -181,9 +181,7 @@ export function generatePages() {
   const homePreview = homeSocialPreview(writeAsset);
   prepareRelease(files, writeAsset);
 
-  // Keep the previous output until all pages and assets have rendered.
-
-  // These directories contain only generated output, never editable source.
+  // Wait until rendering succeeds. Only clear directories owned by the generator.
   for (const directory of ["podcast", "faq", "policy", "projects", "mountain", "fips", "books", "timeline", "swag", "alumni", "blog", "media", "concept", "philosophy", "loop", "contest", "sec-09-contest", "public/social"]) rmSync(directory, { recursive: true, force: true });
   for (const [path, content] of staged) {
     mkdirSync(dirname(path), { recursive: true });
