@@ -19,7 +19,8 @@ import { readFrontmatter } from "./frontmatter.js";
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
 
-import { socialPreview } from "./social-preview.js";
+import { prepareRelease } from "./prepare-release.js";
+import { homeSocialPreview, socialPreview } from "./social-preview.js";
 const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const slug = title => title.replace(/^#/, "").replace(/[^a-zA-Z0-9\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
 const clean = html => sanitizeHtml(html, {
@@ -60,7 +61,7 @@ const safeUrl = url => {
   return escape(url);
 };
 
-function layout(title, description, path, body, image = "/images/nosolutions-og.jpg") {
+function renderLayout(writeAsset, title, description, path, body, image = "/images/nosolutions-og.jpg") {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -69,7 +70,7 @@ function layout(title, description, path, body, image = "/images/nosolutions-og.
   <meta name="theme-color" content="#080808">
   <title>${escape(title)} — Sovereign Engineering</title>
   <meta name="description" content="${escape(description)}">
-  ${socialPreview(title, description, path, image)}
+  ${socialPreview(writeAsset, title, description, path, image)}
   <link rel="alternate" type="application/rss+xml" title="${path.startsWith("/blog/") ? "Sovereign Engineering Blog" : "No Solutions"}" href="${path.startsWith("/blog/") ? "/blog/rss.xml" : "/dialogues.xml"}">
   ${renderFonts()}
   <link rel="stylesheet" href="/src/styles.css">
@@ -110,6 +111,9 @@ function prepareInfoPage(name) {
 }
 
 export function generatePages() {
+  const staged = new Map();
+  const writeAsset = (path, content) => staged.set(path, content);
+  const layout = (...args) => renderLayout(writeAsset, ...args);
   const infoPages = ["faq", "policy"].map(prepareInfoPage);
   const mountain = mountainData();
   const projectData = readProjectData();
@@ -124,11 +128,8 @@ export function generatePages() {
   }).sort((a, b) => b.date - a.date);
   if (!episodes.length || new Set(episodes.map(ep => ep.slug)).size !== episodes.length) throw new Error("Missing or duplicate episodes");
   const files = [];
-  // These directories contain only generated output, never editable source.
-  for (const directory of ["podcast", "faq", "policy", "projects", "mountain", "fips", "books", "timeline", "swag", "alumni", "blog", "media", "concept", "philosophy", "loop", "contest", "sec-09-contest", "public/social"]) rmSync(directory, { recursive: true, force: true });
   const write = (path, html) => {
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, preserveLegacyFragments(html, "/"+path.replace(/index\.html$/, "")));
+    writeAsset(path, preserveLegacyFragments(html, "/"+path.replace(/index\.html$/, "")));
     files.push(path);
   };
   const meta = ep => `<p class="episode-meta"><time datetime="${ep.date.toISOString()}">${ep.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time><span>${ep.duration}</span></p>`;
@@ -175,7 +176,16 @@ export function generatePages() {
   generateLibrary({ write, layout, escape });
   generateSwag({ write, layout, escape });
   generateContest({ write, layout, escape });
-  generateRestored({ write, layout, escape });
+  generateRestored({ write, layout, escape, writeAsset });
   write('404.html', layout('Page not found', 'Find your way back to Sovereign Engineering.', '/404.html', `<section class="library-hero"><p class="section-index">404</p><h1>Off the map.</h1><p class="content-lead">That page isn’t here. Try the links below.</p><div class="article-footer"><a class="text-link" href="/">Back to the program →</a><a class="text-link" href="/projects/">Project archive →</a><a class="text-link" href="/blog/">Blog →</a></div></section>`).replace('</head>', '<meta name="robots" content="noindex"></head>'));
-  return files;
+  const homePreview = homeSocialPreview(writeAsset);
+  prepareRelease(files, writeAsset);
+
+  // Wait until rendering succeeds. Only clear directories owned by the generator.
+  for (const directory of ["podcast", "faq", "policy", "projects", "mountain", "fips", "books", "timeline", "swag", "alumni", "blog", "media", "concept", "philosophy", "loop", "contest", "sec-09-contest", "public/social"]) rmSync(directory, { recursive: true, force: true });
+  for (const [path, content] of staged) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  return { pages: files, homePreview };
 }

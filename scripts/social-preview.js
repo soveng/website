@@ -4,7 +4,7 @@ import { creationLoopArt } from './render-creation-loop.js';
 import assert from 'node:assert/strict';
 import { weeklyLoopArt } from './render-weekly-loop.js';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { Resvg } from '@resvg/resvg-js';
@@ -117,7 +117,7 @@ function fipsCard() {
       <text x="51" y="484" font-size="230" fill="#a0e3de">FIPS</text>
     </g>`);
 }
-export function socialPreview(title, description, path, image) {
+export function socialPreview(writeAsset, title, description, path, image) {
   const mountain = path === '/mountain/';
   const contest = path === '/sec-09-contest/' ? JSON.parse(readFileSync('content/sec-09-contest.json', 'utf8')) : null;
   const home = path === '/';
@@ -136,8 +136,8 @@ export function socialPreview(title, description, path, image) {
   const png = new Resvg(card,{font}).render().asPng();
   const hash = createHash('sha256').update(png).digest('hex').slice(0,12);
   const filename = `${path === '/' ? 'home' : path.slice(1,-1).replaceAll('/','-')}-${hash}.png`;
-  mkdirSync('public/social', {recursive:true});
-  writeFileSync(`public/social/${filename}`,png);
+  writeAsset(`public/social/${filename}`, png);
+  if (episode) writeAsset(`public/podcast-social/${path.split('/')[2]}.png`, png);
   const imageUrl = `${socialImageOrigin}/social/${filename}`;
   const alt = path === '/fips/' ? `${title} in ${fips.location}, ${fipsDates}. The FIPS constellation above Funchal.${fipsOpen ? ' Apply now.' : ''}` : `${title} — Sovereign Engineering. ${cardTitle}`;
   return `<link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -160,6 +160,6 @@ export function socialPreview(title, description, path, image) {
   <meta name="twitter:image" content="${imageUrl}">
   <meta name="twitter:image:alt" content="${e(alt)}">`;
 }
-export function homeSocialPreview() {
-  return socialPreview('Sovereign Engineering','Six weeks in Madeira. Think together through dialogue, and build tools people can run themselves.','/');
+export function homeSocialPreview(writeAsset) {
+  return socialPreview(writeAsset, 'Sovereign Engineering','Six weeks in Madeira. Think together through dialogue, and build tools people can run themselves.','/');
 }
