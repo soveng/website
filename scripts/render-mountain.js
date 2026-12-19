@@ -1,11 +1,10 @@
 import { upcomingCohorts, cohortDates, cohortMonth, cohortYears } from './upcoming-cohorts.js';
 import { renderCohortList } from './render-cohort-list.js';
 import { renderSignup } from './render-signup.js';
-import { readFileSync } from 'node:fs';
-import { parse } from 'yaml';
+import { readFrontmatter } from './frontmatter.js';
 
 export function mountainData(allCohorts = upcomingCohorts) {
-  const { chapters } = parse(readFileSync('content/mountain.md', 'utf8').split('---')[1]);
+  const { chapters } = readFrontmatter('content/mountain.md').data;
   const cohorts = allCohorts.filter(cohort => cohort.href === '/mountain/');
   const { label, multipleYears } = cohortYears(cohorts);
   const months = cohorts.map(cohortMonth).join(' & ');

@@ -3,7 +3,7 @@ import { renderWeeklyLoop } from './render-weekly-loop.js';
 import { renderLifePath } from './render-life-path.js';
 import { renderDialogos } from './render-dialogos.js';
 import { imageSize } from 'image-size';
-import { parse } from 'yaml';
+import { readFrontmatter } from './frontmatter.js';
 import { writeFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { json, frontmatter, escape as e, slug, safeImage, richMarkdown as md, blogArticles } from './legacy-content.js';
 import { site } from './social-preview.js';
@@ -32,9 +32,9 @@ export function generateRestored({write,layout}) {
   }
 
   for (const file of readdirSync('content/historical-pages')) {
-    const raw=readFileSync(`content/historical-pages/${file}`,'utf8');
-    const [,metadata,...body]=raw.split('---');const data=parse(metadata);const path=`/${file.replace(/\.md$/,'.html')}`;
-    write(path.slice(1),layout(data.title,data.description,path,`<article class="blog-article"><header class="library-hero"><p class="section-index">From the original website / Archive</p><h1>${e(data.title)}</h1></header><div class="prose article-body">${md(body.join('---'))}</div></article>`));
+    const { data, body } = readFrontmatter(`content/historical-pages/${file}`);
+    const path=`/${file.replace(/\.md$/,'.html')}`;
+    write(path.slice(1),layout(data.title,data.description,path,`<article class="blog-article"><header class="library-hero"><p class="section-index">From the original website / Archive</p><h1>${e(data.title)}</h1></header><div class="prose article-body">${md(body)}</div></article>`));
   }
 
   const profiles=json('alumni').filter(p=>p.picture||p.about).sort((a,b)=>(a.displayName||a.name||a.npub).localeCompare(b.displayName||b.name||b.npub,undefined,{sensitivity:'base'})||a.npub.localeCompare(b.npub));
@@ -48,7 +48,7 @@ export function generateRestored({write,layout}) {
     <section class="reading-section" id="alumni-podcast-title"><h2>Alumni Dialogues</h2><p>Listen to recorded dialogues with Gigi and Sovereign Engineering alumni on the No Solutions podcast.</p>${link('/podcast/','Listen to No Solutions →')}</section><script type="module" src="/src/restored.js"></script>`));
 
   const historical=readdirSync('content/historical-blog').map(file=>{
-    const [,front,body]=readFileSync('content/historical-blog/'+file,'utf8').split('---');const data=parse(front);
+    const { data, body } = readFrontmatter('content/historical-blog/'+file);
     const name=file.replace(/\.md$/,'');const path=`/${name.slice(0,4)}/${name.slice(5,7)}/${name.slice(8,10)}/${name.slice(11)}.html`;
     return {...data,body,path,date:name.slice(0,10)};
   });
