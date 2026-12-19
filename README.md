@@ -278,7 +278,8 @@ inline links, match the live site as of October 6, 2026. `scripts/render-swag.js
 The galleries use `src/swag.js` for image selection with a short transition;
 without JavaScript, each thumbnail links directly to its image.
 
-Numbered podcast shortcuts redirect permanently to the dedicated
-episode pages. Both trailing-slash spellings work. When adding an episode, add
-its numbered shortcut to `content/legacy-redirects.json` and `vercel.json`;
-`check:migration` checks that every episode has the correct shortcut.
+Add each numbered podcast shortcut once in [vercel.json](vercel.json).
+Follow the `/40/` example, including the trailing slash and permanent redirect.
+Both spellings work for visitors. Local development, preview and link checks read
+the same paths. Host-specific rules stay on Vercel. Run `npm run check:migration`
+to verify each shortcut against the episode title in the feed.

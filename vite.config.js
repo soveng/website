@@ -1,8 +1,10 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig, normalizePath } from 'vite';
+import vercelConfig from './vercel.json' with { type: 'json' };
+import { literalRedirects } from './scripts/legacy-redirects.js';
 
-const legacyRedirects = JSON.parse(readFileSync('content/legacy-redirects.json', 'utf8'));
+const legacyRedirects = literalRedirects(vercelConfig);
 
 function refreshContent(server) {
   const content = normalizePath(resolve(server.config.root, 'content')) + '/';

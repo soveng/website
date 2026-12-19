@@ -1,3 +1,4 @@
+import { literalRedirects } from './legacy-redirects.js';
 import { bellMeme } from './bell-meme.js';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync,statSync} from 'node:fs';
@@ -15,8 +16,9 @@ for (const file of ['dist/index.html', 'dist/podcast/index.html']) {
   assert.equal(D.getOuterHTML(graphics[0]), expectedBell, `${file}: incomplete or changed bell graphic`);
 }
 const problems=[];
-const redirects=json('legacy-redirects');
-const rewrites=JSON.parse(readFileSync('vercel.json','utf8')).rewrites || [];
+const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
+const redirects = literalRedirects(vercel);
+const rewrites = vercel.rewrites || [];
 const localHosts=['soveng.com','www.soveng.com','sovereignengineering.io','www.sovereignengineering.io','v3-nine-eta-60.vercel.app'];
 function resolve(url,base) {
   let target;try{target=new URL(url,base);}catch{return null;}
@@ -67,11 +69,6 @@ for(const old of json('legacy-podcast-items')) {
  assert.ok(episode,`Podcast GUID missing: ${old.guid}`);
  assert.equal(episode.enclosure['@_url'],old.enclosure,`Podcast audio changed: ${old.guid}`);
  assert.equal(episode.link,old.link,`Podcast link changed: ${old.guid}`);
-}
-const vercelRedirects=JSON.parse(readFileSync('vercel.json','utf8')).redirects;
-for(const [source,destination] of Object.entries(redirects)) {
- const deployed=source.split('/').at(-1).includes('.')?source:source+'/';
- assert.ok(vercelRedirects.some(rule=>rule.source===deployed&&rule.destination===destination&&rule.permanent),`Missing Vercel redirect: ${source}`);
 }
 
 for(const [,url] of rss.matchAll(/<podcast:chapters url="([^"]+)"/g)) {
