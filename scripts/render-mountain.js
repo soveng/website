@@ -6,6 +6,7 @@ import { readFrontmatter } from './frontmatter.js';
 export function mountainData(allCohorts = upcomingCohorts) {
   const { chapters } = readFrontmatter('content/mountain.md').data;
   const cohorts = allCohorts.filter(cohort => cohort.href === '/mountain/');
+  if (!cohorts.length) throw new Error('content/upcoming-cohorts.json href: expected at least one /mountain/ cohort for content/mountain.md');
   const { label, multipleYears } = cohortYears(cohorts);
   const months = cohorts.map(cohortMonth).join(' & ');
   const dates = cohorts.map(cohort => cohortDates(cohort, multipleYears, true)).join(' or ');
