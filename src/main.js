@@ -259,7 +259,16 @@ function initOpening(cityImage) {
 
   if (historyReturn) opening.progress(1);
 
-  gsap.to(".city-bloom", { scale: 1.25, opacity: .55, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  const bloom = gsap.to(".city-bloom", { scale: 1.25, opacity: .55, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  const bloomStart = bloom.startTime();
+  // Catch up to the original pulse before the opening scrolls back into view.
+  ScrollTrigger.create({
+    trigger: ".opening",
+    start: "top bottom",
+    end: "bottom -200px",
+    onLeave: () => bloom.pause(),
+    onEnterBack: () => bloom.resume().totalTime(gsap.globalTimeline.time() - bloomStart, true),
+  });
 
   const firstLine = "Build the tools.";
   const secondLine = "Ship the future.";
