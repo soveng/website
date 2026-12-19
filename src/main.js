@@ -293,9 +293,9 @@ function runChapters() {
     // Allocate together: FIPS reads the TollGate renderer's root position.
     renderers = [];
     window.removeEventListener("beforeprint", initGarden);
-    projects.forEach((project, index) => {
+    projects.forEach(project => {
       const plant = project.querySelector(".botanical");
-      renderers.push(createPlantAnimation(plant, plant.dataset.species, index + 1, reduced));
+      renderers.push(createPlantAnimation(plant, plant.dataset.species, Number(plant.dataset.seed), reduced));
     });
   }
   window.addEventListener("beforeprint", initGarden, { once: true });
@@ -347,8 +347,8 @@ if (!reduced) {
     requestAnimationFrame(() => { ScrollTrigger.refresh(); requestAnimationFrame(settleDeepLink); });
   });
 } else {
-  document.querySelectorAll(".botanical").forEach((plant, index) => {
-    createPlantAnimation(plant, plant.dataset.species, index + 1, reduced);
+  document.querySelectorAll(".botanical").forEach(plant => {
+    createPlantAnimation(plant, plant.dataset.species, Number(plant.dataset.seed), reduced);
   });
 }
 

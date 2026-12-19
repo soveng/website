@@ -1,3 +1,4 @@
+import { homepageGarden } from './homepage-garden.js';
 import { renderLayout } from './render-layout.js';
 import { prepareInfoPage } from './render-info.js';
 import { readPodcastEpisodes, generatePodcast } from './render-podcast.js';
@@ -26,6 +27,7 @@ export function generatePages() {
   const infoPages = ["faq", "policy"].map(prepareInfoPage);
   const mountain = mountainData();
   const projectData = readProjectData();
+  const renderGarden = homepageGarden(projectData.stories);
   const episodes = readPodcastEpisodes();
   const files = [];
   const write = (path, html) => {
@@ -58,5 +60,5 @@ export function generatePages() {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, content);
   }
-  return { pages: files, homePreview };
+  return { pages: files, homePreview, renderGarden };
 }
