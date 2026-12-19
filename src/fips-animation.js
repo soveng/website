@@ -1,7 +1,11 @@
 // FIPS grows underground from the exact base of the TollGate mangrove.
 export function createFipsAnimation(canvas, reducedMotion, { standalone = false, theme = "light" } = {}) {
   const color = (light, dark) => theme === "dark" ? dark : light;
-  const context = canvas.getContext("2d");
+  // On portrait phones the readback hint avoids stalls on thousands of fine strokes.
+  // A canvas keeps its original context through later rotations.
+  const options = !reducedMotion && matchMedia("(pointer: coarse) and (orientation: portrait) and (max-width: 720px)").matches
+    ? { willReadFrequently: true } : undefined;
+  const context = canvas.getContext("2d", options);
   if (!context) return null;
   const state = { progress: reducedMotion ? 1 : 0, reducedMotion };
   const clamp = value => Math.max(0, Math.min(1, value));
@@ -245,7 +249,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
         const snapshot = document.createElement("canvas");
         snapshot.width = canvas.width;
         snapshot.height = canvas.height;
-        const snapshotContext = snapshot.getContext("2d");
+        const snapshotContext = snapshot.getContext("2d", options);
         snapshotContext?.drawImage(canvas, 0, 0);
         rootsCache = { geometry, image: snapshotContext ? snapshot : null };
       }
