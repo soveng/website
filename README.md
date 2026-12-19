@@ -181,6 +181,30 @@ chapters pass; mobile places the illustration below the copy. Reduced motion and
 no JavaScript show the landscape and chapters in a normal document flow.
 The opening chapter reads its dates from `content/upcoming-cohorts.json`.
 
+## Content updates
+
+Maintainers update these files manually. Builds read local snapshots. Live
+article replies and profile lookups never write back to them.
+
+| Content | What to edit | What to check |
+| --- | --- | --- |
+| Editorial and archived pages | Markdown in `content/`, `content/historical-pages/` and `content/historical-blog/` | Text, images and existing links |
+| Signed articles | Add the author's complete signed event to `content/blog-events.json`. Corrections need a newer event with the same identifier. | `/blog/`, article and `/blog/rss.xml` |
+| Article covers | Map the original image URL to a local path prefix in `content/blog-covers.json`. Supply the matching `-960.webp` file under `public/images/blog/covers/`. Keep signed tags intact. | Archive and article images |
+| Profiles, quotes and media | `content/alumni.json`, `content/testimonials.json` and `content/media.json` | Attribution, portraits and links on the affected pages |
+| Podcast | Edit `public/dialogues.xml` and numbered redirects in `vercel.json`. Keep existing GUIDs, titles and enclosures. | Episode links and artwork |
+
+[Blog generation](scripts/legacy-content.js) checks the signature, author,
+kind and identifier. [Podcast sync](scripts/sync-podcast-artwork.mjs) runs
+before dev and build. It downloads missing originals to
+`public/images/dialogue-covers/` using a key derived from the feed image URL.
+For a correction at the same URL, replace the local original and check the
+WebP copies in `public/images/dialogue-responsive/` after rebuilding. Leave
+those generated copies out of Git.
+
+Run `npm run verify` and [inspect the affected pages](CONTRIBUTING.md#6-test-and-commit).
+Check snapshot freshness against the source separately.
+
 ## Run locally
 
 Use Node.js 20.19 or later in the 20.x series, or 22.12 or later, with npm.
