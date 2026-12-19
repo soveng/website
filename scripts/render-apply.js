@@ -1,9 +1,9 @@
+import { escapeHtml as escape } from './escape-html.js';
 import { renderCohortList } from './render-cohort-list.js';
 import { renderSignup } from './render-signup.js';
 import { upcomingCohorts, cohortDates } from './upcoming-cohorts.js';
 import { readFileSync } from 'node:fs';
 
-const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const recruitmentClipping = '<img src="/assets/images/men-wanted.png" width="600" height="387" loading="lazy" decoding="async" alt="Men wanted for hazardous journey. Small wages, bitter cold, long months of complete darkness, constant danger, safe return doubtful. Honour and recognition in case of success. Ernest Shackleton.">';
 
 export function renderApply(settings = JSON.parse(readFileSync('content/applications.json', 'utf8'))) {
