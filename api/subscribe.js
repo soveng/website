@@ -20,13 +20,45 @@ module.exports = async function subscribe(req, res) {
     try { if (new URL(origin).host !== req.headers.host) return reply(403, 'Please sign up through our website.'); }
     catch { return reply(403, 'Please sign up through our website.'); }
   }
-  let body = req.body;
-  if (typeof body === 'string') {
-    if (body.length > 2048) return reply(413, 'Please submit only your email address.');
-    try { body = (req.headers['content-type'] || '').includes('application/json') ? JSON.parse(body) : Object.fromEntries(new URLSearchParams(body)); }
-    catch { return reply(400, 'Please enter a valid email address.'); }
-  }
-  if (!body || typeof body !== 'object') return reply(400, 'Please enter a valid email address.');
+  let body;
+  try {
+    const length = req.headers['content-length'];
+    if (length !== undefined && (!/^\d+$/.test(String(length)) || !Number.isSafeInteger(Number(length)))) {
+      return reply(400, 'Please enter a valid email address.');
+    }
+    if (length !== undefined && Number(length) > 2048) return reply(413, 'Please submit only your email address.');
+    body = req.body;
+    const raw = typeof body === 'string';
+    if (raw) {
+      if (Buffer.byteLength(body, 'utf8') > 2048) return reply(413, 'Please submit only your email address.');
+      if ((req.headers['content-type'] || '').includes('application/json')) {
+        body = JSON.parse(body);
+      } else {
+        // URLSearchParams accepts broken escapes; reject them before decoding.
+        decodeURIComponent(body.replace(/\+/g, ' '));
+        const fields = new URLSearchParams(body);
+        body = Object.create(null);
+        for (const [key, value] of fields) {
+          if (Object.hasOwn(body, key)) return reply(400, 'Please enter a valid email address.');
+          body[key] = value;
+        }
+      }
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body) ||
+        ![Object.prototype, null].includes(Object.getPrototypeOf(body))) {
+      return reply(400, 'Please enter a valid email address.');
+    }
+    let bytes = 0;
+    for (const key of Reflect.ownKeys(body)) {
+      const field = Object.getOwnPropertyDescriptor(body, key);
+      if (!['email', 'cohort', 'website'].includes(key) || !field ||
+          !Object.hasOwn(field, 'value') || typeof field.value !== 'string') {
+        return reply(400, 'Please enter a valid email address.');
+      }
+      bytes += Buffer.byteLength(field.value, 'utf8');
+    }
+    if (!raw && bytes > 2048) return reply(413, 'Please submit only your email address.');
+  } catch { return reply(400, 'Please enter a valid email address.'); }
   if (body.website) return reply(200, accepted);
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, 'Please enter a valid email address.');
