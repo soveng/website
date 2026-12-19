@@ -46,7 +46,10 @@ coordinates rather than stretching the desktop network vertically.
 The podcast archive, individual episodes, FAQ, and policies are static pages
 generated when the dev server starts or you run `npm run build`.
 `npm run preview` serves the last build in `dist/` without regenerating pages.
-After editing these sources, restart the dev server or rebuild before previewing.
+During dev, JSON and Markdown edits, additions and removals anywhere in `content/`
+automatically restart Vite and regenerate pages and routes. Vite groups rapid saves.
+After a content error, fix and save to retry. Rebuild before previewing.
+For `public/dialogues.xml` changes, stop and rerun `npm run dev` so predev syncs artwork.
 
 - `public/dialogues.xml`: the No Solutions RSS feed and source for all episodes.
   Preserve existing GUIDs, enclosures, and titles (titles determine the existing
@@ -151,7 +154,7 @@ scrolling remains available without JavaScript.
 - `src/testimonials.js`: carousel keyboard navigation and automatic advance.
 
 Archive content and local project logos were migrated from `soveng/website-v2` at
-`8bfb0bc`. Restart Vite after editing content to regenerate the pages.
+`8bfb0bc`.
 
 The shared footer’s sea divider and ship follow scrolling via
 `src/footer-animation.js`. The ship sails into the center as the waves appear;

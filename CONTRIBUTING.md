@@ -54,7 +54,10 @@ Make your changes on this branch. Keep each pull request focused on one problem.
 
 ## 6. Test and commit
 
-Run `npm run dev` to inspect the site. Restart Vite after editing content.
+Run `npm run dev` to inspect the site. JSON and Markdown changes anywhere in
+`content/` restart Vite automatically, including file additions and removals.
+Fix and save invalid content to retry. For `public/dialogues.xml` changes, stop
+and rerun `npm run dev` to sync artwork.
 Press `Ctrl+C` to stop the server.
 
 For code or content changes, run `npm run verify`. It builds once, then runs
