@@ -58,11 +58,18 @@ For `public/dialogues.xml` changes, stop and rerun `npm run dev` so predev syncs
 - `content/policy.md`: selection and participation policies.
 - `content/mountain.md`: the seven-day mountain cohort narrative for 2027,
   available at `/mountain/`.
-- `scripts/generate-pages.js`: shared page layout and content rendering.
-- `src/podcast-animation.js`: the homepage bell-curve scroll sequence.
-  Its characters use the [Bell Curve template](https://imgflip.com/memegenerator/533936279/Bell-Curve)
+- [Page generation](scripts/generate-pages.js) stages pages and release files
+  before replacing generated output. [Layout](scripts/render-layout.js)
+  supplies the shared HTML shell.
+- [FAQ and policy](scripts/render-info.js) render Markdown answers and sections.
+  [Podcast](scripts/render-podcast.js) reads the RSS feed and renders archive and
+  episode pages. Both use the [same link and slug rules](scripts/page-markdown.js).
+- [Bell artwork](scripts/bell-meme.js) supplies the inline SVG for the homepage and podcast archive.
+  [Podcast animation](src/podcast-animation.js) follows scrolling on the homepage
+  and plays once on the podcast archive.
+  The characters use the [Bell Curve template](https://imgflip.com/memegenerator/533936279/Bell-Curve)
   stored unchanged at `public/images/bell-curve-meme.png`. SVG crops and filters
-  isolate the characters and match the site's colours; the curve is drawn in SVG.
+  isolate the characters and match the site's colours.
   Reduced-motion visitors get the complete static illustration.
 
 The root `podcast/`, `faq/`, `policy/`, `projects/`, and `mountain/` directories are generated and ignored

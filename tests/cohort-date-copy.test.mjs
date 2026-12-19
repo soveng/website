@@ -4,7 +4,7 @@ import { readFrontmatter } from '../scripts/frontmatter.js';
 import { upcomingCohorts, cohortDates } from '../scripts/upcoming-cohorts.js';
 import { renderCohortList } from '../scripts/render-cohort-list.js';
 import { mountainData, renderMountain } from '../scripts/render-mountain.js';
-import { renderFaqAnswer } from '../scripts/generate-pages.js';
+import { renderFaqAnswer } from '../scripts/render-info.js';
 
 test('changed dates reach FAQ application copy and named cohorts regardless of order', () => {
   const cohorts = structuredClone(upcomingCohorts).reverse();

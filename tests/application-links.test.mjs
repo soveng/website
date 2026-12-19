@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseDocument, DomUtils as D } from 'htmlparser2';
 import { readFrontmatter } from '../scripts/frontmatter.js';
-import { renderFaqAnswer } from '../scripts/generate-pages.js';
+import { renderFaqAnswer } from '../scripts/render-info.js';
 import { renderCohortList } from '../scripts/render-cohort-list.js';
 import { upcomingCohorts } from '../scripts/upcoming-cohorts.js';
 import { fips } from '../scripts/render-fips.js';
