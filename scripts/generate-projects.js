@@ -1,33 +1,37 @@
 import { readFileSync } from "node:fs";
 import { renderProjectBrick } from "./render-project-brick.js";
 
-export const projectSlug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 export function validateProjectData({ projects, intros = {}, stories }) {
   const fail = (file, field, record, reason) => {
     throw new Error(`${file}: ${field} at record ${record}: ${reason}`);
   };
   const segment = value => typeof value === 'string' && /^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/.test(value);
+  if (!Array.isArray(projects) || !projects.length) throw new Error("content/projects.json: expected a nonempty array");
+  if (!Array.isArray(stories)) throw new Error("content/project-stories.json: expected an array");
   const anchors = new Set();
-  const cohorts = new Set();
-  const names = new Set(projects.map(project => project.name));
+  const paths = new Set();
+  const names = new Set();
   projects.forEach((project, index) => {
-    const record = `${index} (${project.name})`;
-    if (!segment(project.cohort)) fail('content/projects.json', 'cohort', record, 'invalid route segment');
-    cohorts.add(project.cohort);
-    const anchor = typeof project.name === 'string' ? projectSlug(project.name) : '';
+    const record = `${index + 1} (${project?.name})`;
+    if (!segment(project?.cohort)) fail('content/projects.json', 'cohort', record, 'invalid route segment');
+    paths.add(project.cohort);
+    const anchor = typeof project.name === 'string' ? slug(project.name) : '';
     if (!anchor) fail('content/projects.json', 'name', record, 'empty card anchor');
-    const key = `${project.cohort}/${anchor}`;
+    const key = `${project.cohort}-${anchor}`;
     if (anchors.has(key)) fail('content/projects.json', 'name', record, `duplicate card anchor ${key}`);
+    if (paths.has(key) || anchors.has(project.cohort)) fail('content/projects.json', 'cohort', record, 'card anchor conflicts with cohort');
     anchors.add(key);
+    names.add(project.name);
   });
-  const paths = new Set(cohorts);
   stories.forEach((story, index) => {
-    const record = `${index} (${story.name})`;
-    if (!segment(story.slug)) fail('content/project-stories.json', 'slug', record, 'invalid route segment');
+    const record = `${index + 1} (${story?.name})`;
+    if (!segment(story?.slug)) fail('content/project-stories.json', 'slug', record, 'invalid route segment');
     if (paths.has(story.slug)) fail('content/project-stories.json', 'slug', record, `duplicate project path ${story.slug}`);
     paths.add(story.slug);
     for (const field of ['matches', 'related']) {
+      if (!Array.isArray(story[field])) fail('content/project-stories.json', field, record, 'expected an array');
       for (const name of story[field]) {
         if (!names.has(name)) fail('content/project-stories.json', field, record, `unknown project ${JSON.stringify(name)}`);
       }
@@ -44,10 +48,9 @@ export function readProjectData() {
   });
 }
 
-export function generateProjects({ write, layout, escape: e, projectData = readProjectData() }) {
+export function generateProjects({ write, layout, escape: e, projectData }) {
   const { projects, intros, stories } = projectData;
   const cohorts = [...new Set(projects.map(p => p.cohort))].sort().reverse();
-  const slug = projectSlug;
   const href = url => {
     if (!/^https?:\/\//.test(url) && !/^\/(?!\/)/.test(url)) throw new Error(`Invalid project URL: ${url}`);
     return e(url);
