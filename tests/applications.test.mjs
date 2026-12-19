@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { validateApplications } from '../scripts/applications.js';
+import { resolveApplications } from '../scripts/applications.js';
 import { renderApply, renderApplicationBanner } from '../scripts/render-apply.js';
 
 const url = 'https://example.com/apply';
@@ -13,25 +13,29 @@ const open = { status: 'open', applicationUrl: url };
 
 test('application settings accept open, closed and another featured cohort', () => {
   for (const settings of [{ status: 'closed' }, { status: 'closed', applicationUrl: null }, open]) {
-    assert.equal(validateApplications(settings, [fips, { id: 'other' }]), settings);
+    const result = resolveApplications(settings, [fips, { id: 'other' }]);
+    assert.equal(result.fips, fips);
+    assert.equal(result.active, settings.status === 'open' ? fips : null);
   }
-  validateApplications(open, [{ ...fips, applicationUrl: undefined }, { id: 'other', location: 'Alps', applicationUrl: url }]);
+  const other = { id: 'other', location: 'Alps', applicationUrl: url };
+  const result = resolveApplications(open, [{ ...fips, applicationUrl: undefined }, other]);
+  assert.equal(result.active, other);
   assert.equal(renderApplicationBanner({ status: 'closed' }), '');
   assert.match(renderApply({ status: 'closed' }), /data-applications="closed"/);
 });
 
 test('application settings reject invalid fields with source context', () => {
   for (const settings of [null, {}, { status: 'unknown' }]) {
-    assert.throws(() => validateApplications(settings, [fips]), /applications.json status/);
+    assert.throws(() => resolveApplications(settings, [fips]), /applications.json status/);
   }
   for (const applicationUrl of [undefined, null, 'http://example.com', 'https://', 'https://example.com/wrong']) {
-    assert.throws(() => validateApplications({ status: 'open', applicationUrl }, [fips]), /applications.json applicationUrl/);
+    assert.throws(() => resolveApplications({ status: 'open', applicationUrl }, [fips]), /applications.json applicationUrl/);
   }
-  assert.throws(() => validateApplications(open, [fips, { ...fips, id: 'other' }]), /exactly one matching cohort/);
-  assert.throws(() => validateApplications(open, []), /upcoming-cohorts.json id.*fips-2027/);
+  assert.throws(() => resolveApplications(open, [fips, { ...fips, id: 'other' }]), /exactly one matching cohort/);
+  assert.throws(() => resolveApplications(open, []), /upcoming-cohorts.json id.*fips-2027/);
   for (const location of [undefined, '', '  ']) {
-    assert.throws(() => validateApplications({ status: 'closed' }, [{ ...fips, location }]), /upcoming-cohorts.json fips-2027 location/);
-    assert.throws(() => validateApplications(open, [{ ...fips, applicationUrl: undefined }, { id: 'other', location, applicationUrl: url }]), /upcoming-cohorts.json other location/);
+    assert.throws(() => resolveApplications({ status: 'closed' }, [{ ...fips, location }]), /upcoming-cohorts.json fips-2027 location/);
+    assert.throws(() => resolveApplications(open, [{ ...fips, applicationUrl: undefined }, { id: 'other', location, applicationUrl: url }]), /upcoming-cohorts.json other location/);
   }
   assert.throws(() => renderApplicationBanner({ status: 'bad' }), /applications.json status/);
 });

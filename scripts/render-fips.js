@@ -1,10 +1,10 @@
-import { applicationSettings as settings, fipsCohort } from './applications.js';
+import { applications } from './applications.js';
 import { cohortDates } from './upcoming-cohorts.js';
 import { fipsSky } from './fips-sky.js';
 
-export const fips = fipsCohort;
+export const { fips } = applications;
 export const fipsDates = cohortDates(fips, true);
-export const fipsOpen = settings.status === 'open' && settings.applicationUrl === fips.applicationUrl;
+export const fipsOpen = applications.active === fips;
 
 export function renderFips(escape) {
   const apply = fipsOpen

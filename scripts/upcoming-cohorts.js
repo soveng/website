@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 const contentFile = 'content/upcoming-cohorts.json';
 
-const isHttps = value => typeof value === 'string' && /^https:\/\/[^/]/.test(value)
+export const isHttps = value => typeof value === 'string' && /^https:\/\/[^/]/.test(value)
   && !/[\s\\]/.test(value) && URL.canParse(value);
 const isSitePath = value => typeof value === 'string' && /^\/(?!\/)[^\s\\]*$/.test(value);
 
