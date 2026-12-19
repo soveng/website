@@ -15,8 +15,10 @@ and CSS rules across lines. Keep unrelated formatting out of the diff.
   in `content/timeline.json`.
 - Edit projects in `content/projects.json` and stories in `content/project-stories.json`.
   See [README](README.md) for the podcast feed, artwork and other content.
-- `vite.config.js` runs generators in `scripts/`. Restart Vite after content
-  edits. Regenerate page directories, `public/social/` and `dist/` from source.
+- `vite.config.js` runs generators in `scripts/`. Vite restarts automatically
+  after JSON and Markdown changes under `content/`. Restart `npm run dev`
+  after feed changes to sync artwork. Regenerate page directories,
+  `public/social/` and `dist/` from source.
   Build scripts use ES modules. `api/subscribe.js` uses CommonJS.
 
 ## Preserve behavior
