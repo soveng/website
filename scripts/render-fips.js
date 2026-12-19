@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { upcomingCohorts, cohortDates } from './upcoming-cohorts.js';
+import { applicationSettings as settings, fipsCohort } from './applications.js';
+import { cohortDates } from './upcoming-cohorts.js';
 import { fipsSky } from './fips-sky.js';
 
-export const fips = upcomingCohorts.find(c => c.id === 'fips-2027');
+export const fips = fipsCohort;
 export const fipsDates = cohortDates(fips, true);
-const settings = JSON.parse(readFileSync('content/applications.json', 'utf8'));
 export const fipsOpen = settings.status === 'open' && settings.applicationUrl === fips.applicationUrl;
 
 export function renderFips(escape) {

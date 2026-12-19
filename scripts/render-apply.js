@@ -2,14 +2,13 @@ import { escapeHtml as escape } from './escape-html.js';
 import { renderCohortList } from './render-cohort-list.js';
 import { renderSignup } from './render-signup.js';
 import { upcomingCohorts, cohortDates } from './upcoming-cohorts.js';
-import { readFileSync } from 'node:fs';
+import { applicationSettings, validateApplications } from './applications.js';
 
 const recruitmentClipping = '<img src="/assets/images/men-wanted.png" width="600" height="387" loading="lazy" decoding="async" alt="Men wanted for hazardous journey. Small wages, bitter cold, long months of complete darkness, constant danger, safe return doubtful. Honour and recognition in case of success. Ernest Shackleton.">';
 
-export function renderApply(settings = JSON.parse(readFileSync('content/applications.json', 'utf8'))) {
-  if (!['open', 'closed'].includes(settings.status)) throw new Error('Application status must be open or closed');
+export function renderApply(settings = applicationSettings) {
+  validateApplications(settings);
   const open = settings.status === 'open';
-  if (open && !/^https:\/\//.test(settings.applicationUrl || '')) throw new Error('Open applications need an HTTPS application URL');
   const cohorts = renderCohortList();
   return `<div class="finale-main" data-applications="${settings.status}">
     ${open ? renderApplicationBanner(settings) : `<h2>Join<br><span class="invitation-accent">the next</span><br>adventure</h2>${renderSignup('upcoming')}`}
@@ -19,10 +18,10 @@ export function renderApply(settings = JSON.parse(readFileSync('content/applicat
   </div>`;
 }
 
-export function renderApplicationBanner(settings = JSON.parse(readFileSync('content/applications.json', 'utf8'))) {
+export function renderApplicationBanner(settings = applicationSettings) {
+  validateApplications(settings);
   if (settings.status !== 'open') return '';
   const cohort = upcomingCohorts.find(cohort => cohort.applicationUrl === settings.applicationUrl);
-  if (!cohort || !/^https:\/\//.test(settings.applicationUrl)) throw new Error('Open applications need a matching cohort and HTTPS application URL');
   return `<section class="application-banner" aria-labelledby="application-banner-title">
     <div class="application-banner-inner">
       <div class="application-banner-copy"><p class="section-index">Applications open / ${escape(cohort.number)}</p>
