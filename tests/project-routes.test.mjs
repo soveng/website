@@ -17,8 +17,17 @@ test('overview IDs distinguish cards from other cards and cohort tiles', () => {
   const card = project('Extra demo');
   assert.throws(() => validate([card, project('Demo', 'SEC-01-extra')]), /duplicate card anchor SEC-01-extra-demo/);
   const other = project('Other', 'SEC-01-extra-demo');
-  assert.throws(() => validate([card, other]), /conflicts with cohort/);
-  assert.throws(() => validate([other, card]), /conflicts with cohort/);
+  assert.throws(() => validate([card, other]), /duplicate overview ID/);
+  assert.throws(() => validate([other, card]), /duplicate card anchor/);
+});
+
+test('project IDs preserve page headings, navigation and legacy links', () => {
+  for (const name of ['Directory Title', 'Site Menu', 'Apply']) {
+    assert.throws(() => validate([project(name)]), /reserved card anchor/);
+  }
+  assert.throws(() => validate([project('Example', 'cohorts-title')]), /duplicate overview ID/);
+  assert.throws(() => validate([project('Archives', 'project')]), /duplicate card anchor/);
+  assert.doesNotThrow(() => validate([project('Cohorts Title')]));
 });
 
 test('invalid lists and records identify the affected file or field', () => {

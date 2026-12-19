@@ -10,19 +10,28 @@ export function validateProjectData({ projects, intros = {}, stories }) {
   const segment = value => typeof value === 'string' && /^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/.test(value);
   if (!Array.isArray(projects) || !projects.length) throw new Error("content/projects.json: expected a nonempty array");
   if (!Array.isArray(stories)) throw new Error("content/project-stories.json: expected an array");
-  const anchors = new Set();
+  // Card names become bare IDs on cohort pages and cohort-prefixed IDs on the overview.
+  const sharedIds = new Set([
+    "site-menu", "site-menu-title", "content", "main-content", "directory-title",
+    "application-banner-title", "footer", "apply", "contact", "footer-waves", "legacy-fragment-map",
+  ]);
+  const overviewIds = new Set([...sharedIds, "project-highlights", "project-archives", "cohorts-title"]);
   const paths = new Set();
   const names = new Set();
   projects.forEach((project, index) => {
     const record = `${index + 1} (${project?.name})`;
     if (!segment(project?.cohort)) fail('content/projects.json', 'cohort', record, 'invalid route segment');
-    paths.add(project.cohort);
+    if (!paths.has(project.cohort)) {
+      if (overviewIds.has(project.cohort)) fail('content/projects.json', 'cohort', record, 'duplicate overview ID');
+      overviewIds.add(project.cohort);
+      paths.add(project.cohort);
+    }
     const anchor = typeof project.name === 'string' ? slug(project.name) : '';
     if (!anchor) fail('content/projects.json', 'name', record, 'empty card anchor');
+    if (sharedIds.has(anchor)) fail('content/projects.json', 'name', record, `reserved card anchor ${anchor}`);
     const key = `${project.cohort}-${anchor}`;
-    if (anchors.has(key)) fail('content/projects.json', 'name', record, `duplicate card anchor ${key}`);
-    if (paths.has(key) || anchors.has(project.cohort)) fail('content/projects.json', 'cohort', record, 'card anchor conflicts with cohort');
-    anchors.add(key);
+    if (overviewIds.has(key)) fail('content/projects.json', 'name', record, `duplicate card anchor ${key}`);
+    overviewIds.add(key);
     names.add(project.name);
   });
   stories.forEach((story, index) => {
