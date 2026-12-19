@@ -13,6 +13,8 @@ const authorName = (pubkey: string) => {
   return `${npub.slice(0, 11)}…${npub.slice(-5)}`;
 };
 
+const earliestTimestamp = Date.UTC(2020, 0, 1) / 1000;
+
 const dateLabel = (timestamp: number) => new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(timestamp * 1000);
 
 function renderReactions(section: HTMLElement, events: Event[]) {
@@ -154,6 +156,10 @@ export function mountBlogActivity(section: HTMLElement) {
         return;
       }
 
+      const latestTimestamp = Math.floor(Date.now() / 1000) + 24 * 60 * 60;
+      const validTimestamp = (timestamp: number) =>
+        Number.isInteger(timestamp) && timestamp >= earliestTimestamp && timestamp <= latestTimestamp;
+
       const commentsResult = results[0];
       const reactionResults = results.slice(1);
 
@@ -161,7 +167,11 @@ export function mountBlogActivity(section: HTMLElement) {
       if (fulfilled.length) {
         const reactions = uniqueEvents(fulfilled.flatMap((result) => result.value)).filter(
           (event) =>
-            event.kind === 7 && verifyEvent(event) && event.tags.some((tag) => tag[0] === 'e') && (tagIs(event, 'a', address) || tagIs(event, 'e', articleId))
+            event.kind === 7 &&
+            verifyEvent(event) &&
+            validTimestamp(event.created_at) &&
+            event.tags.some((tag) => tag[0] === 'e') &&
+            (tagIs(event, 'a', address) || tagIs(event, 'e', articleId))
         );
         renderReactions(section, reactions);
       } else {
@@ -173,7 +183,11 @@ export function mountBlogActivity(section: HTMLElement) {
 
       if (commentsResult.status === 'fulfilled') {
         const comments = uniqueEvents(commentsResult.value).filter(
-          (event) => event.kind === 1111 && verifyEvent(event) && tagIs(event, 'A', address) && tagIs(event, 'K', '30023')
+          (event) =>
+            event.kind === 1111 &&
+            verifyEvent(event) &&
+            validTimestamp(event.created_at) &&
+            tagIs(event, 'A', address) && tagIs(event, 'K', '30023')
         );
         const authors = renderComments(section, comments);
         if (authors?.size) {
