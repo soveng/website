@@ -11,7 +11,7 @@ import { renderFips, fips, fipsDates, fipsOpen } from "./render-fips.js";
 import { mountainData, renderMountain } from "./render-mountain.js";
 import { renderFooter } from "./render-footer.js";
 import { renderApplicationBanner } from "./render-apply.js";
-import { generateProjects } from "./generate-projects.js";
+import { generateProjects, readProjectData } from "./generate-projects.js";
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
@@ -82,6 +82,7 @@ function layout(title, description, path, body, image = "/images/nosolutions-og.
 }
 
 export function generatePages() {
+  const projectData = readProjectData();
   const xml = readFileSync("public/dialogues.xml", "utf8");
   if (XMLValidator.validate(xml) !== true) throw new Error("Invalid podcast RSS");
   const channel = new XMLParser({ ignoreAttributes: false, parseTagValue: false }).parse(xml).rss.channel;
@@ -149,7 +150,7 @@ export function generatePages() {
   write("fips/index.html", layout(fips.name, `Join ${fips.number} in ${fips.location}, ${fipsDates}. Spend three weeks building and testing the FIPS mesh together.`, "/fips/", renderFips(escape)));
   const mountain = mountainData();
   write("mountain/index.html", layout(mountain.title, mountain.description, "/mountain/", renderMountain(mountain), "/images/sovereign-engineering.png"));
-  generateProjects({ write, layout, escape });
+  generateProjects({ write, layout, escape, projectData });
   generateLibrary({ write, layout, escape });
   generateSwag({ write, layout, escape });
   generateContest({ write, layout, escape });
