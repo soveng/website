@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { parseDocument, DomUtils as D } from 'htmlparser2';
 import { parse } from 'yaml';
 import { renderFaqAnswer } from '../scripts/generate-pages.js';
+import { renderCohortList } from '../scripts/render-cohort-list.js';
+import { upcomingCohorts } from '../scripts/upcoming-cohorts.js';
 import { fips } from '../scripts/render-fips.js';
 import * as applications from '../scripts/render-apply.js';
 
@@ -79,11 +81,12 @@ test('shared CTA rejects an application URL without matching cohort details', ()
   assert.throws(() => applications.renderApplicationBanner({ status: 'open', applicationUrl: 'https://example.com/wrong-form' }), /matching cohort/);
 });
 
+const faq = parse(readFileSync('content/faq.md', 'utf8').replace(/^---\n|\n---\s*$/g, ''));
+const answers = faq.sections.flatMap(section => section.questions || []).map(q => q.answer);
+
 test('FAQ application links and wording follow FIPS availability', () => {
-  const data = parse(readFileSync('content/faq.md', 'utf8').replace(/^---\n|\n---\s*$/g, ''));
-  const answers = data.sections.flatMap(section => section.questions || []).map(q => q.answer);
   for (const open of [true, false, true]) {
-    const html = answers.map(answer => renderFaqAnswer(answer, data.application_copy, open)).join('');
+    const html = answers.map(answer => renderFaqAnswer(answer, faq, open)).join('');
     const doc = parseDocument(html);
     const links = D.findAll(el => el.name === 'a', doc.children);
     const apply = links.filter(el => el.attribs.href === fips.applicationUrl);
@@ -99,4 +102,31 @@ test('FAQ application links and wording follow FIPS availability', () => {
     assert.equal(text.includes('are open.'), open);
     assert.equal(text.includes('are closed.'), !open);
   }
+});
+
+test('FAQ and cohort list use only the named cohort price', () => {
+  const answer = answers.find(text => text.includes('{{sec10Estimate}}'));
+  const spring = upcomingCohorts.find(cohort => cohort.number === 'SEC-10');
+  const other = { number: 'SEC-12', estimatedCostEur: 9999 };
+  for (const estimate of [2450, undefined, 0, -1, '2450', NaN]) {
+    const cohort = { ...spring, estimatedCostEur: estimate };
+    const html = renderFaqAnswer(answer, faq, true, [other, cohort]);
+    const doc = parseDocument(html);
+    const list = parseDocument(renderCohortList([cohort]));
+    const cost = D.findOne(el => el.attribs.class === 'cohort-cost-link', list.children);
+    assert.ok(!html.includes('{{'));
+    assert.ok(D.findOne(el => el.name === 'a' && el.attribs.href === '/mountain/#apply', doc.children));
+    assert.ok(D.findOne(el => el.name === 'a' && el.attribs.href === '/mountain/', list.children));
+    if (estimate === 2450) {
+      assert.ok(D.textContent(doc).includes('expect around €2,450 per person.'));
+      assert.ok(cost);
+      assert.equal(D.textContent(cost), '~€2,450 pp');
+      assert.equal(cost.attribs.href, '/faq/#is-this-a-free-program');
+      assert.equal(cost.attribs['aria-label'], 'Estimated cost: approximately 2,450 euros per person. Read the FAQ.');
+    } else {
+      assert.ok(D.textContent(doc).includes('cover the costs. We’ll confirm'));
+      assert.ok(!cost);
+    }
+  }
+  assert.ok(renderFaqAnswer(answer, faq, true, [other]).includes('cover the costs. We’ll confirm'));
 });

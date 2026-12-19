@@ -10,3 +10,9 @@ export function cohortDates(cohort, includeYear = false) {
     : `${month(start)} ${start.getUTCDate()} – ${month(end)} ${end.getUTCDate()}`;
   return dates + (includeYear ? `, ${end.getUTCFullYear()}` : '');
 }
+
+export function formatEstimatedCost(value) {
+  return Number.isFinite(value) && value > 0
+    ? value.toLocaleString('en-US')
+    : '';
+}
