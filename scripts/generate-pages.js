@@ -19,7 +19,8 @@ import { readFrontmatter } from "./frontmatter.js";
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
 
-import { socialPreview } from "./social-preview.js";
+import { prepareRelease } from "./prepare-release.js";
+import { homeSocialPreview, socialPreview } from "./social-preview.js";
 const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const slug = title => title.replace(/^#/, "").replace(/[^a-zA-Z0-9\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
 const clean = html => sanitizeHtml(html, {
@@ -60,7 +61,7 @@ const safeUrl = url => {
   return escape(url);
 };
 
-function layout(title, description, path, body, image = "/images/nosolutions-og.jpg", writeAsset) {
+function renderLayout(writeAsset, title, description, path, body, image = "/images/nosolutions-og.jpg") {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -69,7 +70,7 @@ function layout(title, description, path, body, image = "/images/nosolutions-og.
   <meta name="theme-color" content="#080808">
   <title>${escape(title)} — Sovereign Engineering</title>
   <meta name="description" content="${escape(description)}">
-  ${socialPreview(title, description, path, image, writeAsset)}
+  ${socialPreview(writeAsset, title, description, path, image)}
   <link rel="alternate" type="application/rss+xml" title="${path.startsWith("/blog/") ? "Sovereign Engineering Blog" : "No Solutions"}" href="${path.startsWith("/blog/") ? "/blog/rss.xml" : "/dialogues.xml"}">
   ${renderFonts()}
   <link rel="stylesheet" href="/src/styles.css">
@@ -109,9 +110,10 @@ function prepareInfoPage(name) {
   return { name, title, description: data.description, body };
 }
 
-export function generatePages({ staged = new Map(), prepare = () => {} } = {}) {
+export function generatePages() {
+  const staged = new Map();
   const writeAsset = (path, content) => staged.set(path, content);
-  const stagedLayout = (title, description, path, body, image) => layout(title, description, path, body, image, writeAsset);
+  const layout = (...args) => renderLayout(writeAsset, ...args);
   const infoPages = ["faq", "policy"].map(prepareInfoPage);
   const mountain = mountainData();
   const projectData = readProjectData();
@@ -136,7 +138,7 @@ export function generatePages({ staged = new Map(), prepare = () => {} } = {}) {
   // Reuse the landing-page artwork so both versions stay in sync.
   const bellArt = readFileSync("index.html", "utf8").match(/(<svg class="bell-meme"[\s\S]*?<\/svg>)\s*<\/div>/)?.[1];
   if (!bellArt) throw new Error("Missing landing-page bell curve artwork");
-  write("podcast/index.html", stagedLayout("No Solutions", description, "/podcast/", `
+  write("podcast/index.html", layout("No Solutions", description, "/podcast/", `
     <header class="podcast-hero">
       <img src="/images/nosolutions-cover.jpg" width="600" height="600" fetchpriority="high" alt="No Solutions dialogue artwork">
       <div><h1>No<br>Solutions.</h1><p class="content-lead">Walking towards a better internet since <a href="https://mempool.space/block/882690" target="_blank" rel="noopener noreferrer">882,690</a>.</p>
@@ -157,7 +159,7 @@ export function generatePages({ staged = new Map(), prepare = () => {} } = {}) {
     const audio = safeUrl(ep.enclosure["@_url"]);
     const transcript = ep["podcast:transcript"];
     const notes = ep["podcast:contentLink"];
-    write(`podcast/${ep.slug}/index.html`, stagedLayout(`${ep.title} — No Solutions`, description, `/podcast/${ep.slug}/`, `
+    write(`podcast/${ep.slug}/index.html`, layout(`${ep.title} — No Solutions`, description, `/podcast/${ep.slug}/`, `
       <a class="text-link" href="/podcast/">← All dialogues</a>
       <header class="episode-hero"><img ${responsiveArtwork(ep["itunes:image"]["@_href"], "(max-width: 720px) 240px, (max-width: 1440px) 29vw, 400px")} fetchpriority="high" alt="Dialogue artwork"><div><p class="section-index">No Solutions</p><h1>${escape(ep.title)}</h1>${meta(ep)}
       <audio controls preload="none" aria-label="${escape(ep.title)}"><source src="${audio}" type="${escape(ep.enclosure["@_type"] || "audio/mpeg")}">Your browser does not support audio playback.</audio>
@@ -166,22 +168,26 @@ export function generatePages({ staged = new Map(), prepare = () => {} } = {}) {
       <a class="text-link" href="/podcast/">← All dialogues</a>`, ep["itunes:image"]["@_href"]));
   }
   for (const page of infoPages) {
-    write(`${page.name}/index.html`, stagedLayout(page.title, page.description, `/${page.name}/`, page.body, "/images/sovereign-engineering.png"));
+    write(`${page.name}/index.html`, layout(page.title, page.description, `/${page.name}/`, page.body, "/images/sovereign-engineering.png"));
   }
-  write("fips/index.html", stagedLayout(fips.name, `Join ${fips.number} in ${fips.location}, ${fipsDates}. Spend three weeks building and testing the FIPS mesh together.`, "/fips/", renderFips(escape)));
-  write("mountain/index.html", stagedLayout(mountain.title, mountain.description, "/mountain/", renderMountain(mountain), "/images/sovereign-engineering.png"));
-  generateProjects({ write, layout: stagedLayout, escape, projectData });
-  generateLibrary({ write, layout: stagedLayout, escape });
-  generateSwag({ write, layout: stagedLayout, escape });
-  generateContest({ write, layout: stagedLayout, escape });
-  generateRestored({ write, layout: stagedLayout, escape, writeAsset });
-  write('404.html', stagedLayout('Page not found', 'Find your way back to Sovereign Engineering.', '/404.html', `<section class="library-hero"><p class="section-index">404</p><h1>Off the map.</h1><p class="content-lead">That page isn’t here. Try the links below.</p><div class="article-footer"><a class="text-link" href="/">Back to the program →</a><a class="text-link" href="/projects/">Project archive →</a><a class="text-link" href="/blog/">Blog →</a></div></section>`).replace('</head>', '<meta name="robots" content="noindex"></head>'));
-  prepare(files);
+  write("fips/index.html", layout(fips.name, `Join ${fips.number} in ${fips.location}, ${fipsDates}. Spend three weeks building and testing the FIPS mesh together.`, "/fips/", renderFips(escape)));
+  write("mountain/index.html", layout(mountain.title, mountain.description, "/mountain/", renderMountain(mountain), "/images/sovereign-engineering.png"));
+  generateProjects({ write, layout, escape, projectData });
+  generateLibrary({ write, layout, escape });
+  generateSwag({ write, layout, escape });
+  generateContest({ write, layout, escape });
+  generateRestored({ write, layout, escape, writeAsset });
+  write('404.html', layout('Page not found', 'Find your way back to Sovereign Engineering.', '/404.html', `<section class="library-hero"><p class="section-index">404</p><h1>Off the map.</h1><p class="content-lead">That page isn’t here. Try the links below.</p><div class="article-footer"><a class="text-link" href="/">Back to the program →</a><a class="text-link" href="/projects/">Project archive →</a><a class="text-link" href="/blog/">Blog →</a></div></section>`).replace('</head>', '<meta name="robots" content="noindex"></head>'));
+  const homePreview = homeSocialPreview(writeAsset);
+  prepareRelease(files, writeAsset);
+
+  // Keep the previous output until all pages and assets have rendered.
+
   // These directories contain only generated output, never editable source.
   for (const directory of ["podcast", "faq", "policy", "projects", "mountain", "fips", "books", "timeline", "swag", "alumni", "blog", "media", "concept", "philosophy", "loop", "contest", "sec-09-contest", "public/social"]) rmSync(directory, { recursive: true, force: true });
   for (const [path, content] of staged) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, content);
   }
-  return files;
+  return { pages: files, homePreview };
 }
