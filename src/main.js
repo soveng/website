@@ -117,18 +117,18 @@ function createShardGlobe(canvas, image) {
     angle: Math.sin(index * 17.17) * Math.PI
   }));
 
-  function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    render();
-  }
-
   function render() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const backingWidth = Math.round(width * ratio);
+    const backingHeight = Math.round(height * ratio);
+    if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
+      canvas.width = backingWidth;
+      canvas.height = backingHeight;
+    }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
 
     const imageRatio = image.naturalWidth / image.naturalHeight;
@@ -212,8 +212,8 @@ function createShardGlobe(canvas, image) {
 
   }
 
-  resize();
-  window.addEventListener("resize", resize);
+  render();
+  window.addEventListener("resize", render);
   return { state, render };
 }
 
