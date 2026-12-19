@@ -63,9 +63,14 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     seed = 812;
     rootDepth = .96;
     const ends = [];
+    // Portrait curves stay between their endpoints vertically. Include the
+    // longest hair, round caps and antialiasing in each branch's bounds.
+    const margin = .021 * width + 8;
     const point = (x, y) => ({ x: x / width, y: y / height });
     function segment(start, end, parent, depth, bend) {
       const branch = { start, end, parent, depth,
+        top: Math.min(start.y, end.y) * height - margin,
+        bottom: Math.max(start.y, end.y) * height + margin,
         control: point((start.x + end.x) * width / 2 + bend, (start.y + end.y) * height / 2),
         arrival: Math.min(.49, start.y * .5),
         hairs: Array.from({ length: 3 }, () => ({ t: .2 + random() * .65, side: random() > .5 ? 1 : -1, length: .009 + random() * .012 })),
@@ -103,6 +108,19 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   let elapsed = 0;
   let previousTime = 0;
   let rootsCache = null;
+  let lastGrowth = null;
+
+  function redrawTop(from, to, height, ratio) {
+    // Repaint from the highest branch that grows or retracts on this step.
+    const earlier = Math.min(from, to) / .65;
+    const later = Math.max(from, to) / .65;
+    let top = height;
+    for (const branch of branches) {
+      if (earlier - branch.arrival < .2 && later > branch.arrival) top = Math.min(top, branch.top);
+    }
+    // Keep the clip edge on a physical pixel even at fractional DPR.
+    return Math.max(0, Math.floor(top * ratio) / ratio);
+  }
 
   function tick(time) {
     frame = 0;
@@ -121,8 +139,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   function draw() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    context.clearRect(0, 0, width, height);
-    if (!width || !height) { rootsCache = null; return; }
+    if (!width || !height) { rootsCache = lastGrowth = null; return; }
     const progress = clamp(state.progress);
     const spread = width;
     const project = p => ({ x: p.x * spread, y: p.y / rootDepth * height * .96 });
@@ -135,7 +152,20 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     // Portrait branches and hairs finish by (.49 + .2) * .65, before packets start at .5.
     // Only landscape rootlets follow the moving title and description.
     const finished = portrait ? progress >= .45 : progress === 1;
-    const cacheable = finished && visible && !state.reducedMotion && !document.hidden
+    const active = visible && !state.reducedMotion && !document.hidden;
+    const growing = active && portrait && !finished && previousSize.width === width
+      && previousSize.height === height && previousSize.copyTop === copyTop;
+    const top = growing && lastGrowth !== null ? redrawTop(lastGrowth, progress, height, previousSize.ratio) : 0;
+    lastGrowth = growing ? progress : null;
+    if (top) {
+      context.save();
+      context.beginPath();
+      context.rect(0, top, width, height - top);
+      context.clip();
+    }
+    context.clearRect(0, top, width, height - top);
+
+    const cacheable = finished && active
       && canvas.width * canvas.height <= 4 * 1024 * 1024;
     const geometry = cacheable ? (portrait ? [width, height, copyTop] : [
       width, height, copyTop,
@@ -172,6 +202,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
       context.restore();
     } else {
       for (const branch of branches) {
+        if (top && branch.bottom < top) continue;
         const growth = smooth((progress / .65 - branch.arrival) / .2);
         if (!growth) continue;
         const weight = (12 * Math.pow(.53, branch.depth) + .25) * size;
@@ -216,6 +247,8 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
         rootsCache = { geometry, image: snapshotContext ? snapshot : null };
       }
     }
+
+    if (top) context.restore();
 
     // Slow, repeated packets make the network readable even while scrolling pauses.
     if (progress >= .5) routes.forEach((route, routeIndex) => {
@@ -266,7 +299,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     if (portrait && previousSize && previousSize.width === width && previousSize.height === height &&
         previousSize.ratio === ratio && previousSize.copyTop === copyTop) return;
     previousSize = { width, height, ratio, copyTop };
-    rootsCache = null;
+    rootsCache = lastGrowth = null;
     layoutRoots(width, height);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
@@ -276,11 +309,15 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) draw();
-    else { rootsCache = null; cancelAnimationFrame(frame); frame = 0; previousTime = 0; }
+    else { rootsCache = lastGrowth = null; cancelAnimationFrame(frame); frame = 0; previousTime = 0; }
   });
   observer.observe(canvas);
-  document.addEventListener("visibilitychange", () => { rootsCache = null; previousTime = 0; if (!document.hidden && visible) draw(); });
+  document.addEventListener("visibilitychange", () => { rootsCache = lastGrowth = null; previousTime = 0; if (!document.hidden && visible) draw(); });
   resize();
+  canvas.addEventListener("contextrestored", () => {
+    previousSize = undefined;
+    resize();
+  });
   window.addEventListener("resize", resize);
   document.fonts.ready.then(resize);
   function drawProgress() {
