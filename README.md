@@ -206,6 +206,9 @@ and opener from `content/mountain.md`. The homepage uses the supplied figure
 and city image in `src/assets/social-landing.png`. Project and dialogue cards use their
 page titles. Generated images live in `public/social/` (ignored by Git) and
 use content hashes so a changed design gets a new image URL.
+The generator reuses a PNG when the card SVG, fonts, renderer settings and
+version match and the PNG passes its checksum. Delete `.vite/social-previews.json`
+to render every card again.
 
 Canonical URLs use `SITE_URL`, defaulting to `https://soveng.com`.
 Production social images use the same host. Preview builds use `VERCEL_URL` so

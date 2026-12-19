@@ -3,9 +3,8 @@ import { renderFonts } from './render-fonts.js';
 import { renderMenu, renderNavLinks } from './render-navigation.js';
 import { renderFooter } from './render-footer.js';
 import { renderApplicationBanner } from './render-apply.js';
-import { socialPreview } from './social-preview.js';
 
-export function renderLayout(writeAsset, title, description, path, body, image = "/images/nosolutions-og.jpg") {
+export function renderLayout(socialPreview, title, description, path, body, image = "/images/nosolutions-og.jpg") {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -14,7 +13,7 @@ export function renderLayout(writeAsset, title, description, path, body, image =
   <meta name="theme-color" content="#080808">
   <title>${escape(title)} — Sovereign Engineering</title>
   <meta name="description" content="${escape(description)}">
-  ${socialPreview(writeAsset, title, description, path, image)}
+  ${socialPreview(title, description, path, image)}
   <link rel="alternate" type="application/rss+xml" title="${path.startsWith("/blog/") ? "Sovereign Engineering Blog" : "No Solutions"}" href="${path.startsWith("/blog/") ? "/blog/rss.xml" : "/dialogues.xml"}">
   ${renderFonts()}
   <link rel="stylesheet" href="/src/styles.css">

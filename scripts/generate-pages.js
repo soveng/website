@@ -16,12 +16,13 @@ import { writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { prepareRelease } from "./prepare-release.js";
-import { homeSocialPreview } from "./social-preview.js";
+import { createSocialPreviews, homeSocialPreview } from "./social-preview.js";
 
 export function generatePages() {
   const staged = new Map();
   const writeAsset = (path, content) => staged.set(path, content);
-  const layout = (...args) => renderLayout(writeAsset, ...args);
+  const previews = createSocialPreviews(writeAsset);
+  const layout = (...args) => renderLayout(previews.render, ...args);
   const infoPages = ["faq", "policy"].map(prepareInfoPage);
   const mountain = mountainData();
   const projectData = readProjectData();
@@ -47,8 +48,9 @@ export function generatePages() {
   generateMedia({ write, layout, profiles, projectData });
   generateArchivedContest({ write, layout });
   write('404.html', layout('Page not found', 'Find your way back to Sovereign Engineering.', '/404.html', `<section class="library-hero"><p class="section-index">404</p><h1>Off the map.</h1><p class="content-lead">That page isn’t here. Try the links below.</p><div class="article-footer"><a class="text-link" href="/">Back to the program →</a><a class="text-link" href="/projects/">Project archive →</a><a class="text-link" href="/blog/">Blog →</a></div></section>`).replace('</head>', '<meta name="robots" content="noindex"></head>'));
-  const homePreview = homeSocialPreview(writeAsset);
+  const homePreview = homeSocialPreview(previews.render);
   prepareRelease(files, writeAsset);
+  previews.stageManifest();
 
   // Wait until rendering succeeds. Only clear directories owned by the generator.
   for (const directory of ["podcast", "faq", "policy", "projects", "mountain", "fips", "books", "timeline", "swag", "alumni", "blog", "media", "concept", "philosophy", "loop", "contest", "sec-09-contest", "public/social"]) rmSync(directory, { recursive: true, force: true });
