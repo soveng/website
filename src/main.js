@@ -281,9 +281,23 @@ function runChapters() {
     if (numeral) gsap.to(numeral, { yPercent: -18, scrollTrigger: { trigger: chapter, start: "top bottom", end: "bottom top", scrub: 1 } });
   });
 
-  gsap.utils.toArray(".project-plant").forEach((project, index) => {
+  const projects = gsap.utils.toArray(".project-plant");
+  let renderers;
+  function initGarden() {
+    if (renderers) return;
+    // Allocate together: FIPS reads the TollGate renderer's root position.
+    renderers = [];
+    window.removeEventListener("beforeprint", initGarden);
+    projects.forEach((project, index) => {
+      const plant = project.querySelector(".botanical");
+      renderers.push(createPlantAnimation(plant, plant.dataset.species, index + 1, reduced));
+    });
+  }
+  window.addEventListener("beforeprint", initGarden, { once: true });
+  ScrollTrigger.create({ trigger: ".project-garden", start: "top 300%", once: true, onEnter: initGarden });
+
+  projects.forEach((project, index) => {
     const plant = project.querySelector(".botanical");
-    const renderer = createPlantAnimation(plant, plant.dataset.species, index + 1, reduced);
     const copy = project.querySelector(".plant-copy");
     ScrollTrigger.create({
       trigger: project,
@@ -291,6 +305,8 @@ function runChapters() {
       end: "bottom 52%",
       scrub: true,
       onUpdate: self => {
+        initGarden();
+        const renderer = renderers[index];
         renderer.state.progress = self.progress;
         renderer.draw();
         const copyProgress = gsap.utils.clamp(0, 1, (self.progress - .72) / .2);
