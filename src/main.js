@@ -355,7 +355,7 @@ if (!reduced) {
 const light = document.querySelector(".cursor-light");
 window.addEventListener("pointermove", event => {
   if (reduced) return;
-  gsap.to(light, { x: event.clientX, y: event.clientY, duration: 1.2, ease: "power3.out" });
+  gsap.to(light, { x: event.clientX, y: event.clientY, duration: 1.2, ease: "power3.out", overwrite: "auto" });
   if (window.scrollY < window.innerHeight * 2.4) {
     const x = event.clientX / window.innerWidth - .5;
     const y = event.clientY / window.innerHeight - .5;
