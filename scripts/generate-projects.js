@@ -2,7 +2,7 @@ import { escapeHtml as escape } from './escape-html.js';
 import { readFileSync } from "node:fs";
 import { renderProjectBrick } from "./render-project-brick.js";
 
-const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+export const projectSlug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 export function validateProjectData({ projects, intros = {}, stories }) {
   const fail = (file, field, record, reason) => {
@@ -27,7 +27,7 @@ export function validateProjectData({ projects, intros = {}, stories }) {
       overviewIds.add(project.cohort);
       paths.add(project.cohort);
     }
-    const anchor = typeof project.name === 'string' ? slug(project.name) : '';
+    const anchor = typeof project.name === 'string' ? projectSlug(project.name) : '';
     if (!anchor) fail('content/projects.json', 'name', record, 'empty card anchor');
     if (sharedIds.has(anchor)) fail('content/projects.json', 'name', record, `reserved card anchor ${anchor}`);
     const key = `${project.cohort}-${anchor}`;
@@ -77,7 +77,7 @@ export function generateProjects({ write, layout, escape: e, projectData }) {
   const mark = (p, large = false) => `<div class="project-mark${large ? " project-mark-large" : ""}" aria-hidden="true">${p.logo ? `<img src="${href(p.logo)}" alt="" width="80" height="80" loading="lazy" decoding="async">` : `<span>${e(p.name.slice(0, 1))}</span>`}</div>`;
   const card = (p, overview = false) => {
     const story = storyFor(p);
-    const id = slug(p.name);
+    const id = projectSlug(p.name);
     const links = [...(p.link ? [{ link: p.link, linkText: p.linkText || "Project" }] : []), ...(p.extraLinks || [])];
     return `<article class="project-record" id="${overview ? p.cohort + "-" : ""}${id}" data-cohort="${e(p.cohort)}" data-search="${e([p.name, p.description, p.cohort].join(" ").toLowerCase())}">
       <div class="project-record-top">${mark(p)}${overview ? `<a class="project-cohort-tag" href="/projects/${p.cohort}/#${id}">${p.cohort}</a>` : ""}</div>
@@ -122,7 +122,7 @@ export function generateProjects({ write, layout, escape: e, projectData }) {
     write(`projects/${story.slug}/index.html`, layout(story.name, story.intro, `/projects/${story.slug}/`, `<div class="project-story"><a class="text-link" href="/projects/">← Project archive</a>
       <header class="project-story-hero${story.plant ? " has-plant" : ""}"><div class="project-story-copy"><div class="project-story-heading"><p class="section-index">Sovereign Engineering / ${e(story.category || first || "Project")}</p><h1>${e(story.name)}</h1><p class="project-tagline">${e(story.tagline)}</p></div><p class="content-lead">${e(story.intro)}</p></div>${heroArt(story)}</header>
       <div class="story-layout"><aside class="story-links"><p class="section-index">${story.buildingBlock ? "Connected projects" : "Explore the project"}</p>${story.links.map(([label, url]) => link(url, label)).join("")}</aside><div class="story-prose">${story.sections.map(s => `<section><h2>${e(s.title)}</h2><p>${e(s.text)}</p></section>`).join("")}</div></div>
-      ${related.length ? `<section class="project-lineage"><div class="archive-section-heading"><h2>Roots & further growth.</h2><p>From the cohort archive</p></div>${related.map(p => `<a href="/projects/${p.cohort}/#${slug(p.name)}"><span>${p.cohort}</span><strong>${e(p.name)}</strong><span aria-hidden="true">↗</span></a>`).join("")}</section>` : ""}
+      ${related.length ? `<section class="project-lineage"><div class="archive-section-heading"><h2>Roots & further growth.</h2><p>From the cohort archive</p></div>${related.map(p => `<a href="/projects/${p.cohort}/#${projectSlug(p.name)}"><span>${p.cohort}</span><strong>${e(p.name)}</strong><span aria-hidden="true">↗</span></a>`).join("")}</section>` : ""}
       <a class="next-project" href="/projects/${next.slug}/"><span class="section-index">Keep exploring</span><strong>${e(next.name)} ↗</strong></a>${scripts}${story.plant ? '<script type="module" src="/src/project-plant.js"></script>' : ""}</div>`, story.logo || "/images/sovereign-engineering.png"));
   }
 }
