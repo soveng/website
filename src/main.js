@@ -10,10 +10,30 @@ import { animateShip } from "./ship-animation";
 import { animateBlocks } from "./blocks-animation";
 import { animateDemo } from "./demo-animation";
 
+let historyReturn = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+const savedScroll = historyReturn && !location.hash ? history.state?.homeScroll : null;
+let restorePending = Number.isFinite(savedScroll) && savedScroll >= 0;
+if (restorePending) {
+  const cancelRestore = () => { restorePending = false; };
+  for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    window.addEventListener(event, cancelRestore, { once: true, passive: true });
+  }
+}
+window.addEventListener("pagehide", () => {
+  history.replaceState({ ...history.state, homeScroll: window.scrollY }, "");
+  restorePending = false;
+});
+function restoreHistoryScroll() {
+  if (!restorePending || location.hash) return;
+  restorePending = false;
+  window.scrollTo({ top: savedScroll, behavior: "instant" });
+  ScrollTrigger.update();
+}
+
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 function forceScrollTop() {
-  if (location.hash) return;
+  if (location.hash || historyReturn) return;
   const previousBehavior = document.documentElement.style.scrollBehavior;
   document.documentElement.style.scrollBehavior = "auto";
   window.scrollTo(0, 0);
@@ -22,7 +42,11 @@ function forceScrollTop() {
 
 forceScrollTop();
 window.addEventListener("load", forceScrollTop, { once: true });
-window.addEventListener("pageshow", forceScrollTop);
+window.addEventListener("pageshow", event => {
+  if (!event.persisted) return forceScrollTop();
+  historyReturn = true;
+  gsap.getById("homepage-opening")?.progress(1);
+});
 
 gsap.registerPlugin(ScrollTrigger);
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -206,7 +230,7 @@ function initOpening(cityImage) {
   document.body.style.overflow = "hidden";
   gsap.set(".title-line", { opacity: 0 });
   gsap.set(".opening-kicker", { opacity: 0 });
-  const opening = gsap.timeline({ defaults: { ease: "power3.out" } });
+  const opening = gsap.timeline({ id: "homepage-opening", defaults: { ease: "power3.out" } });
   opening
     .from(".prologue-mark", { opacity: 0, scale: .7, duration: .6 })
     .from(".prologue-code", { opacity: 0, y: 8, duration: .35 }, "<.15")
@@ -219,6 +243,8 @@ function initOpening(cityImage) {
       requestAnimationFrame(settleDeepLink);
     }})
     .from(".opening-meta", { opacity: 0, duration: .6 }, "<.3");
+
+  if (historyReturn) opening.progress(1);
 
   gsap.to(".city-bloom", { scale: 1.25, opacity: .55, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
 
@@ -344,12 +370,16 @@ if (!reduced) {
   // Earlier scenes expand the document as their scroll classes are added.
   // Measure every trigger again once all scenes and fonts have settled.
   Promise.all([runExperience(), document.fonts.ready]).then(() => {
-    requestAnimationFrame(() => { ScrollTrigger.refresh(); requestAnimationFrame(settleDeepLink); });
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      requestAnimationFrame(() => { settleDeepLink(); restoreHistoryScroll(); });
+    });
   });
 } else {
   document.querySelectorAll(".botanical").forEach(plant => {
     createPlantAnimation(plant, plant.dataset.species, Number(plant.dataset.seed), reduced);
   });
+  if (restorePending) document.fonts.ready.then(() => requestAnimationFrame(restoreHistoryScroll));
 }
 
 const light = document.querySelector(".cursor-light");
