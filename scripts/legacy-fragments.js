@@ -11,10 +11,10 @@ export function preserveLegacyFragments(html,path) {
     const pattern=new RegExp(`<([a-z][\\w-]*)\\b[^>]*\\bid="${marker}"[^>]*>`);
     const match=html.match(pattern);
     if(!match)throw Error(`Missing legacy fragment target ${path}#${id} -> ${target}`);
-    html=html.replace(match[0],`${match[0]}<span id="${escape(id)}" class="legacy-anchor" aria-hidden="true"></span>`);
+    html=html.replace(match[0],() => `${match[0]}<span id="${escape(id)}" class="legacy-anchor" aria-hidden="true"></span>`);
     active[id]=target;
   }
   const config=JSON.stringify(active).replaceAll('<','\\u003c');
   const script=path==='/'?'':'<script type="module" src="/src/legacy-links.js"></script>';
-  return html.replace('</body>',`<script type="application/json" id="legacy-fragment-map">${config}</script>${script}</body>`);
+  return html.replace('</body>',() => `<script type="application/json" id="legacy-fragment-map">${config}</script>${script}</body>`);
 }
