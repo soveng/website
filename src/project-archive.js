@@ -32,8 +32,10 @@ if (form) {
     for (const card of cards) {
       const matches = (!selectedCohort || card.dataset.cohort === selectedCohort) && words.every(word => card.dataset.search.includes(word));
       if (focusMore && !firstHidden && card.hidden && matches) firstHidden = card;
-      const visible = (active || card === linkedCard) && matches && ++count <= limit;
-      if (card.hidden === visible) card.hidden = !visible;
+      const included = (active || card === linkedCard) && matches;
+      if (included) count++;
+      const hidden = !included || count > limit;
+      if (card.hidden !== hidden) card.hidden = hidden;
     }
     status.textContent = `${count} ${count === 1 ? 'project' : 'projects'}${count > limit ? ` · Showing ${limit}` : ''}`;
     status.hidden = !active && !linkedCard;
@@ -71,7 +73,7 @@ if (form) {
   window.addEventListener('hashchange', revealHash);
 }
 document.querySelectorAll('.project-mark img').forEach(img => {
-  const fallback = () => { img.hidden = true; img.parentElement.classList.add('missing-mark'); };
+  const fallback = () => { img.hidden = true; img.closest('.project-mark').classList.add('missing-mark'); };
   img.addEventListener('error', fallback);
   if (img.complete && !img.naturalWidth) fallback();
 });
