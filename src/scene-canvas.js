@@ -15,35 +15,35 @@ export function prepareSceneCanvas({ canvas, context, section, draw, reducedMoti
     });
   }
 
-  function resize() {
-    if (!ready) return;
+  function sizeCanvas() {
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(canvas.clientWidth * ratio);
     canvas.height = Math.round(canvas.clientHeight * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function resize() {
+    sizeCanvas();
     render();
   }
 
   function activate() {
     if (ready) return;
     ready = true;
-    resize();
-  }
-
-  function print() {
-    activate();
-    cancelAnimationFrame(frame);
-    frame = 0;
-    draw();
+    window.removeEventListener("beforeprint", activate);
+    window.addEventListener("resize", resize);
+    sizeCanvas();
+    // A jump or print can expose the scene before the next animation frame.
+    if (reducedMotion) render();
+    else draw();
   }
 
   function start() {
     if (reducedMotion) activate();
     else {
-      window.addEventListener("beforeprint", print, { once: true });
+      window.addEventListener("beforeprint", activate, { once: true });
       ScrollTrigger.create({ trigger: section, start: "top 300%", once: true, onEnter: activate });
     }
-    window.addEventListener("resize", resize);
   }
 
   return { render, start };
