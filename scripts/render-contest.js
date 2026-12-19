@@ -1,3 +1,5 @@
+import { json, escape as e, richMarkdown as md } from './legacy-content.js';
+import { image, link } from './content-markup.js';
 import { readFileSync } from 'node:fs';
 import { imageSize } from 'image-size';
 
@@ -76,4 +78,41 @@ export function generateContest({ write, layout, escape: e }) {
         <p class="design-contest-deadline">Submit by ${deadline}.</p>
       </section>
     </article>`, '/images/contest/sec-09-contest-portrait-final.webp'));
+}
+
+export function generateArchivedContest({ write, layout }) {
+  const contest = json('contest');
+  const hashtag = link(contest.source.sovEngUrl, '#SovEng', '');
+  const tag = link(contest.source.sovereignEngineeringUrl, 'tag us', '');
+  const details =
+    `<aside><h2 id="details-heading">Details</h2><dl class="contest-details">` +
+    `<dt>Deadline</dt><dd>June 15</dd>` +
+    `<dt>Bounty</dt><dd>1,350,000 sats</dd>` +
+    `<dt>Theme</dt><dd>Fully open. Fun, serious, weird, pirates, whatever.</dd>` +
+    `<dt>Submit</dt><dd>Use ${hashtag} or ${tag}</dd></dl></aside>`;
+  const requirements = `<section class="reading-section"><h2 id="requirements-heading">Requirements</h2><div class="prose"><ul>${contest.requirements
+    .map(r => `<li>${e(r)}</li>`)
+    .join('')}<li>Use the ${hashtag} hashtag or ${tag}.</li></ul></div></section>`;
+  write(
+    'contest/index.html',
+    layout(
+      contest.title,
+      'The SEC-08 t-shirt design contest archive.',
+      '/contest/',
+      `<article class="contest-archive">` +
+        `<header class="library-hero">` +
+        `<p class="section-index">SEC-08 / Archive</p>` +
+        `<h1 id="contest-title">${e(contest.title)}</h1>` +
+        `<p class="content-lead">This contest has ended. The original brief is preserved below.</p>` +
+        `</header>${image('/images/contest/t-shirt-design-contest.webp', 'SEC-08 T-shirt design contest poster', 'reading-cover')}<div class="reading-layout">${details}<div>` +
+        `<section class="reading-section">` +
+        `<h2 id="brief-heading">Brief</h2>` +
+        `<div class="prose">${md(contest.brief)}</div>` +
+        `</section>` +
+        `<ol class="contest-prizes">${contest.prizes
+          .map(([place, amount]) => `<li><span>${place}</span><strong>${amount}</strong> sats</li>`)
+          .join('')}</ol>${requirements}</div></div></article>` +
+        `<script type="module" src="/src/blog/entry.js"></script>`
+    )
+  );
 }

@@ -61,6 +61,9 @@ For `public/dialogues.xml` changes, stop and rerun `npm run dev` so predev syncs
 - [Page generation](scripts/generate-pages.js) stages pages and release files
   before replacing generated output. [Layout](scripts/render-layout.js)
   supplies the shared HTML shell.
+- [Reading pages](scripts/render-reading.js), [blog and RSS](scripts/render-blog.js),
+  and [alumni and media](scripts/render-alumni.js) own restored content rendering.
+  [Contests](scripts/render-contest.js) include the SEC-08 archive.
 - [FAQ and policy](scripts/render-info.js) render Markdown answers and sections.
   [Podcast](scripts/render-podcast.js) reads the RSS feed and renders archive and
   episode pages. Both use the [same link and slug rules](scripts/page-markdown.js).
