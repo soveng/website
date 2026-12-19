@@ -39,12 +39,15 @@ export function renderFaqAnswer(answer, data, open = fipsOpen, cohorts = upcomin
     return data.application_copy[name][open ? "open" : "closed"].replace("{{applicationUrl}}", () => fips.applicationUrl);
   });
   return markdown(text.replace(/\{\{(\w+)\}\}/g, (_, name) => {
-    if (name === 'springDates' || name === 'fipsDates') {
-      const cohort = name === 'springDates' ? spring : cohorts.find(cohort => cohort.id === fips.id);
-      const expected = name === 'springDates' ? 'number SEC-10 with href /mountain/' : `id ${fips.id}`;
-      if (!cohort || (name === 'springDates' && cohort.href !== '/mountain/')) {
-        throw new Error(`content/faq.md ${name}: content/upcoming-cohorts.json requires cohort ${expected}`);
+    if (name === 'springDates') {
+      if (spring?.href !== '/mountain/') {
+        throw new Error('content/faq.md springDates: content/upcoming-cohorts.json requires SEC-10 with href /mountain/');
       }
+      return cohortDates(spring, true);
+    }
+    if (name === 'fipsDates') {
+      const cohort = cohorts.find(cohort => cohort.id === fips.id);
+      if (!cohort) throw new Error(`content/faq.md fipsDates: content/upcoming-cohorts.json requires id ${fips.id}`);
       return cohortDates(cohort, true);
     }
     throw new Error(`Unknown FAQ placeholder: ${name}`);
@@ -88,15 +91,22 @@ function layout(title, description, path, body, image = "/images/nosolutions-og.
 }
 
 function prepareInfoPage(name) {
-    const { data } = readFrontmatter(`content/${name}.md`);
-    const sections = data.sections.map(section => `<section class="faq-section" id="${escape(section.id)}"><h2>${escape(section.title)}</h2>${section.questions ? markdown(section.content) : ""}${section.questions ? section.questions.map(q => {
-      const id = slug(q.question);
-      const answer = `<div class="prose">${name === "faq" ? renderFaqAnswer(q.answer, data) : markdown(q.answer)}</div>`;
-      return `<details id="${id}"><summary>${escape(q.question)}</summary>${answer}</details>`;
-    }).join("") : `<div class="prose">${markdown(section.content)}</div>`}</section>`).join("");
-    return { name, title: name === "faq" ? "Frequently asked questions" : data.title, description: data.description, body: `
-      <header class="text-hero"><p class="section-index">Sovereign Engineering / ${name === "faq" ? "The practical details" : "How we work"}</p><h1>${name === "faq" ? "Before you<br>join us." : escape(data.title)}</h1><div class="content-lead">${name === "faq" ? "Cohort dates, costs, and what to expect." : markdown(data.intro.content)}</div></header>
-      <div class="faq-layout"><aside class="section-menu" aria-label="On this page">${data.sections.map(section => `<a href="#${escape(section.id)}">${escape(section.title)}</a>`).join("")}</aside><div>${sections}</div></div><script type="module" src="/src/content.js"></script>` };
+  const { data } = readFrontmatter(`content/${name}.md`);
+  const isFaq = name === "faq";
+  const title = isFaq ? "Frequently asked questions" : data.title;
+  const sections = data.sections.map(section => {
+    const content = markdown(section.content);
+    const questions = section.questions?.map(q => {
+      const answer = isFaq ? renderFaqAnswer(q.answer, data) : markdown(q.answer);
+      return `<details id="${slug(q.question)}"><summary>${escape(q.question)}</summary><div class="prose">${answer}</div></details>`;
+    }).join("");
+    const body = section.questions ? content + questions : `<div class="prose">${content}</div>`;
+    return `<section class="faq-section" id="${escape(section.id)}"><h2>${escape(section.title)}</h2>${body}</section>`;
+  }).join("");
+  const body = `
+      <header class="text-hero"><p class="section-index">Sovereign Engineering / ${isFaq ? "The practical details" : "How we work"}</p><h1>${isFaq ? "Before you<br>join us." : escape(data.title)}</h1><div class="content-lead">${isFaq ? "Cohort dates, costs, and what to expect." : markdown(data.intro.content)}</div></header>
+      <div class="faq-layout"><aside class="section-menu" aria-label="On this page">${data.sections.map(section => `<a href="#${escape(section.id)}">${escape(section.title)}</a>`).join("")}</aside><div>${sections}</div></div><script type="module" src="/src/content.js"></script>`;
+  return { name, title, description: data.description, body };
 }
 
 export function generatePages() {
