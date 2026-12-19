@@ -1,12 +1,65 @@
 import { readFileSync } from "node:fs";
 import { renderProjectBrick } from "./render-project-brick.js";
 
-export function generateProjects({ write, layout, escape: e }) {
-  const projects = JSON.parse(readFileSync("content/projects.json", "utf8"));
-  const intros = JSON.parse(readFileSync("content/cohorts.json", "utf8"));
-  const stories = JSON.parse(readFileSync("content/project-stories.json", "utf8"));
+const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+export function validateProjectData({ projects, intros = {}, stories }) {
+  const fail = (file, field, record, reason) => {
+    throw new Error(`${file}: ${field} at record ${record}: ${reason}`);
+  };
+  const segment = value => typeof value === 'string' && /^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/.test(value);
+  if (!Array.isArray(projects) || !projects.length) throw new Error("content/projects.json: expected a nonempty array");
+  if (!Array.isArray(stories)) throw new Error("content/project-stories.json: expected an array");
+  // Card names become bare IDs on cohort pages and cohort-prefixed IDs on the overview.
+  const sharedIds = new Set([
+    "site-menu", "site-menu-title", "content", "main-content", "directory-title",
+    "application-banner-title", "footer", "apply", "contact", "footer-waves", "legacy-fragment-map",
+  ]);
+  const overviewIds = new Set([...sharedIds, "project-highlights", "project-archives", "cohorts-title"]);
+  const paths = new Set();
+  const names = new Set();
+  projects.forEach((project, index) => {
+    const record = `${index + 1} (${project?.name})`;
+    if (!segment(project?.cohort)) fail('content/projects.json', 'cohort', record, 'invalid route segment');
+    if (!paths.has(project.cohort)) {
+      if (overviewIds.has(project.cohort)) fail('content/projects.json', 'cohort', record, 'duplicate overview ID');
+      overviewIds.add(project.cohort);
+      paths.add(project.cohort);
+    }
+    const anchor = typeof project.name === 'string' ? slug(project.name) : '';
+    if (!anchor) fail('content/projects.json', 'name', record, 'empty card anchor');
+    if (sharedIds.has(anchor)) fail('content/projects.json', 'name', record, `reserved card anchor ${anchor}`);
+    const key = `${project.cohort}-${anchor}`;
+    if (overviewIds.has(key)) fail('content/projects.json', 'name', record, `duplicate card anchor ${key}`);
+    overviewIds.add(key);
+    names.add(project.name);
+  });
+  stories.forEach((story, index) => {
+    const record = `${index + 1} (${story?.name})`;
+    if (!segment(story?.slug)) fail('content/project-stories.json', 'slug', record, 'invalid route segment');
+    if (paths.has(story.slug)) fail('content/project-stories.json', 'slug', record, `duplicate project path ${story.slug}`);
+    paths.add(story.slug);
+    for (const field of ['matches', 'related']) {
+      if (!Array.isArray(story[field])) fail('content/project-stories.json', field, record, 'expected an array');
+      for (const name of story[field]) {
+        if (!names.has(name)) fail('content/project-stories.json', field, record, `unknown project ${JSON.stringify(name)}`);
+      }
+    }
+  });
+  return { projects, intros, stories };
+}
+
+export function readProjectData() {
+  return validateProjectData({
+    projects: JSON.parse(readFileSync("content/projects.json", "utf8")),
+    intros: JSON.parse(readFileSync("content/cohorts.json", "utf8")),
+    stories: JSON.parse(readFileSync("content/project-stories.json", "utf8")),
+  });
+}
+
+export function generateProjects({ write, layout, escape: e, projectData }) {
+  const { projects, intros, stories } = projectData;
   const cohorts = [...new Set(projects.map(p => p.cohort))].sort().reverse();
-  const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const href = url => {
     if (!/^https?:\/\//.test(url) && !/^\/(?!\/)/.test(url)) throw new Error(`Invalid project URL: ${url}`);
     return e(url);
