@@ -196,7 +196,12 @@ function createShardGlobe(canvas, image) {
 async function runExperience() {
   gsap.set(".prologue", { display: "grid" });
   const cityImage = document.querySelector(".city img");
-  try { await cityImage.decode(); } catch { /* Browser can still draw loaded fallback. */ }
+  try { await cityImage.decode(); } catch {
+    if (!cityImage.complete || !cityImage.naturalWidth || !cityImage.naturalHeight) {
+      gsap.set(".prologue, .shard-canvas", { display: "none" });
+      return;
+    }
+  }
   const shardCanvas = document.querySelector(".shard-canvas");
   const globe = createShardGlobe(shardCanvas, cityImage);
 
