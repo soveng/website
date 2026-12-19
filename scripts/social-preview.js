@@ -62,7 +62,7 @@ function fitTitle(title, explicitLines, episode = false) {
   throw new Error(`Social preview title is too long: ${title}`);
 }
 let mountainArt;
-function art(path, image) {
+function art(path, image, writeAsset = (path, content) => { mkdirSync('public/social', {recursive:true}); writeFileSync(path, content); }) {
   if (path === '/concept/' || path === '/loop/') {
     return `<svg x="550" y="-10" width="640" height="640" viewBox="0 0 660 660">${(path === '/concept/' ? creationLoopArt() : weeklyLoopArt({ showShip: false })).replaceAll(' stroke-dasharray="1"', '')}</svg>`;
   }
@@ -117,7 +117,7 @@ function fipsCard() {
       <text x="51" y="484" font-size="230" fill="#a0e3de">FIPS</text>
     </g>`);
 }
-export function socialPreview(title, description, path, image) {
+export function socialPreview(title, description, path, image, writeAsset = (path, content) => { mkdirSync('public/social', {recursive:true}); writeFileSync(path, content); }) {
   const mountain = path === '/mountain/';
   const contest = path === '/sec-09-contest/' ? JSON.parse(readFileSync('content/sec-09-contest.json', 'utf8')) : null;
   const home = path === '/';
@@ -136,8 +136,7 @@ export function socialPreview(title, description, path, image) {
   const png = new Resvg(card,{font}).render().asPng();
   const hash = createHash('sha256').update(png).digest('hex').slice(0,12);
   const filename = `${path === '/' ? 'home' : path.slice(1,-1).replaceAll('/','-')}-${hash}.png`;
-  mkdirSync('public/social', {recursive:true});
-  writeFileSync(`public/social/${filename}`,png);
+  writeAsset(`public/social/${filename}`,png);
   const imageUrl = `${socialImageOrigin}/social/${filename}`;
   const alt = path === '/fips/' ? `${title} in ${fips.location}, ${fipsDates}. The FIPS constellation above Funchal.${fipsOpen ? ' Apply now.' : ''}` : `${title} — Sovereign Engineering. ${cardTitle}`;
   return `<link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -160,6 +159,6 @@ export function socialPreview(title, description, path, image) {
   <meta name="twitter:image" content="${imageUrl}">
   <meta name="twitter:image:alt" content="${e(alt)}">`;
 }
-export function homeSocialPreview() {
-  return socialPreview('Sovereign Engineering','Six weeks in Madeira. Think together through dialogue, and build tools people can run themselves.','/');
+export function homeSocialPreview(writeAsset) {
+  return socialPreview('Sovereign Engineering','Six weeks in Madeira. Think together through dialogue, and build tools people can run themselves.','/', undefined, writeAsset);
 }

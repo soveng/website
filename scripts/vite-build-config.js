@@ -9,9 +9,13 @@ import { renderTestimonials } from './generate-projects.js';
 import { generatePages } from './generate-pages.js';
 
 export function buildConfig() {
-  const pages = generatePages();
-  const homePreview = homeSocialPreview();
-  prepareRelease(pages);
+  const staged = new Map();
+  let homePreview;
+  const testimonials = renderTestimonials();
+  const pages = generatePages({ staged, prepare(pages) {
+    homePreview = homeSocialPreview((path, content) => staged.set(path, content));
+    prepareRelease(pages, staged);
+  } });
   return {
     pages,
     transformIndexHtml(html, ctx) {
@@ -21,7 +25,7 @@ export function buildConfig() {
         .replace('<!-- NAV_LINKS -->', () => renderNavLinks())
         .replace('<!-- SITE_MENU -->', () => renderMenu())
         .replace('<!-- SOCIAL_PREVIEW -->', () => homePreview)
-        .replace('<!-- TESTIMONIALS -->', () => renderTestimonials())
+        .replace('<!-- TESTIMONIALS -->', () => testimonials)
         .replace('<!-- FOOTER -->', () => renderFooter())
         .replace('<!-- APPLY -->', () => renderApply()), '/');
     },
