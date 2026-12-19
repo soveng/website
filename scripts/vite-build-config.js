@@ -1,3 +1,4 @@
+import { bellMeme } from './bell-meme.js';
 import { renderFonts } from './render-fonts.js';
 import { renderMenu, renderNavLinks } from './render-navigation.js';
 import { preserveLegacyFragments } from './legacy-fragments.js';
@@ -14,6 +15,7 @@ export function buildConfig() {
     transformIndexHtml(html, ctx) {
       if (ctx.path !== '/index.html' && ctx.path !== '/') return html;
       return preserveLegacyFragments(html
+        .replace('<!-- BELL_MEME -->', () => bellMeme)
         .replace('<!-- FONT_STYLES -->', () => renderFonts())
         .replace('<!-- NAV_LINKS -->', () => renderNavLinks())
         .replace('<!-- SITE_MENU -->', () => renderMenu())

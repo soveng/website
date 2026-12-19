@@ -1,3 +1,4 @@
+import { bellMeme } from './bell-meme.js';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync,statSync} from 'node:fs';
 import {join} from 'node:path';
@@ -6,6 +7,13 @@ import {XMLParser,XMLValidator} from 'fast-xml-parser';
 import {blogArticles,json} from './legacy-content.js';
 const pages=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?pages(join(dir,e.name)):e.name.endsWith('.html')?[join(dir,e.name)]:[]);
 const docs=new Map(pages('dist').map(file=>[file,parseDocument(readFileSync(file,'utf8'))]));
+const bellGraphic = el => el.name === 'svg' && el.attribs?.class?.split(/\s+/).includes('bell-meme');
+const expectedBell = D.getInnerHTML(parseDocument(bellMeme));
+for (const file of ['dist/index.html', 'dist/podcast/index.html']) {
+  const graphics = D.findAll(bellGraphic, docs.get(file)?.children || []);
+  assert.equal(graphics.length, 1, `${file}: expected one bell graphic`);
+  assert.equal(D.getOuterHTML(graphics[0]), expectedBell, `${file}: incomplete or changed bell graphic`);
+}
 const problems=[];
 const redirects=json('legacy-redirects');
 const rewrites=JSON.parse(readFileSync('vercel.json','utf8')).rewrites || [];
