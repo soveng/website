@@ -5,6 +5,7 @@ export function createPlantAnimation(canvas, species, seed, reduced = false, opt
   // Keep the original garden palette; standalone pages opt into brighter ink.
   const color = (light, dark) => options.theme === "dark" ? dark : light;
   const context = canvas.getContext("2d");
+  if (!context) return null;
   const state = { progress: reduced ? 1 : 0 };
   const speciesConfig = {
     cherry: { height: .7, leaves: 17, leafLength: .13, leafWidth: .027, trunk: color("#553a35", "#a78072"), trunkWidth: 8, leaf: color("#4c7148", "#86ac72"), accent: "#ed7e91", flowers: 21, crown: false, shape: "pointed" },
@@ -271,6 +272,10 @@ export function createPlantAnimation(canvas, species, seed, reduced = false, opt
     const bitmap = document.createElement("canvas");
     bitmap.width = bitmap.height = Math.ceil(extent * 2 * ratio);
     const paint = bitmap.getContext("2d");
+    if (!paint) {
+      papyrusCrownCache.set(index, null);
+      return null;
+    }
     paint.setTransform(ratio, 0, 0, ratio, extent * ratio, extent * ratio);
     paint.lineCap = "round";
       for (let ray = 0; ray < 44; ray++) {
@@ -320,7 +325,9 @@ export function createPlantAnimation(canvas, species, seed, reduced = false, opt
       context.strokeStyle = "rgba(205,207,130,.5)"; context.lineWidth = .8; context.stroke();
       const bloom = smooth(clamp((progress - .38 - index * .045) / .4));
       if (!bloom) return;
-      const { bitmap, extent } = papyrusCrown(index, Math.min(145, width * .22) * crownScale);
+      const crown = papyrusCrown(index, Math.min(145, width * .22) * crownScale);
+      if (!crown) return;
+      const { bitmap, extent } = crown;
       context.drawImage(bitmap, topX - extent * bloom, topY - extent * bloom, extent * 2 * bloom, extent * 2 * bloom);
     });
   }

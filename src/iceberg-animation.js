@@ -6,6 +6,7 @@ export function animateIceberg(reducedMotion) {
   const stage = section.querySelector(".ice-stage");
   const canvas = section.querySelector(".ice-canvas");
   const context = canvas.getContext("2d");
+  if (!context) return null;
   const intro = section.querySelector(".chapter-intro");
   const deep = section.querySelector(".chapter-build");
   const state = { progress: reducedMotion ? .18 : 0 };

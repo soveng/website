@@ -2,6 +2,7 @@
 export function createFipsAnimation(canvas, reducedMotion, { standalone = false, theme = "light" } = {}) {
   const color = (light, dark) => theme === "dark" ? dark : light;
   const context = canvas.getContext("2d");
+  if (!context) return null;
   const state = { progress: reducedMotion ? 1 : 0, reducedMotion };
   const clamp = value => Math.max(0, Math.min(1, value));
   const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
