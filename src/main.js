@@ -193,15 +193,7 @@ function createShardGlobe(canvas, image) {
 }
 
 
-async function runExperience() {
-  gsap.set(".prologue", { display: "grid" });
-  const cityImage = document.querySelector(".city img");
-  try { await cityImage.decode(); } catch {
-    if (!cityImage.complete || !cityImage.naturalWidth || !cityImage.naturalHeight) {
-      gsap.set(".prologue, .shard-canvas", { display: "none" });
-      return;
-    }
-  }
+function initOpening(cityImage) {
   const shardCanvas = document.querySelector(".shard-canvas");
   const globe = createShardGlobe(shardCanvas, cityImage);
 
@@ -274,6 +266,9 @@ async function runExperience() {
     }
   });
 
+}
+
+function runChapters() {
   gsap.utils.toArray(".manifesto-copy p").forEach((line, index) => {
     gsap.from(line, { x: index % 2 ? 80 : -80, opacity: 0, duration: .9, ease: "power3.out", scrollTrigger: { trigger: line, start: "top 85%" } });
   });
@@ -305,6 +300,21 @@ async function runExperience() {
     });
   });
   gsap.from(".finale-main h2", { y: 100, opacity: 0, duration: 1.2, ease: "power4.out", scrollTrigger: { trigger: ".finale", start: "top 55%" } });
+}
+
+async function runExperience() {
+  gsap.set(".prologue", { display: "grid" });
+  const cityImage = document.querySelector(".city img");
+  try { await cityImage.decode(); } catch {
+    if (!cityImage.complete || !cityImage.naturalWidth || !cityImage.naturalHeight) {
+      gsap.set(".prologue, .shard-canvas", { display: "none" });
+      gsap.set(cityImage, { display: "none" });
+      runChapters();
+      return;
+    }
+  }
+  initOpening(cityImage);
+  runChapters();
 }
 
 if (!reduced) {
