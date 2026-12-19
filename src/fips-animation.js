@@ -102,10 +102,11 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   let frame = 0;
   let elapsed = 0;
   let previousTime = 0;
+  let rootsCache = null;
 
   function tick(time) {
     frame = 0;
-    if (!visible || state.reducedMotion || document.hidden || state.progress < .5) { previousTime = 0; return; }
+    if (!visible || state.reducedMotion || document.hidden || state.progress < .5) { rootsCache = null; previousTime = 0; return; }
     if (previousTime) elapsed += Math.min(time - previousTime, 50) / 1000;
     previousTime = time;
     draw();
@@ -121,13 +122,27 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     context.clearRect(0, 0, width, height);
-    if (!width || !height) return;
+    if (!width || !height) { rootsCache = null; return; }
     const progress = clamp(state.progress);
     const spread = width;
     const project = p => ({ x: p.x * spread, y: p.y / rootDepth * height * .96 });
     const copy = canvas.closest(".project-plant")?.querySelector(".plant-copy");
     const copyTop = copy ? copy.offsetTop - parseFloat(canvas.style.top) : Infinity;
     const inkOpacity = y => 1 - smooth((y - copyTop + 50) / 100) * .65;
+    const canvasRect = canvas.getBoundingClientRect();
+    const titleRect = copy?.querySelector("h3").getBoundingClientRect();
+    const textRect = copy?.querySelector("p").getBoundingClientRect();
+    // Only reuse finished roots. Limit the extra RGBA backing store to 16 MiB.
+    const cacheable = progress === 1 && visible && !state.reducedMotion && !document.hidden
+      && canvas.width * canvas.height <= 4 * 1024 * 1024;
+    const geometry = cacheable ? [
+      width, height, copyTop,
+      copy && titleRect.right - canvasRect.left, titleRect?.width,
+      copy && textRect.bottom - canvasRect.top,
+    ] : null;
+    if (rootsCache && (!geometry || geometry.some((value, i) => value !== rootsCache.geometry[i]))) {
+      rootsCache = null;
+    }
     const size = Math.max(.65, spread / 1000);
     context.lineCap = "round";
 
@@ -146,41 +161,57 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
       }
     }
 
-    for (const branch of branches) {
-      const growth = smooth((progress / .65 - branch.arrival) / .2);
-      if (!growth) continue;
-      const weight = (12 * Math.pow(.53, branch.depth) + .25) * size;
-      filament(branch, 0, growth, branch.depth < 2 ? color("#594737", "#aa9276") : color("#8b8063", "#c3b596"), weight);
-      // Pale edges and tiny lateral hairs give each root a tapered, fibrous texture.
-      filament(branch, 0, growth, color("rgba(193,177,140,.38)", "rgba(237,224,191,.55)"), weight * .3);
-      for (const hair of branch.hairs) {
-        const reach = smooth((growth - hair.t) / .25);
-        if (!reach) continue;
-        const p = at(branch, hair.t);
-        const next = at(branch, hair.t + .01);
-        const angle = Math.atan2(next.y - p.y, next.x - p.x) + hair.side * .9;
-        const a = project(p);
-        const b = project({ x: p.x + Math.cos(angle) * hair.length * reach, y: p.y + Math.sin(angle) * hair.length * reach * (portrait ? width / height : 1) });
-        context.beginPath(); context.moveTo(a.x, a.y);
-        context.quadraticCurveTo(a.x, b.y, b.x, b.y);
-        context.strokeStyle = color("rgba(124,113,83,.42)", "rgba(190,179,146,.65)");
-        context.globalAlpha = inkOpacity(a.y);
-        context.lineWidth = .55 * size; context.stroke();
+    if (rootsCache?.image) {
+      context.save();
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.globalAlpha = 1;
+      context.drawImage(rootsCache.image, 0, 0);
+      context.restore();
+    } else {
+      for (const branch of branches) {
+        const growth = smooth((progress / .65 - branch.arrival) / .2);
+        if (!growth) continue;
+        const weight = (12 * Math.pow(.53, branch.depth) + .25) * size;
+        filament(branch, 0, growth, branch.depth < 2 ? color("#594737", "#aa9276") : color("#8b8063", "#c3b596"), weight);
+        // Pale edges and tiny lateral hairs give each root a tapered, fibrous texture.
+        filament(branch, 0, growth, color("rgba(193,177,140,.38)", "rgba(237,224,191,.55)"), weight * .3);
+        for (const hair of branch.hairs) {
+          const reach = smooth((growth - hair.t) / .25);
+          if (!reach) continue;
+          const p = at(branch, hair.t);
+          const next = at(branch, hair.t + .01);
+          const angle = Math.atan2(next.y - p.y, next.x - p.x) + hair.side * .9;
+          const a = project(p);
+          const b = project({ x: p.x + Math.cos(angle) * hair.length * reach, y: p.y + Math.sin(angle) * hair.length * reach * (portrait ? width / height : 1) });
+          context.beginPath(); context.moveTo(a.x, a.y);
+          context.quadraticCurveTo(a.x, b.y, b.x, b.y);
+          context.strokeStyle = color("rgba(124,113,83,.42)", "rgba(190,179,146,.65)");
+          context.globalAlpha = inkOpacity(a.y);
+          context.lineWidth = .55 * size; context.stroke();
+        }
       }
-    }
 
-    // A few trailing rootlets reach across the headline and description themselves.
-    const canvasRect = canvas.getBoundingClientRect();
-    const titleRect = copy?.querySelector("h3").getBoundingClientRect();
-    const textRect = copy?.querySelector("p").getBoundingClientRect();
-    for (let index = 0; copy && !portrait && index < 3; index++) {
-      const start = sortedTips[Math.floor(sortedTips.length * (.72 + index * .08))].end;
-      const end = {
-        x: (titleRect.right - canvasRect.left - titleRect.width * (.05 + index * .12)) / width,
-        y: (textRect.bottom - canvasRect.top + 12 + index * 12) / (height * .96) * rootDepth,
-      };
-      const rootlet = { start, end, control: { x: end.x - .04, y: start.y + (end.y - start.y) * .3 } };
-      filament(rootlet, 0, smooth((progress / .65 - .55) / .2), color("rgba(139,128,99,.8)", "rgba(206,193,161,.85)"), .9 * size);
+      // A few trailing rootlets reach across the headline and description themselves.
+      for (let index = 0; copy && !portrait && index < 3; index++) {
+        const start = sortedTips[Math.floor(sortedTips.length * (.72 + index * .08))].end;
+        const end = {
+          x: (titleRect.right - canvasRect.left - titleRect.width * (.05 + index * .12)) / width,
+          y: (textRect.bottom - canvasRect.top + 12 + index * 12) / (height * .96) * rootDepth,
+        };
+        const rootlet = { start, end, control: { x: end.x - .04, y: start.y + (end.y - start.y) * .3 } };
+        filament(rootlet, 0, smooth((progress / .65 - .55) / .2), color("rgba(139,128,99,.8)", "rgba(206,193,161,.85)"), .9 * size);
+      }
+
+      if (geometry && !rootsCache) {
+        // Copy at native resolution before adding packets. A failed context
+        // leaves ordinary drawing active without retrying every frame.
+        const snapshot = document.createElement("canvas");
+        snapshot.width = canvas.width;
+        snapshot.height = canvas.height;
+        const snapshotContext = snapshot.getContext("2d");
+        snapshotContext?.drawImage(canvas, 0, 0);
+        rootsCache = { geometry, image: snapshotContext ? snapshot : null };
+      }
     }
 
     // Slow, repeated packets make the network readable even while scrolling pauses.
@@ -212,6 +243,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   }
 
   function resize() {
+    rootsCache = null;
     if (!standalone) {
       const card = canvas.closest(".project-plant");
       const sourceRect = source.getBoundingClientRect();
@@ -232,10 +264,10 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) draw();
-    else { cancelAnimationFrame(frame); frame = 0; previousTime = 0; }
+    else { rootsCache = null; cancelAnimationFrame(frame); frame = 0; previousTime = 0; }
   });
   observer.observe(canvas);
-  document.addEventListener("visibilitychange", () => { previousTime = 0; if (!document.hidden && visible) draw(); });
+  document.addEventListener("visibilitychange", () => { rootsCache = null; previousTime = 0; if (!document.hidden && visible) draw(); });
   resize();
   window.addEventListener("resize", resize);
   document.fonts.ready.then(resize);
