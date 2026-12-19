@@ -82,7 +82,10 @@ The same red application banner appears above upcoming cohorts on the homepage
 and before subpage footers, with cohort details, an Apply button, and the original
 `men-wanted.png` clipping. The mountain and FIPS pages have their own invitations.
 In `content/upcoming-cohorts.json`, `href` leads to the cohort page and
-`applicationUrl` identifies the form. The banner and the Apply buttons on
+`applicationUrl` identifies the form. The menu and footer follow the file order,
+use `durationWeeks` and link to `/#apply` when a cohort has no page. Set
+`navigationLabel` only when the short label differs from `name`.
+The banner and the Apply buttons on
 `/fips/` use the matching open form in `content/applications.json`.
 The FAQ uses the same availability rule for both FIPS invitations.
 The FIPS page and social card share the artwork in `scripts/fips-sky.js`.

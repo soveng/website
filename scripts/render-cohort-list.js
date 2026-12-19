@@ -1,7 +1,7 @@
+import { escapeHtml as escape } from './escape-html.js';
 import { upcomingCohorts, cohortDates, cohortYears, formatEstimatedCost } from './upcoming-cohorts.js';
 
 export function renderCohortList(cohorts = upcomingCohorts, { disableLinks = false } = {}) {
-  const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const { label, multipleYears } = cohortYears(cohorts);
   return `<section class="upcoming-cohorts" aria-labelledby="upcoming-title"><h3 id="upcoming-title">Upcoming cohorts${label ? ` / ${label}` : ''}</h3><ul>${cohorts.map(cohort => {
     const price = formatEstimatedCost(cohort.estimatedCostEur);

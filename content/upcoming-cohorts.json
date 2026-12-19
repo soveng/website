@@ -2,6 +2,7 @@
   {
     "id": "fips-2027",
     "name": "21 Days of FIPS",
+    "navigationLabel": "FIPS Cohort",
     "focus": "FIPS",
     "durationWeeks": 3,
     "location": "Madeira",
@@ -14,6 +15,7 @@
   {
     "id": "mountain-2027",
     "name": "Mountain Cohort / Spring",
+    "navigationLabel": "Mountain Spring",
     "durationWeeks": 1,
     "startDate": "2027-05-17",
     "endDate": "2027-05-23",
@@ -34,6 +36,7 @@
   {
     "id": "mountain-autumn-2027",
     "name": "Mountain Cohort / Autumn",
+    "navigationLabel": "Mountain Autumn",
     "durationWeeks": 1,
     "startDate": "2027-09-20",
     "endDate": "2027-09-26",
