@@ -39,3 +39,16 @@ test('price-only FAQ needs no cohort dates', () => {
   assert.match(renderFaqAnswer('{{sec10Estimate}}', data, true, [{ number: 'SEC-10', estimatedCostEur: 700 }]), /700 euros/);
   assert.equal(renderFaqAnswer('{{sec10Estimate}}', data, true, []), '');
 });
+
+test('FAQ date tokens report missing or misrouted cohorts', () => {
+  assert.throws(() => renderFaqAnswer('{{springDates}}', {}, true, []), /content\/faq.md springDates:.*content\/upcoming-cohorts.json.*SEC-10.*\/mountain\//);
+  assert.throws(() => renderFaqAnswer('{{springDates}}', {}, true, [{ number: 'SEC-10', href: '/fips/' }]), /springDates:.*SEC-10/);
+  assert.throws(() => renderFaqAnswer('{{fipsDates}}', {}, true, []), /content\/faq.md fipsDates:.*content\/upcoming-cohorts.json.*id/);
+  const data = readFrontmatter('content/faq.md').data;
+  assert.match(renderFaqAnswer('{{fipsStatus}}', data, false, []), /are closed/);
+});
+
+test('Mountain metadata rejects absent Mountain cohorts', () => {
+  assert.throws(() => mountainData([]), /content\/upcoming-cohorts.json href:.*\/mountain\//);
+  assert.throws(() => mountainData(upcomingCohorts.filter(c => c.href !== '/mountain/')), /expected at least one/);
+});

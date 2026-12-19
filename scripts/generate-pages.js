@@ -39,8 +39,14 @@ export function renderFaqAnswer(answer, data, open = fipsOpen, cohorts = upcomin
     return data.application_copy[name][open ? "open" : "closed"].replace("{{applicationUrl}}", () => fips.applicationUrl);
   });
   return markdown(text.replace(/\{\{(\w+)\}\}/g, (_, name) => {
-    if (name === 'springDates') return cohortDates(spring, true);
-    if (name === 'fipsDates') return cohortDates(cohorts.find(cohort => cohort.id === fips.id), true);
+    if (name === 'springDates' || name === 'fipsDates') {
+      const cohort = name === 'springDates' ? spring : cohorts.find(cohort => cohort.id === fips.id);
+      const expected = name === 'springDates' ? 'number SEC-10 with href /mountain/' : `id ${fips.id}`;
+      if (!cohort || (name === 'springDates' && cohort.href !== '/mountain/')) {
+        throw new Error(`content/faq.md ${name}: content/upcoming-cohorts.json requires cohort ${expected}`);
+      }
+      return cohortDates(cohort, true);
+    }
     throw new Error(`Unknown FAQ placeholder: ${name}`);
   }));
 }
@@ -81,7 +87,21 @@ function layout(title, description, path, body, image = "/images/nosolutions-og.
 </html>`;
 }
 
+function prepareInfoPage(name) {
+    const { data } = readFrontmatter(`content/${name}.md`);
+    const sections = data.sections.map(section => `<section class="faq-section" id="${escape(section.id)}"><h2>${escape(section.title)}</h2>${section.questions ? markdown(section.content) : ""}${section.questions ? section.questions.map(q => {
+      const id = slug(q.question);
+      const answer = `<div class="prose">${name === "faq" ? renderFaqAnswer(q.answer, data) : markdown(q.answer)}</div>`;
+      return `<details id="${id}"><summary>${escape(q.question)}</summary>${answer}</details>`;
+    }).join("") : `<div class="prose">${markdown(section.content)}</div>`}</section>`).join("");
+    return { name, title: name === "faq" ? "Frequently asked questions" : data.title, description: data.description, body: `
+      <header class="text-hero"><p class="section-index">Sovereign Engineering / ${name === "faq" ? "The practical details" : "How we work"}</p><h1>${name === "faq" ? "Before you<br>join us." : escape(data.title)}</h1><div class="content-lead">${name === "faq" ? "Cohort dates, costs, and what to expect." : markdown(data.intro.content)}</div></header>
+      <div class="faq-layout"><aside class="section-menu" aria-label="On this page">${data.sections.map(section => `<a href="#${escape(section.id)}">${escape(section.title)}</a>`).join("")}</aside><div>${sections}</div></div><script type="module" src="/src/content.js"></script>` };
+}
+
 export function generatePages() {
+  const infoPages = ["faq", "policy"].map(prepareInfoPage);
+  const mountain = mountainData();
   const projectData = readProjectData();
   const xml = readFileSync("public/dialogues.xml", "utf8");
   if (XMLValidator.validate(xml) !== true) throw new Error("Invalid podcast RSS");
@@ -136,19 +156,10 @@ export function generatePages() {
       <section class="prose show-notes" aria-label="Dialogue notes">${clean(ep.description)}</section>
       <a class="text-link" href="/podcast/">← All dialogues</a>`, ep["itunes:image"]["@_href"]));
   }
-  for (const name of ["faq", "policy"]) {
-    const { data } = readFrontmatter(`content/${name}.md`);
-    const sections = data.sections.map(section => `<section class="faq-section" id="${escape(section.id)}"><h2>${escape(section.title)}</h2>${section.questions ? markdown(section.content) : ""}${section.questions ? section.questions.map(q => {
-      const id = slug(q.question);
-      const answer = `<div class="prose">${name === "faq" ? renderFaqAnswer(q.answer, data) : markdown(q.answer)}</div>`;
-      return `<details id="${id}"><summary>${escape(q.question)}</summary>${answer}</details>`;
-    }).join("") : `<div class="prose">${markdown(section.content)}</div>`}</section>`).join("");
-    write(`${name}/index.html`, layout(name === "faq" ? "Frequently asked questions" : data.title, data.description, `/${name}/`, `
-      <header class="text-hero"><p class="section-index">Sovereign Engineering / ${name === "faq" ? "The practical details" : "How we work"}</p><h1>${name === "faq" ? "Before you<br>join us." : escape(data.title)}</h1><div class="content-lead">${name === "faq" ? "Cohort dates, costs, and what to expect." : markdown(data.intro.content)}</div></header>
-      <div class="faq-layout"><aside class="section-menu" aria-label="On this page">${data.sections.map(section => `<a href="#${escape(section.id)}">${escape(section.title)}</a>`).join("")}</aside><div>${sections}</div></div><script type="module" src="/src/content.js"></script>`, "/images/sovereign-engineering.png"));
+  for (const page of infoPages) {
+    write(`${page.name}/index.html`, layout(page.title, page.description, `/${page.name}/`, page.body, "/images/sovereign-engineering.png"));
   }
   write("fips/index.html", layout(fips.name, `Join ${fips.number} in ${fips.location}, ${fipsDates}. Spend three weeks building and testing the FIPS mesh together.`, "/fips/", renderFips(escape)));
-  const mountain = mountainData();
   write("mountain/index.html", layout(mountain.title, mountain.description, "/mountain/", renderMountain(mountain), "/images/sovereign-engineering.png"));
   generateProjects({ write, layout, escape, projectData });
   generateLibrary({ write, layout, escape });
