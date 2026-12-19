@@ -242,8 +242,8 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     if (visible && !state.reducedMotion && !document.hidden && progress >= .5 && !frame) frame = requestAnimationFrame(tick);
   }
 
+  let previousSize;
   function resize() {
-    rootsCache = null;
     if (!standalone) {
       const card = canvas.closest(".project-plant");
       const sourceRect = source.getBoundingClientRect();
@@ -254,10 +254,19 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
       canvas.style.width = `${source.clientWidth}px`;
       canvas.style.height = `${Math.max(120, card.clientHeight + 80 - top)}px`;
     }
-    layoutRoots(canvas.clientWidth, canvas.clientHeight);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
+    const copy = canvas.closest(".project-plant")?.querySelector(".plant-copy");
+    const copyTop = copy ? copy.offsetTop - parseFloat(canvas.style.top) : Infinity;
+    // Landscape rootlets also depend on text bounds, so keep measuring them.
+    if (portrait && previousSize && previousSize.width === width && previousSize.height === height &&
+        previousSize.ratio === ratio && previousSize.copyTop === copyTop) return;
+    previousSize = { width, height, ratio, copyTop };
+    rootsCache = null;
+    layoutRoots(width, height);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     draw();
   }

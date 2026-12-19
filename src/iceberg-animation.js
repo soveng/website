@@ -1,3 +1,4 @@
+import { sceneResizeHandler } from "./scene-canvas.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -135,13 +136,7 @@ export function animateIceberg(reducedMotion) {
   }
 
   const render = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    render();
-  }
+  const resize = sceneResizeHandler(canvas, context, render);
 
   if (!reducedMotion) {
     section.classList.add("ice-animated");
