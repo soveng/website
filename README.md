@@ -284,6 +284,12 @@ The **Notify me** forms at `/#apply` and `/mountain/#apply` ask only for an
 email address. Each form supplies its own hidden `cohort` value and an empty
 `website` field for bot detection. The Vercel Function in `api/subscribe.js`
 sends signups to https://buttondown.com/soveng.
+
+The endpoint accepts only `email`, `cohort` and optional `website` strings.
+It checks the 2 KiB limit against the reported content length and raw text
+when available. For parsed requests without a length, it can only count the
+UTF-8 bytes in the decoded values.
+
 Set `BUTTONDOWN_API_KEY` in the Vercel project's **Settings → Environment Variables**
 for Production, then redeploy. Enable it for Preview only if preview signups should
 also enter the real list. Never use a `VITE_` prefix: the key stays server-side.

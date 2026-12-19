@@ -27,7 +27,7 @@ test('signup validation, confirmation, privacy, and upstream failures', async ()
     for (const body of [null, [], 42, true, {email:[],cohort:'summer'},
       {...validFields,website:1}, {...validFields,extra:'x'},
       {...validFields,cohort:{}}, Object.assign(Object.create({}),validFields),
-      Object.defineProperty({...validFields},'website',{get(){throw Error('getter');}}),
+      {...validFields, website:['', 'spam']},
       'null', '[]', '{"email":',
     ]) {
       assert.equal((await request(body)).statusCode,400);
@@ -41,6 +41,7 @@ test('signup validation, confirmation, privacy, and upstream failures', async ()
     const badResponse = {setHeader(){},end(value){this.body=value;}};
     await subscribe(badRequest,badResponse);
     assert.equal(badResponse.statusCode,400);
+    assert.equal((await request(validFields,{headers:{host:'example.com','content-length':'invalid'}})).statusCode,400);
     assert.equal((await request(validFields,{headers:{host:'example.com','content-length':'2049'}})).statusCode,413);
     assert.equal((await request({...validFields,website:'é'.repeat(1025)})).statusCode,413);
     assert.equal((await request('é'.repeat(1025))).statusCode,413);
@@ -54,6 +55,7 @@ test('signup validation, confirmation, privacy, and upstream failures', async ()
     assert.equal((await request({...parsed,website:parsed.website+'x'})).statusCode,413);
     assert.equal((await request(Object.assign(Object.create(null),validFields))).statusCode,200);
     assert.equal((await request(validFields,{headers:{host:'example.com','content-length':'2048'}})).statusCode,200);
+    assert.equal(calls.length,3);
     calls = [];
     delete process.env.BUTTONDOWN_API_KEY;
     assert.equal((await request()).statusCode,503);
