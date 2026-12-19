@@ -45,7 +45,7 @@ export function richMarkdown(content = '', base = null) {
     }, img: (tag, attrs) => {
       let dimensions={};
       if(attrs.src?.startsWith('/')&&!attrs.src.startsWith('//')) {
-        const {width,height}=imageSize(readFileSync(`public${attrs.src}`));dimensions={width,height};
+        const {width,height}=imageSize(readFileSync(`public${attrs.src}`));dimensions={width:String(width),height:String(height)};
       }
       return {tagName:tag,attribs:{...attrs,...dimensions,loading:'lazy',decoding:'async'}};
     } },
