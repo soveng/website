@@ -157,12 +157,6 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
       && previousSize.height === height && previousSize.copyTop === copyTop;
     const top = growing && lastGrowth !== null ? redrawTop(lastGrowth, progress, height, previousSize.ratio) : 0;
     lastGrowth = growing ? progress : null;
-    if (top) {
-      context.save();
-      context.beginPath();
-      context.rect(0, top, width, height - top);
-      context.clip();
-    }
     context.clearRect(0, top, width, height - top);
 
     const cacheable = finished && active
@@ -205,6 +199,14 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
         if (top && branch.bottom < top) continue;
         const growth = smooth((progress / .65 - branch.arrival) / .2);
         if (!growth) continue;
+        // Only crossing strokes need a clip. Clipping the rest can change edge shading.
+        const crosses = top && branch.top < top;
+        if (crosses) {
+          context.save();
+          context.beginPath();
+          context.rect(0, top, width, height - top);
+          context.clip();
+        }
         const weight = (12 * Math.pow(.53, branch.depth) + .25) * size;
         filament(branch, 0, growth, branch.depth < 2 ? color("#594737", "#aa9276") : color("#8b8063", "#c3b596"), weight);
         // Pale edges and tiny lateral hairs give each root a tapered, fibrous texture.
@@ -223,6 +225,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
           context.globalAlpha = inkOpacity(a.y);
           context.lineWidth = .55 * size; context.stroke();
         }
+        if (crosses) context.restore();
       }
 
       // A few trailing rootlets reach across the headline and description themselves.
@@ -247,8 +250,6 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
         rootsCache = { geometry, image: snapshotContext ? snapshot : null };
       }
     }
-
-    if (top) context.restore();
 
     // Slow, repeated packets make the network readable even while scrolling pauses.
     if (progress >= .5) routes.forEach((route, routeIndex) => {
