@@ -132,14 +132,16 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     const canvasRect = canvas.getBoundingClientRect();
     const titleRect = copy?.querySelector("h3").getBoundingClientRect();
     const textRect = copy?.querySelector("p").getBoundingClientRect();
-    // Only reuse finished roots. Limit the extra RGBA backing store to 16 MiB.
-    const cacheable = progress === 1 && visible && !state.reducedMotion && !document.hidden
+    // Portrait branches and hairs finish by (.49 + .2) * .65, before packets start at .5.
+    // Only landscape rootlets follow the moving title and description.
+    const finished = portrait ? progress >= .5 : progress === 1;
+    const cacheable = finished && visible && !state.reducedMotion && !document.hidden
       && canvas.width * canvas.height <= 4 * 1024 * 1024;
-    const geometry = cacheable ? [
+    const geometry = cacheable ? (portrait ? [width, height, copyTop] : [
       width, height, copyTop,
       copy && titleRect.right - canvasRect.left, titleRect?.width,
       copy && textRect.bottom - canvasRect.top,
-    ] : null;
+    ]) : null;
     if (rootsCache && (!geometry || geometry.some((value, i) => value !== rootsCache.geometry[i]))) {
       rootsCache = null;
     }
