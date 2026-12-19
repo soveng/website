@@ -24,10 +24,11 @@ function resolve(url,base) {
 }
 for(const [file,doc] of docs) {
   const base='https://sovereignengineering.io/'+file.slice(5).replace(/index.html$/,'');
-  for(const el of D.findAll(el=>el.type==='tag',doc.children)) {
+  for(const el of D.findAll(el=>el.type==='tag'||el.type==='script',doc.children)) {
     for(const attr of ['href','src','poster']) {
       const value=el.attribs?.[attr];if(!value||/^(mailto:|tel:|data:|nostr:)/.test(value)||value==='#')continue;
       const target=resolve(value,base);if(!target)continue;
+      if(el.name==='script'&&attr==='src'&&target.file.startsWith('dist/src/'))problems.push(`${file}: unbuilt script ${value}`);
       if(target.file.startsWith('dist/api/'))continue;
       if(!existsSync(target.file)){problems.push(`${file}: missing ${value}`);continue;}
       if(attr==='href'&&target.hash&&docs.has(target.file)&&!D.findOne(el=>el.attribs?.id===target.hash,docs.get(target.file).children))problems.push(`${file}: missing anchor ${value}`);

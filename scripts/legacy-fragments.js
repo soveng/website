@@ -15,5 +15,6 @@ export function preserveLegacyFragments(html,path) {
     active[id]=target;
   }
   const config=JSON.stringify(active).replaceAll('<','\\u003c');
-  return html.replace('</body>',`<script type="application/json" id="legacy-fragment-map">${config}</script><script type="module" src="/src/legacy-links.js"></script></body>`);
+  const script=path==='/'?'':'<script type="module" src="/src/legacy-links.js"></script>';
+  return html.replace('</body>',`<script type="application/json" id="legacy-fragment-map">${config}</script>${script}</body>`);
 }
