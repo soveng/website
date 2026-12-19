@@ -1,6 +1,8 @@
 # Sovereign Engineering
 
-Website for Sovereign Engineering.
+[Run locally](#run-locally) · [Contribute](CONTRIBUTING.md) · [Style and source ownership](STYLE.md)
+
+## Homepage
 
 `src/entry.js` waits for the page stylesheet before starting animations. This
 keeps canvas sizes and pinned scroll distances correct when CSS loads slowly.
@@ -25,7 +27,9 @@ over time on the individual project pages, pausing while offscreen. FIPS packets
 continue through the roots after growth finishes. Reduced motion shows the
 finished illustration, and visitors without JavaScript see the project logo.
 Project pages opt into a brighter dark-background palette; the homepage keeps
-its original colors. Plant species and seeds are set in `content/project-stories.json`.
+its original colors. Project pages take species and seeds from
+`content/project-stories.json`. The homepage uses the species in `index.html`
+and seeds plants by their order. It prepares the garden as you approach it.
 
 `src/fips-animation.js` grows a branching root network directly from the base
 of TollGate’s mangrove, showing FIPS emerging from TollGate. The two canvases
@@ -49,7 +53,7 @@ server to regenerate the pages:
 - `content/faq.md`: FAQ answers, in YAML frontmatter with Markdown answers.
 - `content/policy.md`: selection and participation policies.
 - `content/mountain.md`: the seven-day mountain cohort narrative for 2027,
-  available at `/mountain/` and linked only from the footer.
+  available at `/mountain/`.
 - `scripts/generate-pages.js`: shared page layout and content rendering.
 - `src/podcast-animation.js`: the homepage bell-curve scroll sequence.
   Its characters use the [Bell Curve template](https://imgflip.com/memegenerator/533936279/Bell-Curve)
@@ -59,16 +63,13 @@ server to regenerate the pages:
 
 The root `podcast/`, `faq/`, `policy/`, `projects/`, and `mountain/` directories are generated and ignored
 by Git. They are replaced during generation; do not edit or store source in them.
-The build does not fetch content from the live site. Audio, episode artwork,
-and transcripts remain hosted at their original URLs. Players load audio only
-when requested.
+The artwork sync downloads missing episode covers and generates responsive
+copies. Keep the feed URLs intact. Players load audio only when requested.
 
 Content and podcast artwork were migrated from
 [`soveng/website-v2`](https://github.com/soveng/website-v2/tree/a7bdb068bed022c9dcb7b466a16b6227629c8994).
-The feed is preserved verbatim, including Podcasting 2.0 metadata. FAQ cohort
-links now point to `/#apply`; the policy's philosophy link points to the program
-section while new philosophy copy is pending. Nostr verification metadata is
-preserved at `/.well-known/nostr.json`.
+The feed retains Podcasting 2.0 metadata. Nostr verification metadata lives
+at `/.well-known/nostr.json`.
 
 The final homepage invitation is rendered by `scripts/render-apply.js`. Set
 `content/applications.json` to `"status": "open"` and supply the HTTPS
@@ -83,9 +84,10 @@ and before subpage footers, with cohort details, an Apply button, and the origin
 In `content/upcoming-cohorts.json`, `href` leads to the cohort page and
 `applicationUrl` identifies the form. The banner and the Apply buttons on
 `/fips/` use the matching open form in `content/applications.json`.
+The FAQ uses the same availability rule for both FIPS invitations.
 The FIPS page and social card share the artwork in `scripts/fips-sky.js`.
 
-Release checks:
+### Release checks
 
 - [x] Old-domain cutover verified on 2026-11-10: `sovereignengineering.io` and
   `www.sovereignengineering.io` redirect to `soveng.com`. Both are attached to
@@ -96,7 +98,7 @@ Release checks:
   parameters, podcast/blog feeds, sitemap, social images, and direct NIP-05
   responses were also checked.
 - [ ] Final general mobile and desktop browser review.
-- For subsequent releases, run `npm run check:migration` and
+- For subsequent releases, run `npm run verify` and
   `npm run check:live-links -- https://sovereignengineering.io`.
 - SEC-09 applications are open. Other cohorts retain notification signup.
 - [x] Live Buttondown newsletter signup test passed — confirmed by Gigi on
@@ -156,12 +158,12 @@ The mountain page uses one continuous SVG landscape in `scripts/render-mountain.
 descent and 24-hour build, demos, and departure. Each day has its own chapter,
 with the sun setting and rising between days as you scroll. The scene stays pinned while the
 chapters pass; mobile places the illustration below the copy. Reduced motion and
-no JavaScript show the landscape and chapters in a normal document flow. Exact
-dates, location, and applications remain unannounced.
+no JavaScript show the landscape and chapters in a normal document flow.
+The opening chapter reads its dates from `content/upcoming-cohorts.json`.
 
 ## Run locally
 
-If you only want to run the website:
+Use Node.js 20.19 or later in the 20.x series, or 22.12 or later, with npm.
 
 ```sh
 git clone https://github.com/soveng/website.git
@@ -172,107 +174,14 @@ npm run dev
 
 ## Contribute
 
-Use a fork so you can make changes without editing the original repository.
-
-- **Fork:** your copy of this repository on GitHub.
-- **Origin:** your fork after you clone it.
-- **Upstream:** the original [`soveng/website`](https://github.com/soveng/website) repository.
-- **Branch:** a separate place for one change.
-- **Pull request:** a request to add your change to the upstream repository.
-
-### 1. Fork the repository
-
-Sign in to GitHub, open [`soveng/website`](https://github.com/soveng/website), click
-**Fork**, then click **Create fork**.
-
-### 2. Clone your fork
-
-Replace `YOUR-USERNAME` with your GitHub username:
-
-```sh
-git clone https://github.com/YOUR-USERNAME/website.git
-cd website
-npm ci
-```
-
-### 3. Add the upstream repository
-
-This only needs to be done once:
-
-```sh
-git remote add upstream https://github.com/soveng/website.git
-git remote -v
-```
-
-`origin` should point to your fork. `upstream` should point to `soveng/website`.
-
-### 4. Pull the latest changes
-
-Do this before starting new work:
-
-```sh
-git switch master
-git pull upstream master
-git push origin master
-```
-
-This downloads upstream changes and updates your fork.
-
-### 5. Create a branch
-
-Use a short name describing the problem:
-
-```sh
-git switch -c short-problem-name
-```
-
-Keep the branch focused on one problem. Make changes here, not on `master`.
-
-### 6. Test and commit
-
-Run the site and check your change. Press `Ctrl+C` to stop it:
-
-```sh
-npm run dev
-```
-
-Then build, review, and commit your files:
-
-```sh
-npm run build
-git status
-git add .
-git commit -m "problem: describe unwanted behavior"
-```
-
-Check `git status` before `git add .` so you know which files will be saved.
-
-Run `npm run verify` for a production build, Node tests, migration checks,
-social preview checks, and podcast artwork checks. Checks reuse the same build
-and stop at the first failure. Live link checks run separately.
-
-### 7. Push your branch
-
-```sh
-git push -u origin short-problem-name
-```
-
-### 8. Open a pull request
-
-1. Open your fork on GitHub.
-2. Click **Compare & pull request**.
-3. Confirm the base repository is `soveng/website` and the base branch is `master`.
-4. Explain the problem, your change, and how you tested it.
-5. Click **Create pull request**.
-
-For your next contribution, pull upstream again and create a new branch.
+Run `npm run verify` to build once and run the local checks.
+See the [contribution steps](CONTRIBUTING.md) and [source guide](STYLE.md).
 
 ## Social previews
 
 Every page gets its own 1200×630 PNG card and Open Graph / Twitter card
 metadata at build time. `scripts/social-preview.js` renders the designs using
-local fonts and artwork; no browser, external image service, or network access
-is needed during the build. The mountain card reuses the mountain illustration
+local fonts and artwork. Card rendering runs offline. The mountain card reuses the mountain illustration
 and opener from `content/mountain.md`. The homepage uses the supplied figure
 and city image in `src/assets/social-landing.png`. Project and dialogue cards use their
 page titles. Generated images live in `public/social/` (ignored by Git) and
@@ -352,7 +261,7 @@ inline links, match the live site as of October 6, 2026. `scripts/render-swag.js
 The galleries use `src/swag.js` for image selection with a short transition;
 without JavaScript, each thumbnail links directly to its image.
 
-Podcast shortcuts `/0` through `/38` redirect permanently to the dedicated
+Numbered podcast shortcuts redirect permanently to the dedicated
 episode pages. Both trailing-slash spellings work. When adding an episode, add
 its numbered shortcut to `content/legacy-redirects.json` and `vercel.json`;
 `check:migration` checks that every episode has the correct shortcut.
