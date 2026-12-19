@@ -1,6 +1,58 @@
 import { readFileSync } from 'node:fs';
 
-export const upcomingCohorts = JSON.parse(readFileSync('content/upcoming-cohorts.json', 'utf8'));
+const contentFile = 'content/upcoming-cohorts.json';
+
+const isHttps = value => typeof value === 'string' && /^https:\/\/[^/]/.test(value)
+  && !/[\s\\]/.test(value) && URL.canParse(value);
+const isSitePath = value => typeof value === 'string' && /^\/(?!\/)[^\s\\]*$/.test(value);
+
+function isDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export function validateUpcomingCohorts(cohorts) {
+  if (!Array.isArray(cohorts)) throw new Error(`${contentFile}: expected an array`);
+  const ids = new Set();
+  const numbers = new Set();
+  cohorts.forEach((cohort, index) => {
+    const record = `${contentFile} record ${index + 1}`;
+    const fail = (field, message) => { throw new Error(`${record} ${field}: ${message}`); };
+    if (!cohort || typeof cohort !== 'object' || Array.isArray(cohort)) {
+      throw new Error(`${record}: expected an object`);
+    }
+    for (const field of ['id', 'name', 'number']) {
+      if (typeof cohort[field] !== 'string' || !cohort[field].trim()) {
+        fail(field, 'expected a nonblank string');
+      }
+    }
+    for (const [field, seen] of [['id', ids], ['number', numbers]]) {
+      if (seen.has(cohort[field])) fail(field, `duplicate ${cohort[field]}`);
+      seen.add(cohort[field]);
+    }
+    if (!Number.isInteger(cohort.durationWeeks) || cohort.durationWeeks <= 0) {
+      fail('durationWeeks', 'expected a positive integer');
+    }
+    for (const field of ['startDate', 'endDate']) {
+      if (!isDate(cohort[field])) fail(field, 'expected a real YYYY-MM-DD date');
+    }
+    if (cohort.endDate < cohort.startDate) fail('endDate', 'must be on or after startDate');
+    if (cohort.estimatedCostEur != null &&
+        (!Number.isFinite(cohort.estimatedCostEur) || cohort.estimatedCostEur <= 0)) {
+      fail('estimatedCostEur', 'expected a finite positive number');
+    }
+    if (cohort.href !== undefined && !isSitePath(cohort.href) && !isHttps(cohort.href)) {
+      fail('href', 'expected a site-root path or HTTPS URL');
+    }
+    if (cohort.applicationUrl !== undefined && !isHttps(cohort.applicationUrl)) {
+      fail('applicationUrl', 'expected an HTTPS URL');
+    }
+  });
+  return cohorts;
+}
+
+export const upcomingCohorts = validateUpcomingCohorts(JSON.parse(readFileSync(contentFile, 'utf8')));
 const longMonth = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' });
 
 export function cohortDates(cohort, includeYear = false, fullMonth = false) {
