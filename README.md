@@ -77,8 +77,11 @@ For `public/dialogues.xml` changes, stop and rerun `npm run dev` so predev syncs
 
 The root `podcast/`, `faq/`, `policy/`, `projects/`, and `mountain/` directories are generated and ignored
 by Git. They are replaced during generation; do not edit or store source in them.
-The artwork sync downloads missing episode covers and generates responsive
-copies. Keep the feed URLs intact. Players load audio only when requested.
+Artwork sync downloads missing episode covers. To update a cover at the same
+URL, replace its original in `public/images/dialogue-covers/` and rerun the build.
+Sync verifies responsive copies against the local original and encoder settings.
+Deleting `.vite/podcast-artwork.json` forces a rebuild of all sizes.
+Keep the feed URLs intact. Players load audio only when requested.
 
 Content and podcast artwork were migrated from
 [`soveng/website-v2`](https://github.com/soveng/website-v2/tree/a7bdb068bed022c9dcb7b466a16b6227629c8994).

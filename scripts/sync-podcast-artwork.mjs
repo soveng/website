@@ -1,6 +1,7 @@
 import sharp from 'sharp';
+import { createHash } from 'node:crypto';
 import { artworkKey, artworkWidths, artworkSource } from './podcast-artwork.js';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { XMLParser } from 'fast-xml-parser';
 
 // Keep source artwork local so social rendering never depends on remote images.
@@ -24,10 +25,44 @@ console.log(`Episode artwork synced for ${feed.rss.channel.item.length} dialogue
 // Derived display images are generated from the cached originals; feeds and social art stay unchanged.
 const responsiveDirectory = 'public/images/dialogue-responsive';
 mkdirSync(responsiveDirectory, { recursive: true });
-for (const episode of feed.rss.channel.item) {
-  const url = episode['itunes:image']['@_href'];
-  for (const width of artworkWidths) {
-    const output = `${responsiveDirectory}/${artworkKey(url)}-${width}.webp`;
-    if (!existsSync(output)) await sharp(artworkSource(url)).rotate().resize({ width }).webp({ quality: 82 }).toFile(output);
-  }
+const manifestPath = '.vite/podcast-artwork.json';
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+// Include the implementation so changes to encoder inputs invalidate the cache.
+const recipe = hash(Buffer.concat([
+  readFileSync(new URL(import.meta.url)),
+  Buffer.from(JSON.stringify({ widths: artworkWidths, versions: sharp.versions })),
+]));
+let previous = {};
+try {
+  const cached = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  if (cached.recipe === recipe) previous = cached.outputs ?? {};
+} catch {
+  // Missing or malformed metadata requires regeneration.
 }
+
+const outputs = {};
+const urls = new Set(feed.rss.channel.item.map(episode => episode['itunes:image']['@_href']));
+for (const url of urls) {
+  const key = artworkKey(url);
+  const source = readFileSync(artworkSource(url));
+  const sourceHash = hash(source);
+  // Limit concurrent encodes to the widths of one cover.
+  await Promise.all(artworkWidths.map(async width => {
+    const name = `${key}-${width}.webp`;
+    const output = `${responsiveDirectory}/${name}`;
+    const cached = previous[name];
+    if (cached?.source === sourceHash && existsSync(output) && hash(readFileSync(output)) === cached.digest) {
+      outputs[name] = cached;
+      return;
+    }
+    const bytes = await sharp(source).rotate().resize({ width }).webp({ quality: 82 }).toBuffer();
+    writeFileSync(output, bytes);
+    outputs[name] = { source: sourceHash, digest: hash(bytes) };
+  }));
+}
+
+// Only publish metadata for the current feed after every width succeeds.
+mkdirSync('.vite', { recursive: true });
+const temporary = `${manifestPath}.${process.pid}.tmp`;
+writeFileSync(temporary, JSON.stringify({ recipe, outputs }));
+renameSync(temporary, manifestPath);
