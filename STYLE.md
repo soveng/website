@@ -21,6 +21,13 @@ and CSS rules across lines. Keep unrelated formatting out of the diff.
   `public/social/` and `dist/` from source.
   Build scripts use ES modules. `api/subscribe.js` uses CommonJS.
 
+## CSS source order
+
+`src/styles.css` imports the files in `src/styles/` in cascade order. Vite
+bundles them into one stylesheet. Keep media queries and overrides in order.
+Check relative image paths from the file that uses them. Search by selector
+when a scene has rules in several files.
+
 ## Preserve behavior
 
 Reuse native HTML or existing helpers before adding dependencies. Keep decisions

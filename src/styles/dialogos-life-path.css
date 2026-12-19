@@ -1,0 +1,87 @@
+
+/* Dialogue becomes a constellation, then a portrait. */
+.dialogos { position:relative; height:400svh; margin:40px 0 100px; scroll-margin-top:90px; }
+.dialogos-stage { position:sticky; top:80px; min-height:calc(100svh - 80px); display:grid; grid-template-columns:1fr 1.15fr; gap:5vw; align-items:center; }
+.dialogos-copy h2 { font-size:clamp(48px,6vw,90px); margin:0 0 12px; }
+.dialogos-subtitle { color:var(--bone); font-size:clamp(26px,3vw,40px); margin:0 0 32px; }
+.dialogos-copy > p:last-child { font-size:clamp(20px,2vw,26px); line-height:1.55; color:var(--dim); max-width:29em; }
+.dialogos-portrait { margin:0; }
+.dialogos-art { position:relative; width:100%; aspect-ratio:1; isolation:isolate; contain:paint; }
+.dialogos-art canvas { display:none; width:100%; height:100%; }
+.dialogos-bridge,.dialogos-lines,.dialogos-sketch { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; mask-image:radial-gradient(ellipse at center,black 45%,transparent 73%); }
+.dialogos-ready canvas { display:block; }
+.dialogos-bridge,.dialogos-lines { opacity:0; }
+.dialogos-ready .dialogos-bridge { opacity:var(--bridge-opacity,0); }
+.dialogos-ready .dialogos-lines { opacity:var(--line-opacity,0); }
+.dialogos-ready .dialogos-sketch { opacity:var(--sketch-opacity,0); }
+.dialogos-ready canvas { opacity:var(--constellation-opacity,1); }
+.dialogos-portrait figcaption { text-align:center; font:12px/1.5 var(--mono); color:var(--dim); }
+.dialogos-ready figcaption { opacity:var(--portrait-name,0); }
+.dialogos-portrait a:focus-visible { outline:1px solid var(--bone); outline-offset:6px; }
+@media(max-width:700px) {
+  .dialogos { height:400svh; margin:20px 0 60px; }
+  .dialogos-stage { top:76px; min-height:0; height:calc(100svh - 86px); display:flex; flex-direction:column; justify-content:center; gap:12px; }
+  .dialogos-copy { order:2; }
+  .dialogos-copy h2 { font-size:38px; margin-bottom:4px; }
+  .dialogos-subtitle { font-size:24px; margin-bottom:12px; }
+  .dialogos-copy > p:last-child { font-size:18px; line-height:1.45; margin:0; }
+  .dialogos-portrait { width:min(100%,34svh); flex-shrink:0; }
+  .dialogos-portrait figcaption { font-size:10px; }
+}
+@media(max-width:700px) and (max-height:650px) {
+  .dialogos-stage { position:relative; height:auto; padding:30px 0; }
+  .dialogos { height:auto; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dialogos { height:auto; }
+  .dialogos-stage { position:relative; top:0; height:auto; padding:40px 0; }
+}
+.dialogos:not(.dialogos-ready) { height:auto; }
+.dialogos:not(.dialogos-ready) .dialogos-stage { position:relative; top:0; height:auto; padding:40px 0; }
+
+.dialogos-copy strong { font-weight:700; color:var(--bone); }
+
+/* Keep a readable portrait if a mobile browser temporarily discards the canvas. */
+.dialogos-canvas-lost .dialogos-sketch,.dialogos-canvas-lost figcaption { opacity:1; }
+.dialogos-canvas-lost canvas,.dialogos-canvas-lost .dialogos-lines,.dialogos-canvas-lost .dialogos-bridge { opacity:0; }
+
+/* Reveal the original life-path drawing; its finished artwork stays untouched. */
+.life-path { margin:48px 0; scroll-margin-top:90px; }
+.life-path-ready { height:260svh; }
+.life-path-stage { margin:0; }
+.life-path-ready .life-path-stage { position:sticky; top:85px; height:calc(100svh - 100px); display:flex; flex-direction:column; justify-content:center; gap:22px; }
+/* Screen blends the original artwork's black into the page, including label crops. */
+.life-path-art { position:relative; width:100%; isolation:isolate; contain:paint; background:var(--ink); }
+.life-path-original { width:100%; height:auto; }
+.life-path-original,.life-path-animation { mix-blend-mode:screen; }
+.life-path-animation { display:none; width:100%; height:auto; max-height:calc(100svh - 180px); }
+.life-path-ready .life-path-original { display:none; }
+.life-path-ready .life-path-animation { display:block; }
+.life-path-stage figcaption { text-align:center; color:var(--dim); font:14px/1.5 var(--mono); }
+.life-path-ready figcaption { opacity:var(--life-question,0); }
+@media(max-width:700px) {
+  .life-path-animation { height:58svh; }
+  .life-path-ready .life-path-stage { top:76px; }
+  .life-path-stage figcaption { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) {
+  .life-path-ready { height:auto; }
+  .life-path-ready .life-path-stage { position:relative; top:0; height:auto; }
+  .life-path-ready .life-path-original { display:block; }
+  .life-path-ready .life-path-animation { display:none; }
+  .life-path-ready figcaption { opacity:1; }
+}
+
+.life-start { color:#e64abc; }
+.life-start-pulse-wrap { opacity:var(--life-start-pulse,1); }
+.life-start-pulse { transform-box:fill-box; transform-origin:center; animation:life-start-pulse 2.4s ease-out infinite; animation-play-state:var(--life-start-play,paused); }
+@keyframes life-start-pulse {
+  from { transform:scale(.65); opacity:.7; }
+  to { transform:scale(1.9); opacity:0; }
+}
+@media(prefers-reduced-motion:reduce) { .life-start-pulse { animation:none; opacity:0; } }
+
+.life-path-credit { display:block; margin-top:14px; color:#88837c; font-size:11px; letter-spacing:0; }
+.life-path-credit a { text-decoration:underline; text-decoration-color:#514d47; text-underline-offset:3px; }
+.life-path-credit a:hover { color:var(--bone); }
+.life-path-credit a:focus-visible { outline:1px solid var(--bone); outline-offset:4px; }
