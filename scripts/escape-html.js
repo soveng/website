@@ -3,3 +3,7 @@ const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '
 export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => entities[character]);
 }
+
+export function escapeHtmlOrEmpty(value) {
+  return escapeHtml(value ?? '');
+}

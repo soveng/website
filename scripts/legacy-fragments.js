@@ -1,6 +1,6 @@
+import { escapeHtml as escape } from './escape-html.js';
 import {readFileSync} from 'node:fs';
 const aliases=JSON.parse(readFileSync('content/legacy-fragments.json','utf8'));
-const escape=value=>value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function preserveLegacyFragments(html,path) {
   const mappings={...aliases['*'],...aliases[path]};
   const active={};

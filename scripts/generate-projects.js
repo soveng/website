@@ -1,3 +1,4 @@
+import { escapeHtml as escape } from './escape-html.js';
 import { readFileSync } from "node:fs";
 import { renderProjectBrick } from "./render-project-brick.js";
 
@@ -128,7 +129,6 @@ export function generateProjects({ write, layout, escape: e, projectData }) {
 
 export function renderTestimonials() {
   const quotes = JSON.parse(readFileSync("content/testimonials.json", "utf8"));
-  const escape = text => String(text).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const render = (q, index) => {
     const source = q.noteid || q.npub;
     if (!source || !q.npub) throw new Error(`Missing testimonial source for ${q.name}`);
