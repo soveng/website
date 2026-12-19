@@ -20,3 +20,6 @@
   cleanup. Compare affected pages with the base revision before merging.
 - Review the final diff. Report what changed, which checks ran and any gaps.
   If interrupted, record the last verified revision and what remains.
+- For related maintainer changes, [integrate and review locally](CONTRIBUTING.md#related-changes-and-release-batches).
+  Verify the combined revision before one authorized push. Never push directly
+  to `master`. Check the public preview for that revision before merging.

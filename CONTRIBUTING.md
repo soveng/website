@@ -98,7 +98,28 @@ For your next contribution, pull upstream again and create a new branch.
 
 With `origin` pointing to `soveng/website`, check `git status` and preserve any
 local work. Run `git switch master` and `git pull --ff-only origin master`.
-Follow [steps 5–8](#5-create-a-branch) in the main repository.
+For a single change, follow [steps 5–8](#5-create-a-branch) in the main repository.
+For related changes, use the release process below before pushing.
+
+### Related changes and release batches
+
+Each push can trigger several deployments. Keep related work local until
+the full change is ready for preview.
+
+1. Test and independently review each focused commit. Integrate the reviewed
+   commits on a local release branch based on current `origin/master`.
+2. Review the combined diff and run `npm run verify`. Compare affected pages
+   and interactions against the base on desktop and mobile. Check motion and
+   timing. Repeat these checks if the base or release changes.
+3. With push authorization, push the release branch once. Open one PR or
+   update the existing PR for that work. Never push directly to `master`.
+4. Check the public preview for the exact commit, including the affected
+   pages and interactions. A passing check for another deployment can mask a
+   failed preview. Confirm required checks and approvals before merging.
+   Verify production after deployment.
+
+If deployment quota runs out, keep working locally. Retry after the reset
+without empty commits or repeated pushes.
 
 ## Review evidence
 
