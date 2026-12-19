@@ -1,3 +1,4 @@
+import { bellMeme } from './bell-meme.js';
 import { escapeHtmlOrEmpty as escape } from './escape-html.js';
 import { upcomingCohorts, cohortDates, formatEstimatedCost } from './upcoming-cohorts.js';
 import { responsiveArtwork } from "./podcast-artwork.js";
@@ -135,9 +136,6 @@ export function generatePages() {
   const meta = ep => `<p class="episode-meta"><time datetime="${ep.date.toISOString()}">${ep.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time><span>${ep.duration}</span></p>`;
   const description = "Walking dialogues about freedom tech, open protocols, and the trade-offs of building in the open.";
   const episodeCards = list => list.map(ep => `<article class="episode-card"><a href="/podcast/${ep.slug}/"><img ${responsiveArtwork(ep["itunes:image"]["@_href"], "(max-width: 720px) 80px, 180px")} alt="" loading="lazy" decoding="async"><div>${meta(ep)}<h3>${escape(ep.title)}</h3><p>${textOnly(ep.description.match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1] || "").slice(0, 350)}</p></div></a></article>`).join("");
-  // Reuse the landing-page artwork so both versions stay in sync.
-  const bellArt = readFileSync("index.html", "utf8").match(/(<svg class="bell-meme"[\s\S]*?<\/svg>)\s*<\/div>/)?.[1];
-  if (!bellArt) throw new Error("Missing landing-page bell curve artwork");
   write("podcast/index.html", layout("No Solutions", description, "/podcast/", `
     <header class="podcast-hero">
       <img src="/images/nosolutions-cover.jpg" width="600" height="600" fetchpriority="high" alt="No Solutions dialogue artwork">
@@ -151,7 +149,7 @@ export function generatePages() {
     <div class="content-links podcast-subscribe"><a href="/dialogues.xml">Subscribe via RSS ↗</a><a href="https://podcastindex.org/podcast/7206062">Podcast Index ↗</a><a href="https://njump.to/nosolutions.show">Nostr ↗</a></div>
     <section aria-labelledby="episodes"><div class="archive-heading"><h2 id="episodes">Latest dialogues:</h2></div>
     <div class="episode-list">${episodeCards(episodes.slice(0, 2))}</div></section>
-    <div class="podcast-bell-interlude"><div class="bell-scene">${bellArt}</div></div>
+    <div class="podcast-bell-interlude"><div class="bell-scene">${bellMeme}</div></div>
     <section aria-labelledby="dialogue-archive"><div class="archive-heading"><h2 id="dialogue-archive">From the archives:</h2></div>
     <div class="episode-list">${episodeCards(episodes.slice(2))}</div></section>
     <script type="module" src="/src/podcast-page.js"></script>`));
