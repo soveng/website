@@ -1,5 +1,6 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prepareSceneCanvas } from "./scene-canvas.js";
 
 export function animateIceberg(reducedMotion) {
   const section = document.querySelector(".ice-journey");
@@ -25,10 +26,8 @@ export function animateIceberg(reducedMotion) {
     ["#d4edf0", "#94c8d4", "#5b9cb1", "#b4d9e1"],
     ["#99c5d3", "#497f98", "#70aabd", "#c2dce5"],
   ];
-  let frame = 0;
 
   function draw() {
-    frame = 0;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
@@ -134,20 +133,19 @@ export function animateIceberg(reducedMotion) {
     context.globalAlpha = 1;
   }
 
-  const render = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    render();
-  }
+  const { render, start, resize } = prepareSceneCanvas({
+    canvas, context, section, draw, reducedMotion,
+    hasProgress: () => state.progress > 0,
+  });
 
-  if (!reducedMotion) {
+  // Short viewports at high zoom need the full height of both paragraphs.
+  if (!reducedMotion) gsap.matchMedia().add("(min-height: 340px)", () => {
     section.classList.add("ice-animated");
+    resize();
     gsap.registerPlugin(ScrollTrigger);
-    gsap.set(deep, { autoAlpha: 0 });
-    deep.inert = true;
+    // Opacity keeps both text-only chapters available to screen readers.
+    deep.style.opacity = "0";
+    deep.style.pointerEvents = "none";
     gsap.to(state, {
       progress: 1,
       ease: "none",
@@ -161,14 +159,21 @@ export function animateIceberg(reducedMotion) {
       onUpdate: () => {
         const introOpacity = 1 - smooth((state.progress - .43) / .12);
         const deepOpacity = smooth((state.progress - .55) / .12);
-        gsap.set(intro, { autoAlpha: introOpacity });
-        gsap.set(deep, { autoAlpha: deepOpacity });
-        intro.inert = introOpacity === 0;
-        deep.inert = deepOpacity === 0;
+        // Keep GSAP's opacity precision without retaining a tween per frame.
+        intro.style.opacity = Math.round(introOpacity * 10000) / 10000;
+        deep.style.opacity = Math.round(deepOpacity * 10000) / 10000;
+        deep.style.pointerEvents = deepOpacity ? "auto" : "none";
         render();
       },
     });
-  }
-  resize();
-  window.addEventListener("resize", resize);
+    return () => {
+      section.classList.remove("ice-animated");
+      intro.style.removeProperty("opacity");
+      deep.style.removeProperty("opacity");
+      deep.style.removeProperty("pointer-events");
+      resize();
+      render();
+    };
+  });
+  start();
 }

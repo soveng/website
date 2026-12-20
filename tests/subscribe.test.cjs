@@ -22,6 +22,41 @@ test('signup validation, confirmation, privacy, and upstream failures', async ()
     for (const body of [{email:'bad',cohort:'summer'},{email:'ok@example.com',cohort:'other'},'{broken']) assert.equal((await request(body)).statusCode,400);
     assert.equal((await request({website:'spam'})).statusCode,200);
     assert.equal(calls.length,0);
+    const validFields = {email:'person@example.com',cohort:'summer'};
+    const formHeaders = {host:'example.com','content-type':'application/x-www-form-urlencoded'};
+    for (const body of [null, [], 42, true, {email:[],cohort:'summer'},
+      {...validFields,website:1}, {...validFields,extra:'x'},
+      {...validFields,cohort:{}}, Object.assign(Object.create({}),validFields),
+      {...validFields, website:['', 'spam']},
+      'null', '[]', '{"email":',
+    ]) {
+      assert.equal((await request(body)).statusCode,400);
+    }
+    for (const body of ['email=a%40example.com&email=b%40example.com&cohort=summer',
+      'email=a%40example.com&cohort=summer&cohort=mountain',
+      'website=&website=spam', 'email=%ZZ&cohort=summer', 'email=%FF&cohort=summer']) {
+      assert.equal((await request(body,{headers:formHeaders})).statusCode,400);
+    }
+    const badRequest = {method:'POST',headers:{host:'example.com'},get body(){throw Error('body');}};
+    const badResponse = {setHeader(){},end(value){this.body=value;}};
+    await subscribe(badRequest,badResponse);
+    assert.equal(badResponse.statusCode,400);
+    assert.equal((await request(validFields,{headers:{host:'example.com','content-length':'invalid'}})).statusCode,400);
+    assert.equal((await request(validFields,{headers:{host:'example.com','content-length':'2049'}})).statusCode,413);
+    assert.equal((await request({...validFields,website:'é'.repeat(1025)})).statusCode,413);
+    assert.equal((await request('é'.repeat(1025))).statusCode,413);
+    assert.equal(calls.length,0);
+    // Exact raw byte boundary succeeds; one additional byte fails.
+    const raw = JSON.stringify(validFields);
+    assert.equal((await request(raw.padEnd(2048,' '))).statusCode,200);
+    assert.equal((await request(raw.padEnd(2049,' '))).statusCode,413);
+    const parsed = {...validFields,website:'x'.repeat(2048-Buffer.byteLength(validFields.email+validFields.cohort))};
+    assert.equal((await request(parsed)).statusCode,200);
+    assert.equal((await request({...parsed,website:parsed.website+'x'})).statusCode,413);
+    assert.equal((await request(Object.assign(Object.create(null),validFields))).statusCode,200);
+    assert.equal((await request(validFields,{headers:{host:'example.com','content-length':'2048'}})).statusCode,200);
+    assert.equal(calls.length,3);
+    calls = [];
     delete process.env.BUTTONDOWN_API_KEY;
     assert.equal((await request()).statusCode,503);
     process.env.BUTTONDOWN_API_KEY='test-server-secret';

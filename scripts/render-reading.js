@@ -3,9 +3,11 @@ import { renderWeeklyLoop } from './render-weekly-loop.js';
 import { renderLifePath } from './render-life-path.js';
 import { renderDialogos } from './render-dialogos.js';
 import { readFrontmatter } from './frontmatter.js';
-import { readdirSync } from 'node:fs';
+import { imageSize } from 'image-size';
+import { readdirSync, readFileSync } from 'node:fs';
 import { json, frontmatter, escape as e, slug, richMarkdown as md } from './legacy-content.js';
-import { image, link } from './content-markup.js';
+import { losslessSource } from './lossless-picture.js';
+import { link } from './content-markup.js';
 
 const quote = q =>
   q
@@ -47,7 +49,8 @@ export function generateReading({ write, layout }) {
       <div class="reading-layout"><nav class="reading-menu" aria-label="On this page"><span class="reading-menu-label" aria-hidden="true">On this page</span>${name === 'concept' ? link('#dia-logos', 'Dia-Logos', '') : ''}${sectionMarkup}</nav><div>
       ${name === 'loop' ? quote(quotes.find(q => q.id === 'epictetus-habits')) : ''}
       ${sections.map(section => renderSection(section, quotes, name === 'loop')).join('')}
-      ${name === 'loop' ? link('/podcast/', 'Next: Listen to some of our conversations →') : ''}</div></div>`
+      ${name === 'loop' ? link('/podcast/', 'Next: Listen to some of our conversations →') : ''}</div></div>
+      <script type="module" src="/src/reading-artwork.js"></script>`
       )
     );
   }
@@ -67,19 +70,28 @@ export function generateReading({ write, layout }) {
   }
 }
 
+function readingImage(src, title) {
+  const { width, height } = imageSize(readFileSync(`public${src}`));
+  return `<picture class="reading-artwork" style="aspect-ratio:${width}/${height}">
+    ${losslessSource(src)}
+    <img width="${width}" height="${height}" src="${e(src)}" alt="${e(title)}" loading="lazy" decoding="async">
+  </picture>`;
+}
+
 function renderSection(s, quotes, isLoop) {
   const anchors = [...(s.legacyAnchors || [])];
   if (isLoop && s.id === 'the-weekend') anchors.unshift('weekend-walks');
   if (isLoop && s.id === 'monday-movement') anchors.unshift('monday-mornings');
   if (isLoop && s.id === 'thursday-time-off') anchors.unshift('thursday-build-day');
   const content = md(s.content);
+  const src = s.image && '/assets/images/' + s.image;
   const bullets = s.bulletpoints?.length && s.bulletpoints.map(point => `<li>${md(point)}</li>`).join('');
   const pullquote = s.pullquote || (s.quote_section && quotes.find(q => q.section === s.quote_section));
   return (
     `<section class="reading-section" id="${e(s.id)}">` +
     anchors.map(id => `<span class="legacy-anchor" id="${e(id)}"></span>`).join('') +
     `<h2>${e(s.title)}</h2><div class="prose">${content}${bullets ? `<ul>${bullets}</ul>` : ''}</div>
-      ${s.image ? (s.id === 'weekly-loop' ? renderCreationLoop() : image('/assets/images/' + s.image, s.title)) : ''}
+      ${s.image ? (s.id === 'weekly-loop' ? renderCreationLoop() : readingImage(src, s.title)) : ''}
       ${quote(pullquote)}<div class="prose">${md(s.afterContent || '')}</div>${s.link ? link(s.link, 'Explore more →') : ''}</section>`
   );
 }

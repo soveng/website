@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import sanitizeHtml from 'sanitize-html';
+import { Parser } from 'htmlparser2';
 import { bellMeme } from './bell-meme.js';
 import { escapeHtmlOrEmpty as escape } from './escape-html.js';
 import { responsiveArtwork } from './podcast-artwork.js';
@@ -11,6 +12,28 @@ const safeUrl = url => {
   if (!/^https?:\/\//.test(url || "")) throw new Error(`Invalid podcast URL: ${url}`);
   return escape(url);
 };
+
+// Return plain text; renderLayout escapes it for metadata attributes.
+export function episodeDescription(ep) {
+  const parts = [];
+  const parser = new Parser({
+    ontext: text => parts.push(text),
+    onopentag: tag => { if (['p', 'br', 'li', 'div', 'h2', 'h3'].includes(tag)) parts.push(' '); },
+    onclosetag: tag => { if (['p', 'li', 'div', 'h2', 'h3'].includes(tag)) parts.push(' '); },
+  }, { decodeEntities: true });
+  parser.end(sanitizeHtml(ep.description || ep['itunes:summary'] || '', {
+    allowedTags: ['p', 'br', 'li', 'div', 'h2', 'h3'], allowedAttributes: {},
+  }));
+  // Stop at the feed's repeated listening links and chapter lists.
+  const text = parts.join('').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/gu, ' ')
+    .split(/ (?:Listen on (?:soveng\.com|sovereignengineering\.io)|In this dialogue:|(?:Books|Articles) mentioned:)/i, 1)[0].trim()
+    || `${ep.title} on No Solutions.`;
+  const chars = Array.from(text);
+  if (chars.length <= 160) return text;
+  const excerpt = chars.slice(0, 159).join('');
+  const boundary = excerpt.lastIndexOf(' ');
+  return (boundary >= 100 ? excerpt.slice(0, boundary) : excerpt).trimEnd() + '…';
+}
 
 export function readPodcastEpisodes() {
   const xml = readFileSync("public/dialogues.xml", "utf8");
@@ -51,7 +74,7 @@ export function generatePodcast({ write, layout, episodes }) {
     const audio = safeUrl(ep.enclosure["@_url"]);
     const transcript = ep["podcast:transcript"];
     const notes = ep["podcast:contentLink"];
-    write(`podcast/${ep.slug}/index.html`, layout(`${ep.title} — No Solutions`, description, `/podcast/${ep.slug}/`, `
+    write(`podcast/${ep.slug}/index.html`, layout(`${ep.title} — No Solutions`, episodeDescription(ep), `/podcast/${ep.slug}/`, `
       <a class="text-link" href="/podcast/">← All dialogues</a>
       <header class="episode-hero"><img ${responsiveArtwork(ep["itunes:image"]["@_href"], "(max-width: 720px) 240px, (max-width: 1440px) 29vw, 400px")} fetchpriority="high" alt="Dialogue artwork"><div><p class="section-index">No Solutions</p><h1>${escape(ep.title)}</h1>${meta(ep)}
       <audio controls preload="none" aria-label="${escape(ep.title)}"><source src="${audio}" type="${escape(ep.enclosure["@_type"] || "audio/mpeg")}">Your browser does not support audio playback.</audio>

@@ -9,10 +9,13 @@ const clamp = x => Math.max(0, Math.min(1, x));
 let frame = 0;
 function draw() {
   frame = 0;
-  for (const {section, stage, routes, labels} of loops) {
+  for (const loop of loops) {
+    const {section, stage, routes, labels} = loop;
     const animated = !reduced.matches && !short.matches;
     section.classList.toggle('creation-loop-ready', animated);
     const progress = animated ? clamp((96-section.getBoundingClientRect().top) / Math.max(1,section.offsetHeight-stage.offsetHeight)) : 1;
+    if (progress === loop.progress) continue;
+    loop.progress = progress;
     routes.forEach((route,i) => {
       const t = clamp(progress * 3 - i);
       route.setAttribute('stroke-dashoffset', 1 - t*t*(3-2*t));

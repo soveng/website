@@ -116,8 +116,7 @@ export function generateArchivedContest({ write, layout }) {
         `</section>` +
         `<ol class="contest-prizes">${contest.prizes
           .map(([place, amount]) => `<li><span>${place}</span><strong>${amount}</strong> sats</li>`)
-          .join('')}</ol>${requirements}</div></div></article>` +
-        `<script type="module" src="/src/blog/entry.js"></script>`
+          .join('')}</ol>${requirements}</div></div></article>`
     )
   );
 }

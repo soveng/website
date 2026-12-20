@@ -22,23 +22,32 @@ if (form) {
     const target = document.getElementById(id);
     return target?.classList.contains('project-record') ? target : null;
   }
-  function update(save = true) {
+  function update(save = true, focusMore = false) {
     const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const active = !searchFirst || words.length > 0 || Boolean(cohort?.value);
     grid.hidden = !active && !linkedCard;
-    const matching = cards.filter(card => (active || card === linkedCard) && (!cohort?.value || card.dataset.cohort === cohort.value) && words.every(word => card.dataset.search.includes(word)));
-    cards.forEach(card => { card.hidden = true; });
-    matching.slice(0, limit).forEach(card => { card.hidden = false; });
-    status.textContent = `${matching.length} ${matching.length === 1 ? 'project' : 'projects'}${matching.length > limit ? ` · Showing ${limit}` : ''}`;
+    const selectedCohort = cohort?.value;
+    let count = 0;
+    let firstHidden = null;
+    for (const card of cards) {
+      const matches = (!selectedCohort || card.dataset.cohort === selectedCohort) && words.every(word => card.dataset.search.includes(word));
+      if (focusMore && !firstHidden && card.hidden && matches) firstHidden = card;
+      const included = (active || card === linkedCard) && matches;
+      if (included) count++;
+      const hidden = !included || count > limit;
+      if (card.hidden !== hidden) card.hidden = hidden;
+    }
+    status.textContent = `${count} ${count === 1 ? 'project' : 'projects'}${count > limit ? ` · Showing ${limit}` : ''}`;
     status.hidden = !active && !linkedCard;
-    empty.hidden = !active || matching.length > 0;
-    if (more) more.hidden = matching.length <= limit;
+    empty.hidden = !active || count > 0;
+    if (more) more.hidden = count <= limit;
     if (save) {
       const url = new URL(location.href);
       if (!linkedCard && hashCard()) url.hash = '';
       for (const [key, value] of [['q', query.value.trim()], ['cohort', cohort?.value]]) value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
       history.replaceState(null, '', url);
     }
+    return firstHidden;
   }
   form.addEventListener('submit', event => event.preventDefault());
   function applyFilters() {
@@ -49,8 +58,8 @@ if (form) {
   form.addEventListener('input', applyFilters);
   form.addEventListener('reset', () => requestAnimationFrame(() => { applyFilters(); query.focus(); }));
   more?.addEventListener('click', () => {
-    const firstHidden = cards.filter(c => c.hidden).find(c => (!cohort?.value || c.dataset.cohort === cohort.value) && query.value.trim().toLowerCase().split(/\s+/).every(w => c.dataset.search.includes(w)));
-    limit += 18; update();
+    limit += 18;
+    const firstHidden = update(true, true);
     if (firstHidden) { firstHidden.tabIndex = -1; firstHidden.focus({ preventScroll: true }); }
   });
   function revealHash() {
@@ -64,7 +73,7 @@ if (form) {
   window.addEventListener('hashchange', revealHash);
 }
 document.querySelectorAll('.project-mark img').forEach(img => {
-  const fallback = () => { img.hidden = true; img.parentElement.classList.add('missing-mark'); };
+  const fallback = () => { img.hidden = true; img.closest('.project-mark').classList.add('missing-mark'); };
   img.addEventListener('error', fallback);
   if (img.complete && !img.naturalWidth) fallback();
 });

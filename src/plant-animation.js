@@ -38,10 +38,14 @@ export function createPlantAnimation(canvas, species, seed, reduced = false, opt
     }))
   );
 
+  let previousSize = null;
+
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
+    if (previousSize && previousSize.width === width && previousSize.height === height && previousSize.ratio === ratio) return;
+    previousSize = { width, height, ratio };
     if (papyrusCacheWidth !== Math.round(width * ratio)) {
       papyrusCrownCache.clear();
       papyrusCacheWidth = Math.round(width * ratio);

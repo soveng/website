@@ -55,7 +55,7 @@
 .project-story-hero .content-lead { font-size:22px; }
 .project-identity { position:relative; aspect-ratio:1; background:radial-gradient(circle,rgba(111,132,100,.15),transparent 70%); color:#46503e; }
 .project-identity svg { width:100%; height:100%; }
-.project-identity > img,.project-identity > span { position:absolute; width:24%; height:24%; object-fit:contain; top:38%; left:38%; }
+.project-identity > img,.project-identity > picture > img,.project-identity > span { position:absolute; width:24%; height:24%; object-fit:contain; top:38%; left:38%; }
 .project-identity > span { display:grid; place-items:center; color:var(--bone); font:clamp(48px,7vw,100px)/1 var(--serif); }
 /* The plant shares the hero's space and grows from the story divider. */
 .project-story-hero.has-plant { position:relative; isolation:isolate; display:flex; min-height:700px; padding:64px 0 56px; overflow:clip; }
@@ -76,6 +76,8 @@
   .has-plant .project-tagline { max-width:20ch; font-size:27px; }
   .has-plant .content-lead { width:76%; font-size:20px; }
   .project-plant-art { width:125%; top:0; right:-45%; mask-image:linear-gradient(to right,transparent 12%,rgba(0,0,0,.35) 35%,black 58%); }
+  /* Keep the fallback logo in the strip beside the 76% text column. */
+  .project-plant-fallback { left:54%; width:min(16%,110px); height:auto; }
   .project-plant-art[data-plant-species="mycelium"] { top:150px; mask-image:linear-gradient(to right,transparent 20%,rgba(0,0,0,.25) 40%,black 65%); }
 }
 .story-layout { display:grid; grid-template-columns:1fr 2fr; gap:7vw; padding:60px 0; border-top:1px solid #333; }

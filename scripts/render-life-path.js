@@ -1,5 +1,5 @@
 export function renderLifePath() {
-  const source='/assets/images/www-life-path.png';
+  const source='/assets/images/www-life-path-lossless.webp';
   const artwork=`<image href="${source}" width="1920" height="1080"/><g fill="#e64abc"><circle cx="247" cy="538" r="16"/><circle cx="968" cy="493" r="16"/></g>`;
   return `<section id="life-path" class="life-path" aria-label="From past decisions to future possibilities">
     <figure class="life-path-stage">

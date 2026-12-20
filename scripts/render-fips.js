@@ -14,7 +14,7 @@ export function renderFips(escape) {
     <header class="fips-hero">
       <div class="fips-title">
         <p class="section-index">${escape(fips.number)} / ${escape(fips.location)}, Portugal</p>
-        <h1>21 Days of <span>FIPS</span></h1>
+        <h1>21 Days of&nbsp;<span>FIPS</span></h1>
       </div>
       <svg class="fips-sky" viewBox="0 0 850 760" role="img" aria-label="The FIPS mesh as a constellation over the lights of Funchal">${fipsSky()}</svg>
       <script type="module" src="/src/fips-mesh.js"></script>

@@ -4,7 +4,10 @@ import { renderSignup } from './render-signup.js';
 import { cohortDates } from './upcoming-cohorts.js';
 import { applications, resolveApplications } from './applications.js';
 
-const recruitmentClipping = '<img src="/assets/images/men-wanted.png" width="600" height="387" loading="lazy" decoding="async" alt="Men wanted for hazardous journey. Small wages, bitter cold, long months of complete darkness, constant danger, safe return doubtful. Honour and recognition in case of success. Ernest Shackleton.">';
+const recruitmentClipping = `<picture>
+  <source type="image/webp" srcset="/assets/images/men-wanted-lossless.webp">
+  <img src="/assets/images/men-wanted.png" width="600" height="387" loading="lazy" decoding="async" alt="Men wanted for hazardous journey. Small wages, bitter cold, long months of complete darkness, constant danger, safe return doubtful. Honour and recognition in case of success. Ernest Shackleton.">
+</picture>`;
 
 export function renderApply(settings) {
   const banner = renderApplicationBanner(settings);

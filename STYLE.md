@@ -14,6 +14,8 @@ and CSS rules across lines. Keep unrelated formatting out of the diff.
   `content/faq.md` and keep its price placeholder. Historical milestones belong
   in `content/timeline.json`.
 - Edit projects in `content/projects.json` and stories in `content/project-stories.json`.
+  Story plant species and seeds also supply the homepage garden.
+  `scripts/homepage-garden.js` selects its stories and resolves `index.html` tokens.
   See [README](README.md) for the podcast feed, artwork and other content.
 - `vite.config.js` runs generators in `scripts/`. Vite restarts automatically
   after JSON and Markdown changes under `content/`. Restart `npm run dev`
