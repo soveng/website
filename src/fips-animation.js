@@ -1,5 +1,8 @@
+import { createRootLayer } from './fips-webgl.js';
+
 // FIPS grows underground from the exact base of the TollGate mangrove.
 export function createFipsAnimation(canvas, reducedMotion, { standalone = false, theme = "light" } = {}) {
+  const followScroll = !standalone && !reducedMotion;
   const color = (light, dark) => theme === "dark" ? dark : light;
   // On portrait phones the readback hint avoids stalls on thousands of fine strokes.
   // A canvas keeps its original context through later rotations.
@@ -47,7 +50,11 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   for (const angle of [.35, .9, 1.5, 2.15, 2.75]) {
     grow(trunk.end, angle, .23 + random() * .03, 1, trunk);
   }
-  const ancestry = branch => branch ? [...ancestry(branch.parent), branch] : [];
+  function ancestry(branch, route = []) {
+    route.length = 0;
+    for (; branch; branch = branch.parent) route.push(branch);
+    return route.reverse();
+  }
   const deepest = tips.reduce((a, b) => a.end.y > b.end.y ? a : b);
   let sortedTips = [...tips].sort((a, b) => a.end.x - b.end.x);
   let routes = [ancestry(sortedTips[Math.floor(sortedTips.length * .15)]), ancestry(deepest), ancestry(sortedTips[Math.floor(sortedTips.length * .85)])];
@@ -55,9 +62,31 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   const desktop = { branches: [...branches], tips: sortedTips, routes, rootDepth };
   let portrait = false;
 
+  let stem;
+  const trips = [-1, -1, -1];
+  let returnOffset = 1 / 3;
+  const grown = (branch, progress) => branch && branch.arrival + branch.duration <= progress;
+
+  function changeRoute(route, progress, minY = .55) {
+    // Pick only completed paths. Leave the other two destinations alone.
+    const available = branch => grown(branch, progress) && !routes.some(r => r.at(-1) === branch);
+    const tips = sortedTips.filter(available);
+    const lower = tips.filter(tip => tip.end.y > minY);
+    if (minY > .55 && !lower.length) return false;
+    // On short screens the stem can be ready before the first side shoots.
+    const choices = lower.length ? lower : tips.length ? tips : branches.filter(available);
+    const tip = choices[Math.floor(Math.random() * choices.length)];
+    ancestry(tip || stem[0], route);
+    return true;
+  }
+
+  const growthTime = progress => portrait && followScroll ? progress : progress / .65;
+  const packetStart = () => portrait && followScroll ? .42 : .5;
+
   function layoutRoots(width, height) {
     portrait = width <= 720 && height > width;
     branches.length = 0;
+    stem = null;
     if (!portrait) {
       branches.push(...desktop.branches);
       sortedTips = desktop.tips; routes = desktop.routes; rootDepth = desktop.rootDepth;
@@ -69,9 +98,9 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     const ends = [];
     // Portrait curves stay between their endpoints vertically. Include the
     // longest hair, round caps and antialiasing in each branch's bounds.
-    const margin = .021 * width + 8;
+    const margin = Math.max(16, .021 * width + 8); // Include the leading dot's glow.
     const point = (x, y) => ({ x: x / width, y: y / height });
-    function segment(start, end, parent, depth, bend) {
+    function segment(start, end, parent, depth, bend, mainRoot = false) {
       const branch = { start, end, parent, depth,
         top: Math.min(start.y, end.y) * height - margin,
         bottom: Math.max(start.y, end.y) * height + margin,
@@ -79,6 +108,12 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
         arrival: Math.min(.49, start.y * .5),
         hairs: Array.from({ length: 3 }, () => ({ t: .2 + random() * .65, side: random() > .5 ? 1 : -1, length: .009 + random() * .012 })),
       };
+      if (followScroll) {
+        // Start each segment at its parent's tip. The main root travels .96 of
+        // the canvas height, then the last four side shoots finish before .94.
+        branch.arrival = parent ? parent.arrival + parent.duration : .22;
+        branch.duration = mainRoot ? (end.y - start.y) * .62 : .03;
+      }
       branches.push(branch);
       return branch;
     }
@@ -97,15 +132,21 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     for (let index = 1; index <= count; index++) {
       const t = index === count ? 1 : (index + (random() - .5) * .45) / count;
       const x = width * (rootX + Math.sin(t * Math.PI * 3) * .075 + smooth((t - .55) / .45) * .25);
-      const branch = segment(start, point(x, height * .96 * t), parent, .4 + t * 2.5, (random() - .5) * 30);
+      const branch = segment(start, point(x, height * .96 * t), parent, .4 + t * 2.5, (random() - .5) * 30, true);
       const side = index % 2 ? -1 : 1;
       lateral(branch.end, (side < 0 ? 2.65 : .55) + (random() - .5) * .35, Math.min(80, width * .2) * (.7 + random() * .4), branch, 2);
       parent = branch; start = branch.end;
     }
     ends.push(parent);
     sortedTips = ends.sort((a, b) => a.end.x - b.end.x);
-    const lower = ends.filter(branch => branch.end.y > .55);
-    routes = [ancestry(lower[0] || parent), ancestry(parent), ancestry(lower[lower.length - 1] || parent)];
+    if (followScroll) {
+      stem = ancestry(parent);
+      routes = [[], [], []];
+      trips.fill(-1);
+    } else {
+      const lower = ends.filter(branch => branch.end.y > .55);
+      routes = [ancestry(lower[0] || parent), ancestry(parent), ancestry(lower[lower.length - 1] || parent)];
+    }
   }
   let visible = false;
   let frame = 0;
@@ -113,14 +154,25 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   let previousTime = 0;
   let rootsCache = null;
   let lastGrowth = null;
+  let lastProgress;
+  let gpu;
+  let overlayHasInk = false;
+
+  function fallback() {
+    gpu?.layer.remove();
+    gpu = null;
+    lastGrowth = rootsCache = null;
+    draw();
+  }
 
   function redrawTop(from, to, height, ratio) {
     // Repaint from the highest branch that grows or retracts on this step.
-    const earlier = Math.min(from, to) / .65;
-    const later = Math.max(from, to) / .65;
+    const earlier = growthTime(Math.min(from, to));
+    const later = growthTime(Math.max(from, to));
+    if (stem && earlier <= .22) return 0;
     let top = height;
     for (const branch of branches) {
-      if (earlier - branch.arrival < .2 && later > branch.arrival) top = Math.min(top, branch.top);
+      if (earlier - branch.arrival < (branch.duration ?? .2) && later > branch.arrival) top = Math.min(top, branch.top);
     }
     // Keep the clip edge on a physical pixel even at fractional DPR.
     return Math.max(0, Math.floor(top * ratio) / ratio);
@@ -128,7 +180,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
 
   function tick(time) {
     frame = 0;
-    if (!visible || state.reducedMotion || document.hidden || state.progress < .5) { rootsCache = null; previousTime = 0; return; }
+    if (!visible || state.reducedMotion || document.hidden || state.progress < packetStart()) { rootsCache = null; previousTime = 0; return; }
     if (previousTime) elapsed += Math.min(time - previousTime, 50) / 1000;
     previousTime = time;
     draw();
@@ -153,19 +205,36 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     const canvasRect = !portrait && canvas.getBoundingClientRect();
     const titleRect = !portrait && copy?.querySelector("h3").getBoundingClientRect();
     const textRect = !portrait && copy?.querySelector("p").getBoundingClientRect();
-    // Portrait branches and hairs finish by (.49 + .2) * .65, before packets start at .5.
+    // Wait until all side shoots have grown before caching the finished layer.
     // Only landscape rootlets follow the moving title and description.
-    const finished = portrait ? progress >= .45 : progress === 1;
+    const finish = followScroll ? .94 : .45;
+    const finished = portrait ? progress >= finish : progress === 1;
     const active = visible && !state.reducedMotion && !document.hidden;
-    const growing = active && portrait && !finished && previousSize.width === width
+    const useLayer = gpu && portrait && !state.reducedMotion;
+    if (gpu) {
+      const display = useLayer ? 'block' : 'none';
+      if (gpu.layer.style.display !== display) gpu.layer.style.display = display;
+    }
+    // A moving packet can leave ink above the growing tips on the Canvas fallback.
+    const packets = progress >= packetStart();
+    const leading = !!stem && progress >= .21 && !packets;
+    const growing = !useLayer && active && portrait && !finished && !packets && previousSize?.width === width
       && previousSize.height === height && previousSize.copyTop === copyTop;
+    if (growing && lastGrowth === progress) return;
     const top = growing && lastGrowth !== null ? redrawTop(lastGrowth, progress, height, previousSize.ratio) : 0;
     lastGrowth = growing ? progress : null;
-    context.clearRect(0, top, width, height - top);
+    if (!useLayer || overlayHasInk) context.clearRect(0, top, width, height - top);
+    overlayHasInk = !useLayer || packets || leading;
 
-    const cacheable = finished && active
+    // While scrolling, avoid allocating a snapshot for every growth step.
+    const paused = portrait && packets && progress === lastProgress;
+    // Retire a short route only once the entire path has scrolled out of view.
+    const hiddenHeight = stem && packets ? -canvas.getBoundingClientRect().top : 0;
+    const advancing = progress > lastProgress;
+    lastProgress = progress;
+    const cacheable = !useLayer && (finished || paused) && active
       && canvas.width * canvas.height <= 4 * 1024 * 1024;
-    const geometry = cacheable ? (portrait ? [width, height, copyTop] : [
+    const geometry = cacheable ? (portrait ? [width, height, copyTop, finished ? 1 : progress] : [
       width, height, copyTop,
       copy && titleRect.right - canvasRect.left, titleRect?.width,
       copy && textRect.bottom - canvasRect.top,
@@ -192,7 +261,10 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
       }
     }
 
-    if (rootsCache?.image) {
+    if (useLayer) {
+      // Canvas draws packets over the current root layer.
+      gpu.draw(growthTime(Math.min(progress, finish)));
+    } else if (rootsCache?.image) {
       context.save();
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.globalAlpha = 1;
@@ -201,7 +273,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     } else {
       for (const branch of branches) {
         if (top && branch.bottom < top) continue;
-        const growth = smooth((progress / .65 - branch.arrival) / .2);
+        const growth = smooth((growthTime(progress) - branch.arrival) / (branch.duration ?? .2));
         if (!growth) continue;
         // Only crossing strokes need a clip. Clipping the rest can change edge shading.
         const crosses = top && branch.top < top;
@@ -255,20 +327,7 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
       }
     }
 
-    // Slow, repeated packets make the network readable even while scrolling pauses.
-    if (progress >= .5) routes.forEach((route, routeIndex) => {
-      const phase = state.reducedMotion ? .65 : (elapsed / 12 + routeIndex / 3) % 1;
-      const travel = phase * route.length;
-      const reverse = routeIndex === 1;
-      const ordered = reverse ? [...route].reverse() : route;
-      ordered.forEach((branch, index) => {
-        const head = clamp(travel - index);
-        const tail = clamp(travel - .85 - index);
-        if (head > tail) filament(branch, reverse ? 1 - tail : tail, reverse ? 1 - head : head, "rgba(218,75,43,.9)", 2.4 * size);
-      });
-      const branch = ordered[Math.min(ordered.length - 1, Math.floor(travel))];
-      const t = travel % 1;
-      const p = project(at(branch, reverse ? 1 - t : t));
+    function drawDot(p, glowOnly = false) {
       const radius = Math.max(15, 20 * size);
       const glow = context.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
       glow.addColorStop(0, "rgba(237,110,65,.65)");
@@ -276,11 +335,57 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
       context.globalAlpha = inkOpacity(p.y);
       context.fillStyle = glow;
       context.fillRect(p.x - radius, p.y - radius, radius * 2, radius * 2);
+      if (glowOnly) return;
       context.beginPath(); context.arc(p.x, p.y, Math.max(2.5, 3 * size), 0, Math.PI * 2);
       context.fillStyle = "#ed5834"; context.fill();
+    }
+
+    // Follow the exact growing tip on scroll, without starting the packet clock.
+    if (leading) {
+      const branch = stem.find(segment => !grown(segment, progress));
+      const reach = smooth((progress - branch.arrival) / branch.duration);
+      drawDot(project(at(branch, reach)), progress < .22);
+    }
+
+    // Slow, repeated packets make the network readable even while scrolling pauses.
+    if (packets) routes.forEach((route, routeIndex) => {
+      const reverse = routeIndex === 1;
+      const cycle = elapsed / 12 + (stem && reverse ? returnOffset : routeIndex / 3);
+      const trip = Math.floor(cycle);
+      if (stem && (trips[routeIndex] !== trip || !grown(route.at(-1), progress)
+          || (advancing && hiddenHeight > 0 && route.every(branch => branch.bottom < hiddenHeight)))) {
+        trips[routeIndex] = trip;
+        changeRoute(route, progress);
+      }
+      const phase = state.reducedMotion ? .65 : cycle % 1;
+      let travel = phase * route.length;
+      // Once the upward dot exits, start its next trip at a visible tip.
+      if (stem && reverse && hiddenHeight > 0 && hiddenHeight < height * .9) {
+        const head = route[route.length - 1 - Math.floor(travel)];
+        const minY = Math.max(.55, (hiddenHeight + 48) / height);
+        if (at(head, 1 - travel % 1).y * height < hiddenHeight && changeRoute(route, progress, minY)) {
+          returnOffset = trip - elapsed / 12;
+          travel = 0;
+        }
+      }
+      // The original trail spans less than one segment. Visit only the segments it touches.
+      const current = Math.floor(travel);
+      const tailStart = travel - .85;
+      for (let index = Math.max(0, Math.floor(tailStart)); index <= current; index++) {
+        const branch = route[reverse ? route.length - 1 - index : index];
+        const head = clamp(travel - index);
+        const tail = clamp(tailStart - index);
+        const from = reverse ? 1 - tail : tail;
+        const to = reverse ? 1 - head : head;
+        if (from !== to) filament(branch, from, to, "rgba(218,75,43,.9)", 2.4 * size);
+      }
+      const branch = route[reverse ? route.length - 1 - current : current];
+      const t = travel % 1;
+      const p = project(at(branch, reverse ? 1 - t : t));
+      drawDot(p);
     });
     context.globalAlpha = 1;
-    if (visible && !state.reducedMotion && !document.hidden && progress >= .5 && !frame) frame = requestAnimationFrame(tick);
+    if (active && packets && !frame) frame = requestAnimationFrame(tick);
   }
 
   let previousSize;
@@ -311,6 +416,18 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    // Limit the extra layer to the same pixel budget as the Canvas snapshot.
+    if (followScroll && portrait && gpu !== null && width && height) {
+      if (canvas.width * canvas.height > 4 * 1024 * 1024) return fallback();
+      try {
+        gpu ??= createRootLayer(canvas, theme === 'dark', fallback);
+        gpu?.layout(branches, at, width, height, ratio, copyTop);
+      } catch (error) {
+        console.warn('FIPS WebGL unavailable', error);
+        fallback();
+        return;
+      }
+    }
     draw();
   }
   const observer = new IntersectionObserver(([entry]) => {
@@ -328,8 +445,8 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   window.addEventListener("resize", resize);
   document.fonts.ready.then(resize);
   function drawProgress() {
-    // While packets move, the existing tick paints the same completed portrait roots.
-    if (portrait && frame && state.progress >= .5 && !state.reducedMotion && !document.hidden) return;
+    // While packets move, the existing tick also paints changes to portrait roots.
+    if (portrait && frame && state.progress >= packetStart() && !state.reducedMotion && !document.hidden) return;
     draw();
   }
   return { state, draw: drawProgress };

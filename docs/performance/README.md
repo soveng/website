@@ -43,14 +43,29 @@ GPU, so check actual playback on other devices.
   A jump or print can expose an unprepared scene. Draw it immediately.
   Ignore resize events when size and pixel ratio stay unchanged.
 - [Garden](../../src/main.js). Initialize TollGate before FIPS reads its root
-  position. [FIPS](../../src/fips-animation.js) repaints changing portrait
-  branches during growth. Once growth finishes, reuse the roots and draw
-  moving packets separately. Check reverse growth and toolbar resizing near
-  testimonials. The canvas readback hint helps these fine strokes on the Moto G06
-  but slows the globe. Both FIPS canvases use the same setting, chosen
-  at creation when motion is enabled, the pointer is coarse and the
-  viewport is portrait and at most 720 CSS px wide.
-  Rotation keeps that setting.
+  position. Check reverse growth and toolbar resizing near testimonials.
+
+## FIPS on the homepage
+
+For portrait canvases up to 720 CSS pixels wide, [FIPS](../../src/fips-animation.js)
+tries [WebGL 2](../../src/fips-webgl.js) for roots. Canvas 2D draws the orange dots
+and trails. If setup fails, the layer exceeds 4,194,304 pixels or the context
+is lost, Canvas draws both. The standalone project, wide layouts and reduced
+motion at startup retain their Canvas rendering.
+
+On portrait touch devices up to 720 CSS pixels wide with motion enabled, the
+2D context and its snapshot request the readback hint at creation. Rotation
+keeps that setting. On the Moto G06 this helps fine roots but slows the globe.
+
+Scroll down from `/#tollgate`. At 21% of the FIPS section, look for a glow
+at the base. At 22% a dot follows the growing root. At 42% three dots travel
+along randomly chosen, fully grown paths. Reverse through these points.
+The upward dot can start a new trip early when it leaves the top of the screen.
+
+Pause with the FIPS heading near mid-screen for at least 12 seconds. Repeat
+with WebGL disabled. Check for gaps over 210 ms while enough grown branches
+remain in view. [Moto measurements](fips-dot-visibility.png) count a dot
+when its center is inside the viewport. Routes vary between runs.
 
 ## Compare two builds
 
