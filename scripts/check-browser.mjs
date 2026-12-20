@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { resolve, sep } from 'node:path';
 import { existsSync } from 'node:fs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_PATH || 'playwright-core');
+const { chromium, webkit } = await import(process.env.PLAYWRIGHT_PATH || 'playwright-core');
 const root = resolve('dist');
 const origin = 'https://website.test';
 assert.ok(existsSync(resolve(root, 'index.html')), 'Run npm run build first');
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = process.argv.includes('--webkit')
+  ? await webkit.launch()
+  : await chromium.launch({ channel: 'chrome' });
 const errors = [];
 try {
   const page = await browser.newPage({
@@ -53,6 +55,17 @@ try {
     return rect.top < innerHeight / 2 && rect.bottom > innerHeight / 2;
   });
 
+  // A short viewport at high zoom must expose both paragraphs in flow.
+  await page.setViewportSize({ width: 320, height: 180 });
+  await page.waitForFunction(() => {
+    const chapters = document.querySelectorAll('.ice-stage .chapter');
+    return chapters.length === 2 && [...chapters].every(chapter =>
+      !chapter.inert && getComputedStyle(chapter).opacity === '1' &&
+      chapter.querySelector('.chapter-body').getBoundingClientRect().bottom <= chapter.getBoundingClientRect().bottom);
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready();
+
   // Leave the homepage first. A hash-only navigation keeps the WebGL context.
   await go('/projects/fips/');
   await page.locator('.project-plant-art.is-ready').waitFor();
@@ -80,7 +93,7 @@ try {
   await page.waitForFunction(() => document.querySelector('.shard-canvas').width > 300);
   assert.ok(await page.locator('.shard-canvas').evaluate(el => !!el.getContext('2d')));
   assert.deepEqual(errors, []);
-  console.log('Passed mesh motion, keyboard menu, rotated Back, Canvas fallback and Apply.');
+  console.log('Passed mesh motion, keyboard menu, rotated Back, short viewport, Canvas fallback and Apply.');
 } finally {
   await browser.close();
 }

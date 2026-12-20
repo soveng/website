@@ -133,16 +133,18 @@ export function animateIceberg(reducedMotion) {
     context.globalAlpha = 1;
   }
 
-  const { render, start } = prepareSceneCanvas({
+  const { render, start, resize } = prepareSceneCanvas({
     canvas, context, section, draw, reducedMotion,
     hasProgress: () => state.progress > 0,
   });
 
-  if (!reducedMotion) {
+  // Short viewports at high zoom need the full height of both paragraphs.
+  if (!reducedMotion) gsap.matchMedia().add("(min-height: 340px)", () => {
     section.classList.add("ice-animated");
+    resize();
     gsap.registerPlugin(ScrollTrigger);
-    gsap.set(deep, { autoAlpha: 0 });
-    deep.inert = true;
+    // Opacity keeps both text-only chapters available to screen readers.
+    gsap.set(deep, { opacity: 0, pointerEvents: "none" });
     gsap.to(state, {
       progress: 1,
       ease: "none",
@@ -156,13 +158,19 @@ export function animateIceberg(reducedMotion) {
       onUpdate: () => {
         const introOpacity = 1 - smooth((state.progress - .43) / .12);
         const deepOpacity = smooth((state.progress - .55) / .12);
-        gsap.set(intro, { autoAlpha: introOpacity });
-        gsap.set(deep, { autoAlpha: deepOpacity });
-        intro.inert = introOpacity === 0;
-        deep.inert = deepOpacity === 0;
+        gsap.set(intro, { opacity: introOpacity });
+        gsap.set(deep, { opacity: deepOpacity, pointerEvents: deepOpacity ? "auto" : "none" });
         render();
       },
     });
-  }
+    return () => {
+      section.classList.remove("ice-animated");
+      intro.style.removeProperty("opacity");
+      deep.style.removeProperty("opacity");
+      deep.style.removeProperty("pointer-events");
+      resize();
+      render();
+    };
+  });
   start();
 }

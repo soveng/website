@@ -95,8 +95,16 @@ Run `npm run verify`, then `node scripts/check-browser.mjs` from the project
 root with Chrome and Playwright Core available. If Playwright lives outside
 the project, set `PLAYWRIGHT_PATH` to its absolute `index.mjs` path. This
 optional check reads `dist/` from disk and blocks third-party requests.
-It exercises the mesh, keyboard menu, rotated Back, project motion changes,
-Canvas fallback and Apply. It needs no deployment or signup credentials.
+It exercises the mesh, keyboard menu, rotated Back, high zoom, project motion
+changes, Canvas fallback and Apply. With Playwright's WebKit installed, run
+`node scripts/check-browser.mjs --webkit` for the same checks in that engine.
+Check Safari separately on an iPhone.
+
+At 320 × 180 CSS pixels, both iceberg chapters should stack with readable
+paragraphs. Resize to a normal phone viewport and scroll both ways through
+the transition. With a screen reader, check both headings and paragraphs
+without scrolling first. On the project pages, disable Canvas in a test tab
+and check that each fallback logo fits between the text and the right edge.
 
 Also test Back on a physical phone. Center FIPS on the homepage, open FAQ,
 rotate to landscape, then go Back. The phone can restore the cached page

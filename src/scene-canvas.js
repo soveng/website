@@ -29,7 +29,7 @@ export function prepareSceneCanvas({ canvas, context, section, draw, reducedMoti
   }
 
   function resize() {
-    if (sizeCanvas()) render();
+    if (ready && sizeCanvas()) render();
   }
 
   function activate() {
@@ -51,5 +51,5 @@ export function prepareSceneCanvas({ canvas, context, section, draw, reducedMoti
     }
   }
 
-  return { render, start };
+  return { render, start, resize };
 }
