@@ -2,8 +2,9 @@
 
 ## What to preserve
 
-- [Opening globe](../../src/main.js). Draw all 125 × 80 shards in stable depth
-  order. Keep the source crop, tile overlap, rotation, alpha, filters and
+- [Opening globe](../../src/main.js). Keep the 125 × 80 grid and stable depth
+  order. During assembly, skip a draw only when the whole rotated shard
+  lies beyond the canvas. Keep the source crop, tile overlap, alpha, filters and
   device pixel ratio cap of 1.5. Each shard starts from the same scale and
   sets its own alpha, so one canvas save and restore per frame suffices.
   At 80% progress the tiles stop moving. CSS handles the remaining fade.
@@ -29,8 +30,9 @@
 2. For the moving globe, start at 8% of the opening scroll distance
    (section height minus viewport height). Let the scene settle. Scroll
    in equal steps to 78% and back, one step per animation frame. Record
-   elapsed time and gaps between callbacks. These measure browser callbacks,
-   not frames displayed. Test the fade separately.
+   elapsed time and gaps between callbacks. Use 16 steps each way on
+   the Moto and 32 each way on desktop for the linked chart. Browser callbacks
+   can outnumber displayed frames. Test the fade separately.
 3. Compare matching frames during scatter, assembly, spin, flattening and
    reverse. Check tile seams, crop and shading. Repeat the unchanged build
    to identify rendering noise. Resize while the city is visible, then

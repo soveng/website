@@ -156,6 +156,8 @@ function createShardGlobe(canvas, image) {
 
     const targetWidth = width / SHARD_COLUMNS;
     const targetHeight = height / SHARD_ROWS;
+    // Before assembly each rotated square fits within one tile span, plus antialiasing.
+    const margin = Math.max(targetWidth, targetHeight, 2.4) + 3;
     const sourceTileWidth = sourceWidth / SHARD_COLUMNS;
     const sourceTileHeight = sourceHeight / SHARD_ROWS;
     const radius = Math.min(width, height) * .31;
@@ -193,6 +195,7 @@ function createShardGlobe(canvas, image) {
       const globeY = gsap.utils.interpolate(cloudY, shard.sphereY, assembleProgress);
       const x = gsap.utils.interpolate(globeX, targetX, flattenProgress) + shard.scatterX * flightScatter;
       const y = gsap.utils.interpolate(globeY, targetY, flattenProgress) + shard.scatterY * flightScatter;
+      if (assembleProgress < 1 && (x < -margin || x > width + margin || y < -margin || y > height + margin)) return;
       const globeSize = Math.max(2.4, Math.min(targetWidth, targetHeight) * .5) * shard.depthScale;
       const cloudSize = Math.max(1.2, globeSize * .34);
       const formedSize = gsap.utils.interpolate(cloudSize, globeSize, assembleProgress);
