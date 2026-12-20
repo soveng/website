@@ -17,3 +17,8 @@ test('remote images retain their existing output', () => {
     '<p><img src="https://example.com/image.png" alt="Remote" loading="lazy" decoding="async" /></p>\n',
   );
 });
+
+test('article headings keep their fragment links below the page title', () => {
+  const html = richMarkdown('# Notes\n\n# Notes\n\n## Details');
+  assert.equal(html, '<h2 class="article-heading" id="notes">Notes</h2><h2 class="article-heading" id="notes-1">Notes</h2><h2 id="details">Details</h2>');
+});

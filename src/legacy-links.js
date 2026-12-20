@@ -1,3 +1,11 @@
+// Reserve local photos before hash navigation. Once decoded, use the
+// intrinsic width to preserve subpixel sizing on narrow screens.
+for (const image of document.querySelectorAll('.article-body img[width][height]')) {
+  const restore = () => { image.style.width = 'auto'; };
+  if (image.naturalWidth) restore();
+  else image.addEventListener('load', restore, { once: true });
+}
+
 const mappings=JSON.parse(document.getElementById('legacy-fragment-map')?.textContent || '{}');
 let interacted=false;
 for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,()=>{interacted=true;},{once:true,passive:true});

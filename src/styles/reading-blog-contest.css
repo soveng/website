@@ -45,7 +45,7 @@
 .blog-article header { margin:48px 0; }
 .blog-article header h1 { font-size:clamp(46px,6.4vw,92px); overflow-wrap:anywhere; }
 .article-body { max-width:68ch; margin:auto; }
-.article-body h2,.article-body h3 { color:var(--bone); margin:48px 0 24px; }
+.article-body h2:where(:not(.article-heading)),.article-body h3 { color:var(--bone); margin:48px 0 24px; }
 .article-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; border-top:1px solid #444; padding-top:32px; margin-top:60px; }
 .media-list { list-style:none; padding:0; }
 .media-row { display:grid; grid-template-columns:1fr 2fr; gap:48px; padding:42px 0; border-top:1px solid #333; scroll-margin-top:105px; }
