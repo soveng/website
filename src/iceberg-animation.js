@@ -144,7 +144,8 @@ export function animateIceberg(reducedMotion) {
     resize();
     gsap.registerPlugin(ScrollTrigger);
     // Opacity keeps both text-only chapters available to screen readers.
-    gsap.set(deep, { opacity: 0, pointerEvents: "none" });
+    deep.style.opacity = "0";
+    deep.style.pointerEvents = "none";
     gsap.to(state, {
       progress: 1,
       ease: "none",
@@ -158,8 +159,10 @@ export function animateIceberg(reducedMotion) {
       onUpdate: () => {
         const introOpacity = 1 - smooth((state.progress - .43) / .12);
         const deepOpacity = smooth((state.progress - .55) / .12);
-        gsap.set(intro, { opacity: introOpacity });
-        gsap.set(deep, { opacity: deepOpacity, pointerEvents: deepOpacity ? "auto" : "none" });
+        // Keep GSAP's opacity precision without retaining a tween per frame.
+        intro.style.opacity = Math.round(introOpacity * 10000) / 10000;
+        deep.style.opacity = Math.round(deepOpacity * 10000) / 10000;
+        deep.style.pointerEvents = deepOpacity ? "auto" : "none";
         render();
       },
     });
