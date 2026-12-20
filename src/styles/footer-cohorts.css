@@ -1,0 +1,159 @@
+
+/* Shared sitemap keeps the main navigation focused on listen and apply. */
+.site-footer,.finale .site-footer { display:grid; grid-template-columns:1fr 2fr; align-items:start; gap:50px; padding:48px 0; margin-top:70px; text-transform:none; letter-spacing:0; font:12px/1.6 var(--mono); }
+.content-page > .site-footer { margin:70px 5vw 0; }
+.site-footer .footer-identity { justify-self:start; color:var(--bone); max-width:22ch; }
+.footer-identity span { display:block; color:var(--dim); margin-top:12px; }
+.footer-sitemap { display:grid; grid-template-columns:repeat(2,max-content); justify-content:space-between; gap:28px; }
+.footer-sitemap > div { display:flex; flex-direction:column; align-items:start; gap:12px; }
+.footer-sitemap h2,.finale .footer-sitemap h2 { font:12px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--bone); margin:0 0 10px; }
+.footer-sitemap a { color:var(--dim); white-space:nowrap; }
+.site-footer a:hover { color:var(--bone); text-decoration:underline; text-underline-offset:4px; }
+.site-footer a:focus-visible { outline:2px solid var(--red); outline-offset:5px; }
+@media(max-width:720px) {
+  .site-footer,.finale .site-footer { grid-template-columns:1fr; gap:36px; padding:36px 0; }
+  .footer-sitemap { grid-template-columns:repeat(2,max-content); gap:32px 20px; }
+}
+
+.site-footer,.finale .site-footer { border-top:0; padding-top:0; }
+.footer-sea { grid-column:1 / -1; position:relative; height:110px; width:100%; color:#6e6a60; }
+.footer-water { position:absolute; bottom:0; left:0; display:block; }
+.footer-ship { position:absolute; bottom:3px; left:50%; width:90px; height:99px; transform:translateX(-50%); color:#bfb8a8; }
+.footer-ship-rock { transform-origin:50px 101px; animation:footer-sailing 6s ease-in-out infinite; animation-play-state:var(--ship-motion,running); }
+@keyframes footer-sailing { 0%,100% { transform:translateY(1px) rotate(-2deg); } 50% { transform:translateY(-1px) rotate(2deg); } }
+@media(prefers-reduced-motion:reduce) { .footer-ship-rock { animation:none; } }
+
+.finale-main { padding:4vh 0 2vh; }
+.finale-stage:has(> [data-applications="open"]) { padding-top:0; }
+.finale-main[data-applications="open"] { margin-top:0; padding-top:0; }
+.finale-main h2 { font-size:clamp(58px,9vw,150px); line-height:.95; }
+.finale-main .invitation-accent { color:var(--red); }
+.application-invitation { max-width:42ch; margin:36px auto 0; color:var(--bone); font-size:clamp(21px,2vw,28px); line-height:1.45; }
+.application-status { margin:32px auto 0; color:var(--dim); font:13px/1.7 var(--mono); }
+.finale-main .apply-button { margin-top:32px; box-shadow:none; }
+.application-faq { display:inline-block; margin-top:24px; color:var(--dim); font:12px/1.5 var(--mono); border-bottom:1px solid #555; padding-bottom:4px; }
+.application-faq:hover { color:var(--bone); border-color:var(--bone); }
+.application-faq:focus-visible,.apply-button:focus-visible { outline:2px solid var(--bone); outline-offset:5px; }
+.application-banner { background:var(--red); color:var(--ink); text-align:left; }
+.nav.over-application { color:var(--ink); mix-blend-mode:normal; background:transparent; border-bottom-color:transparent; }
+.nav.over-application .nav-brand img { filter:brightness(0); }
+.finale-main > .application-banner { margin:0 -3vw; border-top:2px solid var(--ink); }
+.application-banner-inner { width:90%; max-width:1296px; margin:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:64px; }
+.application-banner-copy { padding:48px 0; }
+.application-banner h2 { font:400 clamp(32px,3.5vw,52px)/1.1 var(--serif); letter-spacing:-.025em; margin:12px 0; }
+.application-banner-details { font:13px/1.6 var(--mono); }
+.application-banner .apply-button { width:240px; margin:24px 0 0; background:var(--ink); color:var(--bone); box-shadow:none; }
+.application-banner .apply-button:hover { background:var(--bone); color:var(--ink); }
+.application-banner .apply-button:focus-visible { outline-color:var(--ink); }
+.application-banner-poster { align-self:stretch; width:100%; aspect-ratio:600 / 387; background:var(--red); isolation:isolate; }
+.application-banner-poster img { width:100%; height:100%; object-fit:cover; mix-blend-mode:multiply; transform:scale(.8); }
+@media(max-width:760px) {
+  .application-banner-inner { grid-template-columns:1fr; gap:0; }
+  .application-banner-copy { padding:36px 0; }
+  .application-banner-poster { aspect-ratio:auto; }
+  .application-banner-poster img { height:auto; }
+  .application-banner .apply-button { width:min(100%,440px); }
+}
+@media(max-width:420px) { .application-invitation br { display:none; } }
+
+@media(max-width:720px) {
+  .plant-copy p {
+    position:relative;
+    isolation:isolate;
+    width:fit-content;
+    max-width:calc(100% - 4vw);
+    color:#3f3d36;
+    font-size:clamp(18px,4.6vw,20px);
+    line-height:1.5;
+  }
+  .plant-copy p::before {
+    content:'';
+    position:absolute;
+    inset:-3px -5px;
+    z-index:-1;
+    opacity:.5;
+    background:var(--bone);
+    box-shadow:0 0 9px 5px var(--bone);
+    border-radius:4px;
+  }
+  .project-plant:nth-child(odd) .plant-copy p { margin-left:auto; }
+}
+
+/* One landscape carries the mountain cohort through a single weekly cycle. */
+.content-shell.mountain-shell { max-width:none; padding:0; }
+.mountain-page { width:100%; background:#102529; }
+.mountain-journey { position:relative; }
+.mountain-stage { position:relative; width:100%; height:75svh; overflow:hidden; background:#182c32; }
+.mountain-scene { position:absolute; width:100%; height:100%; right:0; top:0; }
+.mountain-vignette { position:absolute; inset:0; pointer-events:none; background:linear-gradient(0deg,#102529,transparent 30%); }
+.mountain-caption { position:absolute; bottom:26px; right:5vw; font:10px/1.5 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:#d0d1bc; }
+.mountain-chapters { position:relative; }
+.mountain-chapter { padding:70px 6vw; border-top:1px solid #ffffff12; }
+.mountain-copy { max-width:540px; }
+.mountain-day { font:12px/1.5 var(--mono); text-transform:uppercase; letter-spacing:.13em; color:#e5aa80; margin-bottom:26px; }
+.mountain-copy h1,.mountain-copy h2 { font:400 clamp(52px,5.7vw,92px)/.96 var(--serif); letter-spacing:-.04em; margin:0; text-wrap:balance; }
+.mountain-copy h1 em { font-style:normal; color:#ecb591; }
+.mountain-description { max-width:34ch; margin-top:28px; font-size:clamp(20px,1.7vw,25px); line-height:1.5; color:#c6cec8; }
+.mountain-scroll { display:inline-flex; gap:24px; margin-top:32px; padding-bottom:8px; border-bottom:1px solid #a8b5aa66; font:12px var(--mono); }
+.mountain-scroll span { color:#e5aa80; }
+.mountain-copy a:focus-visible { outline:2px solid #e5aa80; outline-offset:6px; }
+.mountain-enhanced { display:grid; grid-template-columns:minmax(0,1fr); }
+.mountain-enhanced .mountain-stage { grid-area:1 / 1; align-self:start; position:sticky; top:0; height:100svh; }
+.mountain-enhanced .mountain-chapters { grid-area:1 / 1; }
+.mountain-enhanced .mountain-scene { width:77%; right:-8%; mask-image:linear-gradient(90deg,transparent,#000 15%); }
+.mountain-enhanced .mountain-vignette { background:linear-gradient(90deg,#102529 3%,#102529ed 22%,#10252966 45%,transparent 64%),linear-gradient(0deg,#102529 0%,transparent 18%); }
+.mountain-enhanced .mountain-chapter { height:100svh; min-height:700px; display:flex; align-items:center; border:0; padding:110px 6vw 80px; }
+.mountain-enhanced .mountain-copy { width:37%; }
+.mountain-enhanced .mountain-day { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mountain-outro { padding:110px 6vw; text-align:center; background:#080808; }
+.mountain-outro h2 { font:400 clamp(50px,6vw,90px)/1 var(--serif); letter-spacing:-.04em; }
+.mountain-outro > p:not(.mountain-day) { max-width:40ch; margin:28px auto 0; font-size:22px; color:var(--dim); }
+.mountain-outro .mountain-details { font:12px/1.6 var(--mono) !important; }
+@media(max-width:1000px) {
+  .mountain-enhanced .mountain-copy { width:43%; }
+  .mountain-enhanced .mountain-scene { width:85%; right:-13%; }
+}
+@media(max-width:720px) {
+  .mountain-stage { height:60svh; }
+  .mountain-enhanced .mountain-stage { height:100svh; }
+  .mountain-enhanced .mountain-scene { mask-image:linear-gradient(180deg,transparent,#000 18%); width:115%; height:64%; top:auto; bottom:0; right:-8%; }
+  .mountain-enhanced .mountain-vignette { background:linear-gradient(180deg,#102529 0%,#102529 34%,#102529bb 43%,transparent 58%,#102529 100%); }
+  .mountain-enhanced .mountain-chapter { align-items:flex-start; padding:105px 6vw 0; min-height:700px; }
+  .mountain-enhanced .mountain-copy { width:100%; max-width:470px; }
+  .mountain-copy h1,.mountain-copy h2 { font-size:clamp(44px,10.7vw,66px); max-width:12ch; }
+  .mountain-description { font-size:18px; line-height:1.45; margin-top:20px; }
+  .mountain-day { font-size:10px; margin-bottom:18px; }
+  .mountain-caption { bottom:16px; left:6vw; right:auto; font-size:9px; }
+  .mountain-scroll { margin-top:20px; }
+  .mountain-outro { padding:80px 6vw; }
+}
+@media(max-width:720px) and (max-height:700px) {
+  .mountain-enhanced .mountain-chapter { padding-top:85px; }
+  .mountain-copy h1,.mountain-copy h2 { font-size:40px; }
+  .mountain-description { font-size:16px; margin-top:16px; }
+  .mountain-enhanced .mountain-scene { height:52%; }
+}
+
+.mountain-chapter:first-child .mountain-copy { container-type:inline-size; }
+.mountain-copy h1 { max-width:none; font-size:clamp(26px,11cqw,64px); }
+.mountain-title-line { display:block; white-space:nowrap; }
+.mountain-chapter-detail { margin-top:20px; max-width:42ch; color:#e5aa80; font:11px/1.7 var(--mono); }
+.mountain-chapter-detail a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.mountain-chapter-detail a:hover { color:var(--bone); }
+.mountain-chapter-detail a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+@media(max-width:720px) { .mountain-chapter-detail { margin-top:14px; font-size:10px; } }
+
+.footer-ridge { grid-column:1 / -1; width:100%; display:flex; align-items:flex-end; color:#829184; }
+.footer-ridge svg { display:block; width:160px; height:80px; flex-shrink:0; }
+.footer-ridge::before,.footer-ridge::after { content:''; flex:1; height:1px; margin-bottom:4px; background:currentColor; opacity:.65; }
+
+/* Shared cohort notification form. */
+.cohort-signup { position:relative; width:100%; max-width:560px; margin:36px auto 0; text-align:left; }
+.cohort-signup .signup-note { margin:0 0 20px; color:var(--dim); font:20px/1.5 var(--serif); max-width:none; text-align:center; }
+.signup-fields { display:flex; border-bottom:1px solid #777; }
+.signup-fields input { min-width:0; flex:1; border:0; border-radius:0; padding:16px 0; background:transparent; color:var(--bone); font:16px/1.4 var(--mono); }
+.signup-fields button { border:0; padding:16px 12px; background:var(--bone); color:var(--ink); cursor:pointer; font:12px/1.4 var(--mono); white-space:nowrap; }
+.signup-fields button:disabled { opacity:.6; cursor:wait; }
+.signup-fields :focus-visible { outline:2px solid var(--red); outline-offset:4px; }
+.cohort-signup .signup-feedback { margin:12px 0 0; color:var(--bone); font:12px/1.6 var(--mono); max-width:none; }
+.signup-trap { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

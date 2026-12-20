@@ -1,10 +1,20 @@
 {
+  "closed": false,
   "title": "Dress the Mesh | SEC-09 T-shirt Contest",
   "description": "Design the SEC-09 t-shirt and win up to a million sats.",
   "heading": "Dress the",
   "headingAccent": "Mesh",
   "lead": "FIPS has packet routing covered. We need you to handle the wardrobe. Design the SEC-09 t-shirt and win up to a million sats.",
   "cohort": "SEC-09",
+  "prizes": [
+    ["1st", "1,000,000"],
+    ["2nd", "250,000"],
+    ["3rd", "100,000"]
+  ],
+  "source": {
+    "sovereignEngineeringUrl": "https://npub.world/npub1s0veng2gvfwr62acrxhnqexq76sj6ldg3a5t935jy8e6w3shr5vsnwrmq5",
+    "sovEngUrl": "https://ants.sh/t/SovEng"
+  },
   "deadline": "2027-01-07",
   "heroImage": "/images/contest/sec-09-contest-page-hero-final.webp",
   "heroAlt": "Two pigeons wearing Nostr key bands behind a t-shirt-shaped mesh. We're the network now.",

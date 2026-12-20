@@ -9,12 +9,12 @@ import { generatePages } from './generate-pages.js';
 
 export function buildConfig() {
   const testimonials = renderTestimonials();
-  const { pages, homePreview } = generatePages();
+  const { pages, homePreview, renderGarden } = generatePages();
   return {
     pages,
     transformIndexHtml(html, ctx) {
       if (ctx.path !== '/index.html' && ctx.path !== '/') return html;
-      return preserveLegacyFragments(html
+      return preserveLegacyFragments(renderGarden(html)
         .replace('<!-- BELL_MEME -->', () => bellMeme)
         .replace('<!-- FONT_STYLES -->', () => renderFonts())
         .replace('<!-- NAV_LINKS -->', () => renderNavLinks())

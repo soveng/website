@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { Resvg } from '@resvg/resvg-js';
 import { mountainData, renderMountain } from './render-mountain.js';
 
@@ -28,6 +29,49 @@ if (parsedImageOrigin.protocol !== 'https:' || parsedImageOrigin.pathname !== '/
 }
 export const socialImageOrigin = parsedImageOrigin.origin;
 const font = { loadSystemFonts: false, fontFiles: ['scripts/social-fonts/EBGaramond.ttf', 'scripts/social-fonts/DMMono-Regular.ttf'], defaultFontFamily: 'EB Garamond' };
+
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const manifestPath = '.vite/social-previews.json';
+
+export function createSocialPreviews(writeAsset) {
+  const version = createRequire(import.meta.url)('@resvg/resvg-js/package.json').version;
+  const fonts = font.fontFiles.map(file => digest(readFileSync(file)));
+  const settings = digest(JSON.stringify({ font, fonts, version }));
+  let previous;
+  try {
+    previous = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  } catch {
+    // A clean build or unreadable manifest requires fresh previews.
+  }
+
+  const entries = Object.create(null);
+  function rasterize(card, prefix) {
+    const input = digest(settings + card);
+    const cached = previous?.[prefix];
+    if (cached?.input === input && typeof cached.digest === 'string' && /^[a-f0-9]{64}$/.test(cached.digest)) {
+      const hash = cached.digest.slice(0, 12);
+      try {
+        const png = readFileSync(`public/social/${prefix}-${hash}.png`);
+        if (digest(png) === cached.digest) {
+          entries[prefix] = { input, digest: cached.digest };
+          return { png, hash };
+        }
+      } catch {
+        // The previous image may have been removed independently.
+      }
+    }
+    const png = new Resvg(card, { font }).render().asPng();
+    const output = digest(png);
+    entries[prefix] = { input, digest: output };
+    return { png, hash: output.slice(0, 12) };
+  }
+
+  return {
+    render: (...args) => socialPreview(writeAsset, rasterize, ...args),
+    stageManifest: () => writeAsset(manifestPath, JSON.stringify(entries)),
+  };
+}
+
 const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">${body}</svg>`;
 const dataImage = file => {
   // The SVG renderer cannot decode WebP, so embed a PNG without writing a copy.
@@ -117,7 +161,7 @@ function fipsCard() {
       <text x="51" y="484" font-size="230" fill="#a0e3de">FIPS</text>
     </g>`);
 }
-export function socialPreview(writeAsset, title, description, path, image) {
+function socialPreview(writeAsset, rasterize, title, description, path, image) {
   const mountain = path === '/mountain/';
   const contest = path === '/sec-09-contest/' ? JSON.parse(readFileSync('content/sec-09-contest.json', 'utf8')) : null;
   const home = path === '/';
@@ -130,12 +174,12 @@ export function socialPreview(writeAsset, title, description, path, image) {
   const subtitle = home ? 'A program to ship something real.' : mountain ? 'A week of dialogue. 24 hours to build.' : contest ? description : path.startsWith('/podcast/') ? 'Walking towards a better internet.' : path.startsWith('/projects/') ? 'Explore the work. Connect the ideas.' : 'The program, the people, and what to expect.';
   if (contest) assert.ok(textWidth(subtitle, 27) <= 660, 'Contest social description must fit on one line');
   const episodeNumber = episode ? path.match(/^\/podcast\/(\d+)-/)?.[1] : null;
-  const footer = contest ? `ENTER BY ${new Date(`${contest.deadline}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase()}` : episodeNumber !== null && episodeNumber !== undefined ? `NOSOLUTIONS.SHOW/${Number(episodeNumber)}` : path === '/podcast/' ? 'NOSOLUTIONS.SHOW' : 'THINK TOGETHER. BUILD TOGETHER.';
+  const footer = contest?.closed === true ? '' : contest ? `ENTER BY ${new Date(`${contest.deadline}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase()}` : episodeNumber !== null && episodeNumber !== undefined ? `NOSOLUTIONS.SHOW/${Number(episodeNumber)}` : path === '/podcast/' ? 'NOSOLUTIONS.SHOW' : 'THINK TOGETHER. BUILD TOGETHER.';
   const background = mountain ? '#102529' : '#080808';
   const card = path === '/fips/' ? fipsCard() : svg(`<defs><linearGradient id="fade"><stop stop-color="${background}"/><stop offset="1" stop-color="${background}" stop-opacity="0"/></linearGradient><linearGradient id="fade-down" x2="0" y2="1"><stop stop-color="${background}"/><stop offset="1" stop-color="${background}" stop-opacity="0"/></linearGradient><linearGradient id="fade-up" x2="0" y2="1"><stop stop-color="${background}" stop-opacity="0"/><stop offset="1" stop-color="${background}"/></linearGradient></defs><rect width="1200" height="630" fill="${background}"/><g transform="translate(0 ${episode ? -80 : 0})">${art(path,image)}${episode ? '' : `<image x="58" y="46" width="46" height="54" href="${brandmark}"/><g fill="#eee8dd" font-family="DM Mono" font-size="17" letter-spacing="2"><text x="124" y="68">SOVEREIGN</text><text x="124" y="92">ENGINEERING</text></g>`}${episode ? '' : `<text x="60" y="176" font-family="DM Mono" font-size="16" letter-spacing="1.4" fill="${mountain?'#e5aa80':'#a7a29a'}">${e(label)}</text>`}<g font-family="EB Garamond" font-size="${size}" letter-spacing="-2">${lines.map((line,i)=>`<text x="57" y="${(episode ? 190+size*.75 : 270)+i*size*.96}" fill="${i===lines.length-1&&lines.length>1?(mountain?'#e5aa80':'#ed3238'):'#eee8dd'}">${e(line)}</text>`).join('')}</g><text x="60" y="${episode ? 535 : Math.max(450,285+lines.length*size*.96)}" font-family="EB Garamond" font-size="27" fill="#c5c4b9">${e(subtitle)}</text><path d="M60 567 H700" stroke="#536057"/><text x="${episode ? 1140 : 60}" y="600" text-anchor="${episode ? 'end' : 'start'}" font-family="DM Mono" font-size="14" letter-spacing="2" fill="#a7a29a">${e(footer)}</text></g>`);
-  const png = new Resvg(card,{font}).render().asPng();
-  const hash = createHash('sha256').update(png).digest('hex').slice(0,12);
-  const filename = `${path === '/' ? 'home' : path.slice(1,-1).replaceAll('/','-')}-${hash}.png`;
+  const prefix = path === '/' ? 'home' : path.slice(1,-1).replaceAll('/','-');
+  const { png, hash } = rasterize(card, prefix);
+  const filename = `${prefix}-${hash}.png`;
   writeAsset(`public/social/${filename}`, png);
   if (episode) writeAsset(`public/podcast-social/${path.split('/')[2]}.png`, png);
   const imageUrl = `${socialImageOrigin}/social/${filename}`;
@@ -160,6 +204,6 @@ export function socialPreview(writeAsset, title, description, path, image) {
   <meta name="twitter:image" content="${imageUrl}">
   <meta name="twitter:image:alt" content="${e(alt)}">`;
 }
-export function homeSocialPreview(writeAsset) {
-  return socialPreview(writeAsset, 'Sovereign Engineering','Six weeks in Madeira. Think together through dialogue, and build tools people can run themselves.','/');
+export function homeSocialPreview(socialPreview) {
+  return socialPreview('Sovereign Engineering','Six weeks in Madeira. Think together through dialogue, and build tools people can run themselves.','/');
 }
