@@ -88,3 +88,29 @@ when its center is inside the viewport. Routes vary between runs.
 
 [Globe measurements](moto-globe.png) · [FIPS growth](moto-fips-portrait.png) ·
 [Testimonials](moto-testimonials.png) · [Reading pages](moto-reading.png)
+
+## Browser smoke test
+
+Run `npm run verify`, then `node scripts/check-browser.mjs` from the project
+root with Chrome and Playwright Core available. If Playwright lives outside
+the project, set `PLAYWRIGHT_PATH` to its absolute `index.mjs` path. This
+optional check reads `dist/` from disk and blocks third-party requests.
+It exercises the mesh, keyboard menu, rotated Back, project motion changes,
+Canvas fallback and Apply. It needs no deployment or signup credentials.
+
+Also test Back on a physical phone. Center FIPS on the homepage, open FAQ,
+rotate to landscape, then go Back. The phone can restore the cached page
+before applying the new viewport. Check that FIPS stays in view after resize.
+
+## FIPS cohort page
+
+The [constellation](../../src/fips-mesh.js) on `/fips/` uses SVG. Each
+moving peer draws links to three stars. The fourth distance sets opacity.
+Keep input order for equal distances. Check a tap, a drag and the transition
+offscreen and back. Switch reduced motion on and off while the page is open.
+
+[Brave on Moto G06](moto-fips-mesh.png) took a median 39.10 ms per 120
+scripted mesh updates, down from 65.45 ms. Each build ran twice in reverse
+order, six samples per run, advancing the callback clock by 40 ms per step.
+Final roaming SVG markup matched. These timings cover callback work through
+SVG attribute writes. They exclude painting and frame presentation.
