@@ -182,6 +182,8 @@ function createShardGlobe(canvas, image) {
       return { ...shard, depth, depthScale, sphereX, sphereY };
     }).sort((a, b) => a.depth - b.depth);
 
+    // Each shard sets its own transform and alpha. Restore the canvas once per frame.
+    context.save();
     projected.forEach(shard => {
       const targetX = shard.column * targetWidth + targetWidth / 2;
       const targetY = shard.row * targetHeight + targetHeight / 2;
@@ -199,7 +201,7 @@ function createShardGlobe(canvas, image) {
       const rotation = shard.angle * (1 - assembleProgress * .82) * (1 - flattenProgress);
       const shade = .28 + ((shard.depth + 1) / 2) * .72;
 
-      context.save();
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.translate(x, y);
       context.rotate(rotation);
       const shardAlpha = gsap.utils.interpolate(.55, shade, assembleProgress) * (1 - flattenProgress) + flattenProgress;
@@ -215,8 +217,8 @@ function createShardGlobe(canvas, image) {
         tileWidth,
         tileHeight
       );
-      context.restore();
     });
+    context.restore();
 
     if (rawFlattenProgress === 1) flatFrame = { width, height, ratio, rotation: state.rotation };
   }

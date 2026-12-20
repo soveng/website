@@ -4,6 +4,9 @@
 
 ## Homepage
 
+See [rendering and performance checks](docs/performance/README.md) for the
+globe, deferred canvases, FIPS growth and phone measurements.
+
 `src/entry.js` waits for the page stylesheet before starting animations. This
 keeps canvas sizes and pinned scroll distances correct when CSS loads slowly.
 
