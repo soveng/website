@@ -1,3 +1,4 @@
+import { metadataTitle } from './page-metadata.js';
 import { escapeHtmlOrEmpty as escape } from './escape-html.js';
 import { renderFonts } from './render-fonts.js';
 import { renderMenu, renderNavLinks } from './render-navigation.js';
@@ -11,7 +12,7 @@ export function renderLayout(socialPreview, title, description, path, body, imag
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
-  <title>${escape(title)} — Sovereign Engineering</title>
+  <title>${escape(metadataTitle(title, path))} — Sovereign Engineering</title>
   <meta name="description" content="${escape(description)}">
   ${socialPreview(title, description, path, image)}
   <link rel="alternate" type="application/rss+xml" title="${path.startsWith("/blog/") ? "Sovereign Engineering Blog" : "No Solutions"}" href="${path.startsWith("/blog/") ? "/blog/rss.xml" : "/dialogues.xml"}">

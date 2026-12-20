@@ -1,3 +1,4 @@
+import { metadataTitle } from './page-metadata.js';
 import { escapeHtml as e } from './escape-html.js';
 import { fipsSky } from './fips-sky.js';
 import { fips, fipsDates, fipsOpen } from './render-fips.js';
@@ -189,7 +190,7 @@ function socialPreview(writeAsset, rasterize, title, description, path, image) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="${site}${path}">
   <meta property="og:site_name" content="Sovereign Engineering">
-  <meta property="og:title" content="${e(title)}">
+  <meta property="og:title" content="${e(metadataTitle(title, path))}">
   <meta property="og:description" content="${e(description)}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${site}${path}">
@@ -199,7 +200,7 @@ function socialPreview(writeAsset, rasterize, title, description, path, image) {
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="${e(alt)}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${e(title)}">
+  <meta name="twitter:title" content="${e(metadataTitle(title, path))}">
   <meta name="twitter:description" content="${e(description)}">
   <meta name="twitter:image" content="${imageUrl}">
   <meta name="twitter:image:alt" content="${e(alt)}">`;
