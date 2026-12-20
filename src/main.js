@@ -1,3 +1,4 @@
+import { createGlobeBatch } from './globe-webgl.js';
 import { settleDeepLink } from "./legacy-links.js";
 import "./footer-animation.js";
 import "./testimonials.js";
@@ -101,25 +102,55 @@ ScrollTrigger.create({
   onRefresh: updateNav,
 });
 
+// Numeric path of gsap.utils.interpolate, without a new closure for each value.
+const mix = (a, b, t) => (1 - t) * a + t * b;
 const SHARD_COLUMNS = 125;
 const SHARD_ROWS = 80;
 const SHARD_COUNT = SHARD_COLUMNS * SHARD_ROWS;
 
 function createShardGlobe(canvas, image) {
-  const context = canvas.getContext("2d", { alpha: true });
-  if (!context) return null;
+  let batch = null;
+  // Try a detached canvas so a failed GL setup cannot lock out Canvas 2D.
+  const candidate = canvas.cloneNode(false);
+  try {
+    batch = createGlobeBatch(candidate, image, SHARD_COUNT);
+  } catch (error) {
+    console.warn('WebGL globe unavailable', error);
+  }
+  if (batch) {
+    canvas.replaceWith(candidate);
+    canvas = candidate;
+  }
+  let context = batch ? null : canvas.getContext('2d');
+  if (!context && !batch) return null;
   const state = { progress: 0, rotation: 0 };
+  const madeiraLongitude = -16.9595 * Math.PI / 180;
+  const madeiraLatitude = 32.7607 * Math.PI / 180;
+  const madeiraCos = Math.cos(madeiraLatitude);
+  const madeiraSin = Math.sin(madeiraLatitude);
+  const longitudes = Array.from({ length: SHARD_COLUMNS }, (_, column) => ({
+    world: ((column + .5) / SHARD_COLUMNS) * Math.PI * 2 - Math.PI,
+    sin: 0,
+    cos: 0
+  }));
+  const latitudes = Array.from({ length: SHARD_ROWS }, (_, row) => {
+    const latitude = Math.PI / 2 - ((row + .5) / SHARD_ROWS) * Math.PI;
+    return { radius: Math.cos(latitude), y: Math.sin(latitude) };
+  });
   const shards = Array.from({ length: SHARD_COUNT }, (_, index) => ({
     column: index % SHARD_COLUMNS,
     row: Math.floor(index / SHARD_COLUMNS),
     scatterX: Math.sin(index * 91.137) * .22,
     scatterY: Math.cos(index * 47.713) * .22,
-    angle: Math.sin(index * 17.17) * Math.PI
+    angle: Math.sin(index * 17.17) * Math.PI,
+    sphereX: 0, sphereY: 0, depth: 0, depthScale: 0
   }));
 
+  const projected = new Array(SHARD_COUNT);
   let flatFrame = null;
 
   function render() {
+    if (!batch && !context) return;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
@@ -137,8 +168,10 @@ function createShardGlobe(canvas, image) {
       canvas.width = backingWidth;
       canvas.height = backingHeight;
     }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
+    if (context) {
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.clearRect(0, 0, width, height);
+    }
 
     const imageRatio = image.naturalWidth / image.naturalHeight;
     const viewRatio = width / height;
@@ -167,72 +200,97 @@ function createShardGlobe(canvas, image) {
     const flattenProgress = rawFlattenProgress * rawFlattenProgress * (3 - 2 * rawFlattenProgress);
     const flightScatter = Math.sin(flattenProgress * Math.PI) * Math.max(width, height) * .045;
 
-    const projected = shards.map(shard => {
-      const madeiraLongitude = -16.9595 * Math.PI / 180;
-      const madeiraLatitude = 32.7607 * Math.PI / 180;
-      const worldLongitude = ((shard.column + .5) / SHARD_COLUMNS) * Math.PI * 2 - Math.PI;
-      const longitude = worldLongitude - madeiraLongitude + state.rotation;
-      const latitude = Math.PI / 2 - ((shard.row + .5) / SHARD_ROWS) * Math.PI;
-      const latitudeRadius = Math.cos(latitude);
-      const worldY = Math.sin(latitude);
-      const worldZ = latitudeRadius * Math.cos(longitude);
-      const centeredY = worldY * Math.cos(madeiraLatitude) - worldZ * Math.sin(madeiraLatitude);
-      const depth = worldY * Math.sin(madeiraLatitude) + worldZ * Math.cos(madeiraLatitude);
-      const sphereX = centerX + latitudeRadius * Math.sin(longitude) * radius;
-      const sphereY = centerY - centeredY * radius;
-      const depthScale = .28 + ((depth + 1) / 2) * .72;
-      return { ...shard, depth, depthScale, sphereX, sphereY };
-    }).sort((a, b) => a.depth - b.depth);
+    for (const column of longitudes) {
+      const longitude = column.world - madeiraLongitude + state.rotation;
+      column.sin = Math.sin(longitude);
+      column.cos = Math.cos(longitude);
+    }
+    for (let index = 0; index < shards.length; index++) {
+      const shard = shards[index];
+      const longitude = longitudes[shard.column];
+      const latitude = latitudes[shard.row];
+      const worldZ = latitude.radius * longitude.cos;
+      const centeredY = latitude.y * madeiraCos - worldZ * madeiraSin;
+      const depth = latitude.y * madeiraSin + worldZ * madeiraCos;
+      shard.sphereX = centerX + latitude.radius * longitude.sin * radius;
+      shard.sphereY = centerY - centeredY * radius;
+      shard.depth = depth;
+      shard.depthScale = .28 + ((depth + 1) / 2) * .72;
+      // Restore input order so equal depths keep the original stable sort order.
+      projected[index] = shard;
+    }
+    projected.sort((a, b) => a.depth - b.depth);
 
     // Each shard sets its own transform and alpha. Restore the canvas once per frame.
-    context.save();
+    context?.save();
     projected.forEach(shard => {
       const targetX = shard.column * targetWidth + targetWidth / 2;
       const targetY = shard.row * targetHeight + targetHeight / 2;
       const cloudX = shard.sphereX + shard.scatterX * Math.max(width, height) * 1.9;
       const cloudY = shard.sphereY + shard.scatterY * Math.max(width, height) * 1.9;
-      const globeX = gsap.utils.interpolate(cloudX, shard.sphereX, assembleProgress);
-      const globeY = gsap.utils.interpolate(cloudY, shard.sphereY, assembleProgress);
-      const x = gsap.utils.interpolate(globeX, targetX, flattenProgress) + shard.scatterX * flightScatter;
-      const y = gsap.utils.interpolate(globeY, targetY, flattenProgress) + shard.scatterY * flightScatter;
+      const globeX = mix(cloudX, shard.sphereX, assembleProgress);
+      const globeY = mix(cloudY, shard.sphereY, assembleProgress);
+      const x = mix(globeX, targetX, flattenProgress) + shard.scatterX * flightScatter;
+      const y = mix(globeY, targetY, flattenProgress) + shard.scatterY * flightScatter;
       if (assembleProgress < 1 && (x < -margin || x > width + margin || y < -margin || y > height + margin)) return;
       const globeSize = Math.max(2.4, Math.min(targetWidth, targetHeight) * .5) * shard.depthScale;
       const cloudSize = Math.max(1.2, globeSize * .34);
-      const formedSize = gsap.utils.interpolate(cloudSize, globeSize, assembleProgress);
-      const tileWidth = gsap.utils.interpolate(formedSize, targetWidth + .35, flattenProgress);
-      const tileHeight = gsap.utils.interpolate(formedSize, targetHeight + .35, flattenProgress);
+      const formedSize = mix(cloudSize, globeSize, assembleProgress);
+      const tileWidth = mix(formedSize, targetWidth + .35, flattenProgress);
+      const tileHeight = mix(formedSize, targetHeight + .35, flattenProgress);
       const rotation = shard.angle * (1 - assembleProgress * .82) * (1 - flattenProgress);
-      const shade = .28 + ((shard.depth + 1) / 2) * .72;
-
+      const shardAlpha = mix(.55, shard.depthScale, assembleProgress) * (1 - flattenProgress) + flattenProgress;
+      const sx = sourceX + shard.column * sourceTileWidth;
+      const sy = sourceY + shard.row * sourceTileHeight;
+      if (batch) {
+        batch.add(x * ratio, y * ratio, tileWidth * ratio, tileHeight * ratio,
+          sx, sy, sourceTileWidth + .2, sourceTileHeight + .2, rotation, shardAlpha);
+        return;
+      }
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.translate(x, y);
       context.rotate(rotation);
-      const shardAlpha = gsap.utils.interpolate(.55, shade, assembleProgress) * (1 - flattenProgress) + flattenProgress;
       context.globalAlpha = shardAlpha;
       context.drawImage(
-        image,
-        sourceX + shard.column * sourceTileWidth,
-        sourceY + shard.row * sourceTileHeight,
-        sourceTileWidth + .2,
-        sourceTileHeight + .2,
+        image, sx, sy, sourceTileWidth + .2, sourceTileHeight + .2,
         -tileWidth / 2,
         -tileHeight / 2,
         tileWidth,
         tileHeight
       );
     });
-    context.restore();
+    if (batch) batch.draw();
+    else context.restore();
 
     if (rawFlattenProgress === 1) flatFrame = { width, height, ratio, rotation: state.rotation };
   }
 
-  canvas.addEventListener("contextrestored", () => {
+  function refreshCanvas() {
     flatFrame = null;
     render();
-  });
+  }
+
+  if (batch) {
+    canvas.addEventListener('webglcontextlost', () => {
+      const replacement = canvas.cloneNode(false);
+      canvas.replaceWith(replacement);
+      canvas = replacement;
+      batch = null;
+      context = canvas.getContext('2d');
+      if (!context) gsap.set(image, { opacity: 1 });
+      canvas.addEventListener('contextrestored', refreshCanvas);
+      refreshCanvas();
+    }, { once: true });
+  } else {
+    canvas.addEventListener('contextrestored', refreshCanvas);
+  }
   render();
   window.addEventListener("resize", render);
-  return { state, render };
+  return {
+    state, render,
+    get canvas() { return canvas; },
+    get available() { return !!(batch || context); }
+  };
 }
 
 
@@ -306,12 +364,12 @@ function initOpening(cityImage) {
       const rawBlendProgress = gsap.utils.clamp(0, 1, (progress - .76) / .1);
       const blendProgress = rawBlendProgress * rawBlendProgress * (3 - 2 * rawBlendProgress);
       document.body.classList.remove("sharding");
-      gsap.set(cityImage, { opacity: blendProgress });
-      gsap.set(shardCanvas, { display: blendProgress >= 1 ? "none" : "block", opacity: 1 - blendProgress });
+      gsap.set(cityImage, { opacity: globe.available ? blendProgress : 1 });
+      gsap.set(globe.canvas, { display: blendProgress >= 1 ? "none" : "block", opacity: 1 - blendProgress });
       const dimProgress = gsap.utils.clamp(0, 1, (progress - .7) / .1);
       const brightness = gsap.utils.interpolate(1.35, .42, dimProgress);
       const saturation = gsap.utils.interpolate(1.2, .7, dimProgress);
-      shardCanvas.style.filter = `brightness(${brightness}) saturate(${saturation}) contrast(1.25)`;
+      globe.canvas.style.filter = `brightness(${brightness}) saturate(${saturation}) contrast(1.25)`;
 
       const typeProgress = gsap.utils.clamp(0, 1, (progress - .82) / .16);
       const visibleCharacters = Math.floor(typeProgress * totalCharacters);

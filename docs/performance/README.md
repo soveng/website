@@ -1,5 +1,35 @@
 # Rendering and performance checks
 
+## Opening globe
+
+The homepage tries WebGL 2 on a detached canvas. It asks the browser to
+reject a context with a major performance caveat. If setup fails, the original
+canvas draws the same scene in 2D. If the WebGL context disappears, a new
+2D canvas redraws the current state. Reduced motion skips both renderers.
+
+The CPU projects all 10,000 shards, reuses row and column trigonometry,
+then sorts by depth in the original grid order. The GPU draws the visible
+shards in one instanced call. Both renderers share geometry and opacity.
+Texture sampling and edge shading differ slightly on small scattered shards.
+
+With normal motion enabled, check the active renderer after the intro with
+`document.querySelector('.shard-canvas').getContext('webgl2')`. A context
+means WebGL is active. Test with WebGL disabled too. Scroll both ways
+through assembly, spin, flattening and the city fade. Check the scene after
+Back, a resize while hidden and WebGL context loss.
+
+[Prototype timings](webgl-trial.png) compare the same drawing path against
+Canvas 2D at `363a5dd`. They include CPU changes. In a separate Moto G06
+test, Brave scrolled from 8% to 78% and back every six seconds. Across the
+first 50 seconds, each five-second window had a median callback gap of
+16.7 ms with WebGL and 216.4–216.5 ms with Canvas 2D.
+
+Both runs reached the 45°C skin sensor cutoff. WebGL started at 40°C and
+ran for 55 seconds. Canvas started at 41°C and ran for 50 seconds. Android
+already reported moderate throttling. USB power and an unchanged charge
+counter prevent a battery comparison. A browser can accept WebGL on a slow
+GPU, so check actual playback on other devices.
+
 ## What to preserve
 
 - [Opening globe](../../src/main.js). Keep the 125 × 80 grid and stable depth
