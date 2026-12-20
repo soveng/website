@@ -10,9 +10,18 @@
 .footer-sitemap a { color:var(--dim); white-space:nowrap; }
 .site-footer a:hover { color:var(--bone); text-decoration:underline; text-underline-offset:4px; }
 .site-footer a:focus-visible { outline:2px solid var(--red); outline-offset:5px; }
+@supports (grid-template-columns:subgrid) {
+  @media(min-width:721px) {
+    .site-footer,.finale .site-footer { grid-template-columns:repeat(3,max-content); justify-content:space-between; column-gap:28px; }
+    .footer-sitemap { grid-column:2 / -1; grid-template-columns:subgrid; column-gap:normal; }
+  }
+  @media(min-width:900px) {
+    .site-footer,.finale .site-footer { grid-template-columns:repeat(5,max-content); }
+  }
+}
 @media(max-width:720px) {
   .site-footer,.finale .site-footer { grid-template-columns:1fr; gap:36px; padding:36px 0; }
-  .footer-sitemap { grid-template-columns:repeat(2,max-content); gap:32px 20px; }
+  .footer-sitemap { gap:32px 12px; }
 }
 
 .site-footer,.finale .site-footer { border-top:0; padding-top:0; }
