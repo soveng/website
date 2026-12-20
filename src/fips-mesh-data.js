@@ -25,3 +25,18 @@ export const routes = [
   [64,56,65,64,58,56,54,48,58,53,68,58,65,68,63,58,50,53,54,34],
   [55,68,75,53],[65,70,68,77,70,71,77],[65,78,68,71]
 ];
+
+export function nearestFour(points, x, y) {
+  const nearest = [];
+  for (let i = 0; i < points.length; i++) {
+    const [sx, sy] = points[i];
+    const distance = Math.hypot(sx - x, sy - y);
+    let position = nearest.length;
+    // Keep input order for ties, matching the stable distance sort.
+    while (position > 0 && distance < nearest[position - 1].distance) position--;
+    if (position === 4) continue;
+    nearest.splice(position, 0, { i, distance });
+    if (nearest.length > 4) nearest.pop();
+  }
+  return nearest;
+}
