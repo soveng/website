@@ -23,8 +23,18 @@ function svg(parent, name, attributes) {
 const surface = svg(sky, 'circle', { cx:425, cy:300, r:267, class:'fips-surface', fill:'transparent' });
 
 function closest(x, y) {
-  return stars.map(([sx, sy], i) => ({ i, distance: Math.hypot(sx - x, sy - y) }))
-    .sort((a, b) => a.distance - b.distance);
+  const nearest = [];
+  for (let i = 0; i < stars.length; i++) {
+    const [sx, sy] = stars[i];
+    const distance = Math.hypot(sx - x, sy - y);
+    let position = nearest.length;
+    // Keep input order for ties, matching the stable distance sort.
+    while (position > 0 && distance < nearest[position - 1].distance) position--;
+    if (position === 4) continue;
+    nearest.splice(position, 0, { i, distance });
+    if (nearest.length > 4) nearest.pop();
+  }
+  return nearest;
 }
 
 // Keep the constellation recognizable as mobile peers enter and leave its edges.
