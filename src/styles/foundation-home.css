@@ -153,6 +153,8 @@ footer { font:400 var(--type-label)/1.35 var(--mono); letter-spacing:.12em; text
 .work { min-height:100vh; background:var(--bone); color:var(--ink); padding:12vh 4vw 18vh; position:relative; z-index:2; }.work-heading { position:sticky; top:14vh; width:40%; z-index:1; }.work-heading h2 { margin-top:5vh; }.project-garden { display:flex; flex-direction:column; gap:3vh; margin-top:12vh; position:relative; z-index:2; }.project-plant { width:68%; min-height:650px; position:relative; overflow:hidden; border:1px solid #aaa; display:flex; flex-direction:column; justify-content:flex-end; padding:1.8rem; background:rgba(238,232,221,.94); box-shadow:0 24px 60px rgba(8,8,8,.06); }.project-plant:nth-child(odd) { margin-left:32%; }.project-plant:nth-child(even) { margin-right:32%; }.plant { position:absolute; left:8%; top:2%; width:84%; height:82%; overflow:visible; transform-origin:50% 100%; }.plant-copy { position:relative; z-index:2; border-top:1px solid #aaa; padding-top:1rem; background:linear-gradient(transparent,var(--bone) 22%); }.plant-copy h3 { margin:.45rem 0; }.plant-copy p { color:#777; }
 .project-plant { overflow:visible; border:0; background:transparent; box-shadow:none; padding-left:0; padding-right:0; }
 .plant-copy { border-top:0; background:none; }
+/* A keyboard user can reach a link before its scroll reveal. */
+.plant-copy:has(:focus-visible) { opacity:1!important; transform:none!important; }
 .work { padding-left:0; padding-right:0; }
 .work-heading { position:relative; top:auto; width:calc(100% - 8vw); margin-left:4vw; }
 .project-garden { width:100%; }

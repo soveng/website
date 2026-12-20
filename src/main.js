@@ -20,14 +20,36 @@ if (restorePending) {
     window.addEventListener(event, cancelRestore, { once: true, passive: true });
   }
 }
+// A pixel offset no longer identifies the same chapter after rotation.
+function homeSections() {
+  return document.querySelectorAll("main > section, .ice-journey, .chapter[id], .project-plant");
+}
+
 window.addEventListener("pagehide", () => {
-  history.replaceState({ ...history.state, homeScroll: window.scrollY }, "");
+  const center = innerHeight / 2;
+  let homeSection;
+  homeSections().forEach((element, index) => {
+    const { top, bottom, height } = element.getBoundingClientRect();
+    if (top <= center && center < bottom) {
+      homeSection = { index, fraction: (center - top) / height, width: innerWidth };
+    }
+  });
+  history.replaceState({ ...history.state, homeScroll: scrollY, homeSection }, "");
   restorePending = false;
 });
+function rotatedPosition() {
+  const saved = history.state?.homeSection;
+  if (!saved || saved.width === innerWidth) return;
+  const section = homeSections()[saved.index];
+  if (!section) return;
+  const { top, height } = section.getBoundingClientRect();
+  return scrollY + top + height * saved.fraction - innerHeight / 2;
+}
+
 function restoreHistoryScroll() {
   if (!restorePending || location.hash) return;
   restorePending = false;
-  window.scrollTo({ top: savedScroll, behavior: "instant" });
+  window.scrollTo({ top: rotatedPosition() ?? savedScroll, behavior: "instant" });
   ScrollTrigger.update();
 }
 
@@ -47,10 +69,20 @@ window.addEventListener("pageshow", event => {
   if (!event.persisted) return forceScrollTop();
   historyReturn = true;
   gsap.getById("homepage-opening")?.progress(1);
+  // Android can restore the old viewport at pageshow, then resize before paint.
+  requestAnimationFrame(() => {
+    if (location.hash) return;
+    const top = rotatedPosition();
+    if (Number.isFinite(top)) {
+      window.scrollTo({ top, behavior: "instant" });
+      ScrollTrigger.update();
+    }
+  });
 });
 
 gsap.registerPlugin(ScrollTrigger);
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = motion.matches;
 animateIceberg(reduced);
 animateShip(reduced);
 animateDemo(reduced);
@@ -320,17 +352,31 @@ function initOpening(cityImage) {
     }})
     .from(".opening-meta", { opacity: 0, duration: .6 }, "<.3");
 
-  if (historyReturn) opening.progress(1);
+  if (historyReturn || motion.matches) opening.progress(1);
 
   const bloom = gsap.to(".city-bloom", { scale: 1.25, opacity: .55, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
   const bloomStart = bloom.startTime();
+  function resumeBloom() {
+    if (!motion.matches) bloom.resume().totalTime(gsap.globalTimeline.time() - bloomStart, true);
+  }
+  function updateMotion() {
+    if (motion.matches) {
+      opening.progress(1);
+      bloom.pause();
+      gsap.killTweensOf(".cursor-light, .city img", "x,y");
+    } else if (document.querySelector(".opening").getBoundingClientRect().bottom >= -200) {
+      resumeBloom();
+    }
+  }
+  motion.addEventListener("change", updateMotion);
+  if (motion.matches) updateMotion();
   // Catch up to the original pulse before the opening scrolls back into view.
   ScrollTrigger.create({
     trigger: ".opening",
     start: "top bottom",
     end: "bottom -200px",
     onLeave: () => bloom.pause(),
-    onEnterBack: () => bloom.resume().totalTime(gsap.globalTimeline.time() - bloomStart, true),
+    onEnterBack: resumeBloom,
   });
 
   const firstLine = "Build the tools.";
@@ -406,7 +452,16 @@ function runChapters() {
     window.removeEventListener("beforeprint", initGarden);
     projects.forEach(project => {
       const plant = project.querySelector(".botanical");
-      renderers.push(createPlantAnimation(plant, plant.dataset.species, Number(plant.dataset.seed), reduced));
+      const renderer = createPlantAnimation(plant, plant.dataset.species, Number(plant.dataset.seed), reduced);
+      if (renderer && plant.dataset.species === "mycelium") {
+        const syncPackets = () => {
+          renderer.state.reducedMotion = motion.matches;
+          renderer.draw();
+        };
+        motion.addEventListener("change", syncPackets);
+        if (motion.matches) syncPackets();
+      }
+      renderers.push(renderer);
     });
   }
   window.addEventListener("beforeprint", initGarden, { once: true });
@@ -469,7 +524,7 @@ if (!reduced) {
 
 const light = document.querySelector(".cursor-light");
 window.addEventListener("pointermove", event => {
-  if (reduced) return;
+  if (reduced || motion.matches) return;
   gsap.to(light, { x: event.clientX, y: event.clientY, duration: 1.2, ease: "power3.out", overwrite: "auto" });
   if (window.scrollY < window.innerHeight * 2.4) {
     const x = event.clientX / window.innerWidth - .5;
