@@ -14,6 +14,7 @@ function pages(directory) {
 const files = pages('dist');
 assert.ok(files.includes('dist/index.html') && files.includes('dist/mountain/index.html'));
 const images = new Set();
+const titles = new Set();
 for (const file of files) {
   const html = readFileSync(file,'utf8');
   const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
@@ -25,7 +26,10 @@ for (const file of files) {
     assert.ok(matches[0][2] && !/undefined|\[object Object\]/.test(matches[0][2]),`${file}: invalid ${name}`);
     return matches[0][2];
   };
-  assert.equal(get('og:title'),get('twitter:title'));
+  const title = get('og:title');
+  assert.equal(title, get('twitter:title'));
+  assert.ok(!titles.has(title), `${file}: duplicate social title ${title}`);
+  titles.add(title);
   assert.equal(get('og:description'),get('twitter:description'));
   assert.equal(get('og:image'),get('twitter:image'));
   assert.equal(get('og:image:alt'),get('twitter:image:alt'));

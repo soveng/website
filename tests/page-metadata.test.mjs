@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
 import { episodeDescription, generatePodcast, readPodcastEpisodes } from '../scripts/render-podcast.js';
 import { metadataTitle } from '../scripts/page-metadata.js';
 import { renderLayout } from '../scripts/render-layout.js';
@@ -31,6 +30,7 @@ test('every feed episode gets distinct metadata while body and artwork inputs st
   for (const ep of episodes) {
     const page = pages.find(page => page[2] === `/podcast/${ep.slug}/`);
     assert.equal(page[1], episodeDescription(ep));
+    assert.doesNotMatch(page[1], /Listen on (soveng.com|sovereignengineering.io)/i);
     assert.ok(Array.from(page[1]).length <= 160);
     assert.equal(page[4], ep['itunes:image']['@_href']);
     assert.ok(page[3].includes(`<h1>${ep.title.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')}</h1>`));
@@ -49,8 +49,4 @@ test('Nostr metadata titles differ without changing body or preview artwork argu
   });
   assert.notEqual(...titles);
   assert.equal(metadataTitle('Other', '/other/'), 'Other');
-  const social = readFileSync('scripts/social-preview.js', 'utf8');
-  for (const tag of ['og:title', 'twitter:title']) {
-    assert.ok(social.includes(`${tag}" content="\${e(metadataTitle(title, path))}"`));
-  }
 });

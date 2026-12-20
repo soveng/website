@@ -24,7 +24,9 @@ export function episodeDescription(ep) {
   parser.end(sanitizeHtml(ep.description || ep['itunes:summary'] || '', {
     allowedTags: ['p', 'br', 'li', 'div', 'h2', 'h3'], allowedAttributes: {},
   }));
-  const text = parts.join('').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/gu, ' ').trim()
+  // Stop at the feed's repeated listening links and chapter lists.
+  const text = parts.join('').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/gu, ' ')
+    .split(/ (?:Listen on (?:soveng\.com|sovereignengineering\.io)|In this dialogue:|(?:Books|Articles) mentioned:)/i, 1)[0].trim()
     || `${ep.title} on No Solutions.`;
   const chars = Array.from(text);
   if (chars.length <= 160) return text;
