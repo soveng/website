@@ -6,9 +6,9 @@ export function renderSitemapLinks(cohorts = upcomingCohorts) {
     const duration = `${escape(durationWeeks)}${durationWeeks === 1 ? 'wk' : 'wks'}`;
     return `<a href="${escape(href || '/#apply')}">${escape(navigationLabel ?? name)} / ${duration}</a>`;
   }).join('');
-  return `<div><h2>Program</h2><a href="/concept/">Concept</a><a href="/philosophy/">Philosophy</a><a href="/loop/">Weekly Loop</a><a href="/#voices">Testimonials</a></div>
+  return `<div><h2>Program</h2><a href="/concept/">Concept</a><a href="/philosophy/">Philosophy</a><a href="/loop/">Weekly Loop</a><a href="/#voices">Testimonials</a><a href="/timeline/">Timeline</a></div>
       <div><h2>Cohorts</h2>${links}</div>
-      <div><h2>Explore</h2><a href="/projects/">Project archive</a><a href="/podcast/">Dialogues</a><a href="/blog/">Blog</a><a href="/books/">Books</a><a href="/media/">Media</a><a href="/timeline/">Timeline</a><a href="/swag/">Swag</a><a class="nav-contest" href="/sec-09-contest/">T-shirt contest</a><a href="/faq/">FAQ</a><a href="/policy/">Policies</a></div>
+      <div><h2>Explore</h2><a href="/projects/">Projects archive</a><a href="/podcast/">Dialogues</a><a href="/blog/">Blog</a><a href="/books/">Books</a><a href="/media/">Media</a><a href="/swag/">Swag</a><a class="nav-contest" href="/sec-09-contest/">T-shirt contest</a><a href="/faq/">FAQ</a><a href="/policy/">Policies</a></div>
       <div><h2>Connect</h2><a href="/alumni/">Alumni</a><a href="https://njump.me/sovereignengineering.io">Nostr ↗</a><a href="mailto:info@sovereignengineering.io">Get in touch ↗</a><a href="/dialogues.xml">Dialogues RSS ↗</a><a href="/blog/rss.xml">Blog RSS ↗</a><a href="https://github.com/soveng">GitHub ↗</a></div>`;
 }
 

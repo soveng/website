@@ -1,4 +1,4 @@
-import { stars, routes } from './fips-mesh-data.js';
+import { stars, routes, nearestFour } from './fips-mesh-data.js';
 
 const sky = document.querySelector('.fips-sky');
 const mesh = sky.querySelector('.fips-mesh');
@@ -21,11 +21,6 @@ function svg(parent, name, attributes) {
 
 // Only the compass catches input. The surrounding sky and the sea stay passive.
 const surface = svg(sky, 'circle', { cx:425, cy:300, r:267, class:'fips-surface', fill:'transparent' });
-
-function closest(x, y) {
-  return stars.map(([sx, sy], i) => ({ i, distance: Math.hypot(sx - x, sy - y) }))
-    .sort((a, b) => a.distance - b.distance);
-}
 
 // Keep the constellation recognizable as mobile peers enter and leave its edges.
 const roaming = svg(mesh, 'g', { class:'fips-roaming', stroke:'#98eceb', 'stroke-width':2 });
@@ -50,7 +45,7 @@ function drift(now) {
     const x = 513 + radius * Math.cos(angle);
     const y = 428 + radius * Math.sin(angle);
     group.setAttribute('transform', `translate(${x} ${y})`);
-    const nearby = closest(x, y);
+    const nearby = nearestFour(stars, x, y);
     // Fade a link out as another neighbour comes within range.
     lines.forEach((line, k) => {
       const { i: index, distance } = nearby[k];
@@ -124,7 +119,7 @@ function move(event, burst = false) {
     const matrix = mesh.getScreenCTM();
     if (!matrix) return;
     const {x,y} = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
-    const nearest = closest(x, y).slice(0, 3);
+    const nearest = nearestFour(stars, x, y).slice(0, 3);
     const origin = nearest[0].i;
     visitor.setAttribute('opacity', 1);
     point.setAttribute('transform', `translate(${x} ${y})`);

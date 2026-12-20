@@ -1,3 +1,4 @@
+import { losslessPicture } from './lossless-picture.js';
 import { escapeHtml as escape } from './escape-html.js';
 import { readFileSync } from "node:fs";
 import { renderProjectBrick } from "./render-project-brick.js";
@@ -65,7 +66,12 @@ export function generateProjects({ write, layout, escape: e, projectData }) {
     if (!/^https?:\/\//.test(url) && !/^\/(?!\/)/.test(url)) throw new Error(`Invalid project URL: ${url}`);
     return e(url);
   };
-  const link = (url, label, cls = "") => `<a class="${cls}" href="${href(url)}"${url.startsWith('https://sovereignengineering.typeform.com/') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${e(label)} <span aria-hidden="true">↗</span></a>`;
+  const link = (url, label, cls = "") => {
+    const external = url.startsWith('https://sovereignengineering.typeform.com/')
+      ? ' target="_blank" rel="noopener noreferrer"'
+      : '';
+    return `<a class="${cls}" href="${href(url)}"${external}>${e(label)} <span aria-hidden="true">↗</span></a>`;
+  };
   const storyFor = p => stories.find(s => s.matches.includes(p.name));
   const entries = cohort => projects.filter(p => p.cohort === cohort).sort((a, b) => a.name.localeCompare(b.name));
   const intro = cohort => {
@@ -74,7 +80,12 @@ export function generateProjects({ write, layout, escape: e, projectData }) {
     if (data.body) return data.body.map(part => part.type === "link" ? link(part.href, part.text) : e(part.text)).join("");
     return `${data.leadLink ? link(data.leadLink.href, data.leadLink.label) + " " : ""}${e(data.paragraph)}`;
   };
-  const mark = (p, large = false) => `<div class="project-mark${large ? " project-mark-large" : ""}" aria-hidden="true">${p.logo ? `<img src="${href(p.logo)}" alt="" width="80" height="80" loading="lazy" decoding="async">` : `<span>${e(p.name.slice(0, 1))}</span>`}</div>`;
+  const mark = (p, large = false) => {
+    const icon = p.logo
+      ? losslessPicture(p.logo, `<img src="${href(p.logo)}" alt="" width="80" height="80" loading="lazy" decoding="async">`)
+      : `<span>${e(p.name.slice(0, 1))}</span>`;
+    return `<div class="project-mark${large ? " project-mark-large" : ""}" aria-hidden="true">${icon}</div>`;
+  };
   const card = (p, overview = false) => {
     const story = storyFor(p);
     const id = projectSlug(p.name);
@@ -101,8 +112,8 @@ export function generateProjects({ write, layout, escape: e, projectData }) {
   const scripts = '<script type="module" src="/src/project-archive.js"></script>';
   const summary = (c, compact = false) => `<a id="${c}" class="cohort-tile${compact ? " compact" : ""}" href="/projects/${c}/"><span class="cohort-code">${c}</span><h3>${e(intros[c]?.theme || c)}</h3><p>${entries(c).length} projects <span aria-hidden="true">↗</span></p></a>`;
   const heroArt = ({ name, logo, plant }) => plant
-    ? `<div class="project-plant-art" data-plant-species="${e(plant.species)}" data-plant-seed="${plant.seed}"><canvas role="img" aria-label="${e(name)}: the animated plant from our project garden"></canvas>${logo ? `<img class="project-plant-fallback" src="${href(logo)}" alt="${e(name)}" width="110" height="110">` : ""}</div>`
-    : `<div class="project-identity" aria-hidden="true"><svg viewBox="0 0 400 400"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="200" cy="200" r="145"/><circle cx="200" cy="200" r="110" stroke-dasharray="2 9"/><path d="M200 345 V290 M55 200 H110 M290 200 H345 M98 98 L137 137 M263 263 L302 302 M98 302 L137 263 M263 137 L302 98"/></g><g fill="#ed3238"><circle cx="200" cy="345" r="5"/><circle cx="55" cy="200" r="5"/><circle cx="302" cy="98" r="5"/></g></svg>${logo ? `<img src="${href(logo)}" alt="" width="110" height="110">` : `<span>${e(name[0])}</span>`}</div>`;
+    ? `<div class="project-plant-art" data-plant-species="${e(plant.species)}" data-plant-seed="${plant.seed}"><canvas role="img" aria-label="${e(name)}: the animated plant from our project garden"></canvas>${logo ? losslessPicture(logo, `<img class="project-plant-fallback" src="${href(logo)}" alt="${e(name)}" width="110" height="110">`) : ""}</div>`
+    : `<div class="project-identity" aria-hidden="true"><svg viewBox="0 0 400 400"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="200" cy="200" r="145"/><circle cx="200" cy="200" r="110" stroke-dasharray="2 9"/><path d="M200 345 V290 M55 200 H110 M290 200 H345 M98 98 L137 137 M263 263 L302 302 M98 302 L137 263 M263 137 L302 98"/></g><g fill="#ed3238"><circle cx="200" cy="345" r="5"/><circle cx="55" cy="200" r="5"/><circle cx="302" cy="98" r="5"/></g></svg>${logo ? losslessPicture(logo, `<img src="${href(logo)}" alt="" width="110" height="110">`) : `<span>${e(name[0])}</span>`}</div>`;
   write("projects/index.html", layout("Project archive", "Explore projects built across Sovereign Engineering cohorts.", "/projects/", `<div class="project-archive">
     <span id="project-highlights" class="legacy-anchor" aria-hidden="true"></span><header class="projects-hero"><div><p class="section-index">Sovereign Engineering / Project archive</p><h1>Built here.<br><em>Out there.</em></h1><p class="content-lead">Tools, protocols, and experiments from builders who came together to ship something real.</p></div><a class="text-link" href="#directory-title">Explore the archive ↓</a></header>
     <section class="project-lineage project-building-blocks"><div class="archive-section-heading"><h2>Building blocks.</h2><p>Explore the foundations we build with.</p></div>${stories.filter(s => s.buildingBlock).map(s => `<a href="/projects/${s.slug}/">${renderProjectBrick(s.slug)}<strong>${e(s.name)}</strong><span aria-hidden="true">→</span></a>`).join("")}</section>

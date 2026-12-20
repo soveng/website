@@ -136,7 +136,8 @@ Include any limits. Match the evidence to the change.
 - **Signup.** Run `node --test tests/subscribe.test.cjs` with its mocked provider.
   Check failure handling and privacy. Never use real subscriber data in tests.
 - **Design and motion.** Compare the base branch with the preview on desktop
-  and mobile. Watch the transitions in both scroll directions. Check resizing,
+  and mobile. Run the optional [browser smoke test](docs/performance/README.md#browser-smoke-test)
+  when Chrome and Playwright are available. Watch transitions in both scroll directions. Check resizing,
   keyboard navigation and reduced motion. Include screenshots for layout and
   a short recording or repeatable steps for motion.
 - **Performance.** Use the same device, viewport, content, cache state and

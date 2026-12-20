@@ -22,8 +22,14 @@ const replacements = {
 let headingCounts = new Map();
 const markdown = new Marked({gfm:true, renderer: {
   heading({tokens,depth,text}) {
-    const key=slug(text), count=headingCounts.get(key)||0;headingCounts.set(key,count+1);
-    return `<h${depth} id="${key}${count?'-'+count:''}">${this.parser.parseInline(tokens)}</h${depth}>`;
+    const key = slug(text);
+    const count = headingCounts.get(key) || 0;
+    headingCounts.set(key, count + 1);
+    const id = count ? `${key}-${count}` : key;
+    // The page supplies its own h1. Keep the author's anchors and type scale.
+    const level = Math.max(2, depth);
+    const style = depth === 1 ? ' class="article-heading"' : '';
+    return `<h${level}${style} id="${id}">${this.parser.parseInline(tokens)}</h${level}>`;
   }
 }});
 markdown.use({extensions:[{
@@ -36,16 +42,18 @@ export function richMarkdown(content = '', base = null) {
   headingCounts = new Map();
   return sanitizeHtml(markdown.parse(content), {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
-    allowedAttributes: { div:['id'],section:['id'],a:['href','title','target','rel'],img:['src','alt','title','loading','decoding','width','height'],code:['class'],h1:['id'],h2:['id'],h3:['id'],h4:['id'],h5:['id'],h6:['id'] },
+    allowedAttributes: { div:['id'],section:['id'],a:['href','title','target','rel'],img:['src','alt','title','loading','decoding','width','height'],code:['class'],h1:['id'],h2:['id','class'],h3:['id'],h4:['id'],h5:['id'],h6:['id'] },
+    allowedClasses: { h2: ['article-heading'] },
     allowedSchemes:['https','http','mailto'],
     transformTags: { a: (tag,attrs) => {
       let href=attrs.href?.replace(/^nostr:/i,'https://njump.me/');
       if(base && href?.startsWith('/') && !href.startsWith('//'))href=new URL(href,base).href;
       return {tagName:tag,attribs:{...attrs,href}};
     }, img: (tag, attrs) => {
+      if (!attrs.alt && attrs.title) attrs.alt = attrs.title;
       let dimensions={};
       if(attrs.src?.startsWith('/')&&!attrs.src.startsWith('//')) {
-        const {width,height}=imageSize(readFileSync(`public${attrs.src}`));dimensions={width,height};
+        const {width,height}=imageSize(readFileSync(`public${attrs.src}`));dimensions={width:String(width),height:String(height)};
       }
       return {tagName:tag,attribs:{...attrs,...dimensions,loading:'lazy',decoding:'async'}};
     } },

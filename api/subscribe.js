@@ -20,13 +20,41 @@ module.exports = async function subscribe(req, res) {
     try { if (new URL(origin).host !== req.headers.host) return reply(403, 'Please sign up through our website.'); }
     catch { return reply(403, 'Please sign up through our website.'); }
   }
-  let body = req.body;
-  if (typeof body === 'string') {
-    if (body.length > 2048) return reply(413, 'Please submit only your email address.');
-    try { body = (req.headers['content-type'] || '').includes('application/json') ? JSON.parse(body) : Object.fromEntries(new URLSearchParams(body)); }
-    catch { return reply(400, 'Please enter a valid email address.'); }
+  const invalid = () => reply(400, 'Please enter a valid email address.');
+  const tooLarge = () => reply(413, 'Please submit only your email address.');
+  const limit = 2048;
+  const length = req.headers['content-length'];
+  if (length !== undefined && !/^\d+$/.test(length)) return invalid();
+  if (Number(length) > limit) return tooLarge();
+
+  let body;
+  try {
+    body = req.body;
+    if (typeof body === 'string') {
+      if (Buffer.byteLength(body) > limit) return tooLarge();
+      if ((req.headers['content-type'] || '').includes('application/json')) {
+        body = JSON.parse(body);
+      } else {
+        // URLSearchParams silently replaces malformed UTF-8.
+        decodeURIComponent(body);
+        const fields = new URLSearchParams(body);
+        body = Object.create(null);
+        for (const [key, value] of fields) {
+          if (Object.hasOwn(body, key)) return invalid();
+          body[key] = value;
+        }
+      }
+    }
+  } catch { return invalid(); }
+
+  // A pre-parsed body can only tell us the size of the decoded fields.
+  if (!body || typeof body !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(body))) return invalid();
+  let bytes = 0;
+  for (const key of Object.keys(body)) {
+    if (!['email', 'cohort', 'website'].includes(key) || typeof body[key] !== 'string') return invalid();
+    bytes += Buffer.byteLength(body[key]);
   }
-  if (!body || typeof body !== 'object') return reply(400, 'Please enter a valid email address.');
+  if (bytes > limit) return tooLarge();
   if (body.website) return reply(200, accepted);
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, 'Please enter a valid email address.');

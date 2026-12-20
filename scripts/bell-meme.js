@@ -21,18 +21,18 @@ export const bellMeme = `<svg class="bell-meme" viewBox="0 0 760 610" role="img"
             <path class="bell-trace" pathLength="1" d="M40 390 C164 390 224 372 280 234 C317 142 336 89 380 89 C424 89 443 142 480 234 C536 372 596 390 720 390"/>
             <g class="bell-thinker meme-character">
               <svg x="313" y="0" width="140" height="126" viewBox="265 65 155 140" overflow="hidden">
-                <image href="/images/bell-curve-meme.png" width="675" height="499"/>
+                <image href="/images/bell-curve-meme-lossless.webp" width="675" height="499"/>
               </svg>
             </g>
             <g class="bell-sage meme-character">
               <svg x="578" y="232" width="140" height="155" viewBox="495 248 165 183" overflow="hidden">
-                <image href="/images/bell-curve-meme.png" width="675" height="499"/>
+                <image href="/images/bell-curve-meme-lossless.webp" width="675" height="499"/>
               </svg>
             </g>
             <g class="bell-grug">
               <g class="grug-portrait meme-character">
                 <svg x="35" y="170" width="228" height="185" viewBox="15 300 155 126" overflow="hidden">
-                  <image href="/images/bell-curve-meme.png" width="675" height="499"/>
+                  <image href="/images/bell-curve-meme-lossless.webp" width="675" height="499"/>
                 </svg>
               </g>
             </g>

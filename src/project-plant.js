@@ -7,7 +7,7 @@ if (art) {
   async function start() {
     await Promise.all([
       document.fonts.ready,
-      ...[...document.querySelectorAll('link[rel="stylesheet"]')].map(link => link.sheet ? Promise.resolve() : new Promise(resolve => {
+      ...[...document.querySelectorAll('link[rel="stylesheet"]')].map(link => link.sheet || new URL(link.href).origin !== location.origin ? Promise.resolve() : new Promise(resolve => {
         link.addEventListener('load', resolve, {once:true});
         link.addEventListener('error', resolve, {once:true});
       })),
@@ -17,12 +17,13 @@ if (art) {
     art.classList.add('is-ready');
     let frame = 0;
     let previous = 0;
-    let elapsed = 0;
     let visible = false;
     const duration = art.dataset.plantSpecies === 'mycelium' ? 10000 : 8500;
+    let elapsed = reduced.matches ? duration : 0;
     function tick(time) {
       frame = 0;
-      if (!visible || document.hidden || reduced.matches) { previous = 0; return; }
+      if (reduced.matches) return syncMotion();
+      if (!visible || document.hidden) { previous = 0; return; }
       if (previous) elapsed += Math.min(time - previous, 80);
       previous = time;
       renderer.state.progress = Math.min(1, elapsed / duration);
@@ -38,13 +39,19 @@ if (art) {
       else resume();
     }).observe(art);
     document.addEventListener('visibilitychange', () => { previous = 0; resume(); });
-    reduced.addEventListener('change', () => {
+    function syncMotion() {
       renderer.state.reducedMotion = reduced.matches;
       if (reduced.matches) {
-        cancelAnimationFrame(frame); frame = 0; elapsed = duration;
-        renderer.state.progress = 1; renderer.draw();
-      } else resume();
-    });
+        cancelAnimationFrame(frame);
+        frame = 0;
+        elapsed = duration;
+        renderer.state.progress = 1;
+      }
+      // Keep the completed plant and restart any moving packets.
+      renderer.draw();
+      resume();
+    }
+    reduced.addEventListener('change', syncMotion);
   }
   start().catch(error => console.error('Could not start project plant:', error));
 }
