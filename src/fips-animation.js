@@ -1,4 +1,5 @@
 import { createRootLayer } from './fips-webgl.js';
+import { packetRouteChoices, packetRouteTip } from './fips-packet-routes.js';
 
 // FIPS grows underground from the exact base of the TollGate mangrove.
 export function createFipsAnimation(canvas, reducedMotion, { standalone = false, theme = "light" } = {}) {
@@ -68,14 +69,9 @@ export function createFipsAnimation(canvas, reducedMotion, { standalone = false,
   const grown = (branch, progress) => branch && branch.arrival + branch.duration <= progress;
 
   function changeRoute(route, progress, minY = .55) {
-    // Pick only completed paths. Leave the other two destinations alone.
-    const available = branch => grown(branch, progress) && !routes.some(r => r.at(-1) === branch);
-    const tips = sortedTips.filter(available);
-    const lower = tips.filter(tip => tip.end.y > minY);
-    if (minY > .55 && !lower.length) return false;
-    // On short screens the stem can be ready before the first side shoots.
-    const choices = lower.length ? lower : tips.length ? tips : branches.filter(available);
-    const tip = choices[Math.floor(Math.random() * choices.length)];
+    const choices = packetRouteChoices(sortedTips, branches, routes, progress, minY);
+    if (choices === null) return false;
+    const tip = packetRouteTip(choices, Math.random());
     ancestry(tip || stem[0], route);
     return true;
   }
