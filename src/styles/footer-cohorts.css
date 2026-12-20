@@ -21,7 +21,7 @@
 }
 @media(max-width:720px) {
   .site-footer,.finale .site-footer { grid-template-columns:1fr; gap:36px; padding:36px 0; }
-  .footer-sitemap { gap:32px 12px; }
+  .footer-sitemap { gap:32px 4px; }
 }
 
 .site-footer,.finale .site-footer { border-top:0; padding-top:0; }
