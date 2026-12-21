@@ -920,8 +920,8 @@
     "name": "hashpool",
     "description": "Improvements on hashpool - mining pools, eHash & Cashu",
     "cohort": "SEC-05",
-    "link": "https://github.com/vnprc/hashpool",
-    "linkText": "github.com/vnprc/hashpool",
+    "link": "https://gitlab.com/vnprc/hashpool",
+    "linkText": "gitlab.com/vnprc/hashpool",
     "logo": "/images/showcase/bitcoin-logo.png",
     "highlight": false,
     "extraLinks": [
