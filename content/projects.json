@@ -1278,7 +1278,13 @@
     "link": "https://gist.github.com/BoltTouring/dde944661df330ec5119af8ef94159e1",
     "linkText": "gist.github.com/BoltTouring",
     "logo": "/images/showcase/bitcoin-logo.png",
-    "highlight": false
+    "highlight": false,
+    "extraLinks": [
+      {
+        "link": "https://gist.github.com/BoltTouring/5376f9cf02b6949252cd17c2f41b453f",
+        "linkText": "Scanless Silent Payments demo"
+      }
+    ]
   },
   {
     "name": "FriendPub",
@@ -1296,6 +1302,165 @@
     "link": "https://cashutube.satsandsports.cash/",
     "linkText": "cashutube.satsandsports.cash",
     "logo": "/images/showcase/bitcoin-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "BIP-85 Nostr Application",
+    "description": "Defines application number 9000 and a derivation path for deriving Nostr keys from a master seed.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/bitcoin/bips/pull/2126",
+    "linkText": "github.com/bitcoin/bips/pull/2126",
+    "logo": "/images/showcase/bitcoin-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "OpenContinuity",
+    "description": "Draft NIP for publishing checkpoints and evidence of Nostr identity continuity across keys.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/nostr-protocol/nips/pull/2278",
+    "linkText": "github.com/nostr-protocol/nips/pull/2278",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "pubSwitch",
+    "description": "Prototype for preparing a Nostr key migration and announcing the change to followers.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/jodobear/pubSwitch",
+    "linkText": "github.com/jodobear/pubSwitch",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Signer UX Testbed",
+    "description": "Web app for testing signer approval flows and warnings by Nostr event kind.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/flox1an/signer-ux-research",
+    "linkText": "github.com/flox1an/signer-ux-research",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "FrostyCashuWallet",
+    "description": "Cashu wallet demo where several signers cooperate to authorize a payment using FROST.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/SatsAndSports/FrostyCashuWallet",
+    "linkText": "github.com/SatsAndSports/FrostyCashuWallet",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Rust ContextVM SDK",
+    "description": "Native Rust SDK for building ContextVM clients and services that carry MCP over Nostr.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/k0sti/rust-contextvm-sdk",
+    "linkText": "github.com/k0sti/rust-contextvm-sdk",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Relatr ELO Plugins",
+    "description": "Relatr prototype for publishing custom Nostr web-of-trust scoring rules as events.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/ContextVM/relatr/tree/elo-plugins",
+    "linkText": "github.com/ContextVM/relatr/tree/elo-plugins",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Flower Market",
+    "description": "Marketplace that rewards storage servers for proving they can retrieve and serve data.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/tidley/flower-market",
+    "linkText": "github.com/tidley/flower-market",
+    "logo": "/images/showcase/blossom-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Blossom Fire",
+    "description": "Live-streaming prototype that coordinates viewers over Nostr and delivers media chunks through Blossom.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/tidley/blossom-fire-demo",
+    "linkText": "github.com/tidley/blossom-fire-demo",
+    "logo": "/images/showcase/blossom-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Nostube",
+    "description": "Video client built on Nostr and Blossom. SEC-06 work explored filtering videos with Relatr trust scores.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/flox1an/nostube",
+    "linkText": "github.com/flox1an/nostube",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Drostr",
+    "description": "Private file sharing with Blossom media servers and key exchange over Nostr.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/acerbisgianluca/drostr",
+    "linkText": "github.com/acerbisgianluca/drostr",
+    "logo": "/images/showcase/blossom-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "CSH",
+    "description": "SSH over ContextVM, including a web terminal that connects through Nostr relays.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/jodobear/csh",
+    "linkText": "github.com/jodobear/csh",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Antenna Tracker",
+    "description": "ESP32 antenna tracker controlled remotely with MCP over Nostr.",
+    "cohort": "SEC-06",
+    "link": "https://gitworkshop.dev/npub19jxm8d9lwp6lnujdkjwkgslpgnrcqgrv9v2kw8gdmt4uzzg3pruse3s0f3/relay.ngit.dev/antenna-tracker",
+    "linkText": "gitworkshop.dev/npub19jxm8d9lwp6lnujdkjwkgslpgnrcqgrv9v2kw8gdmt4uzzg3pruse3s0f3/relay.ngit.dev/antenna-tracker",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Auditable Voting",
+    "description": "Local voting demo that uses Cashu-style proofs and Nostr events to make ballots auditable.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/alexxie16/auditable-voting",
+    "linkText": "github.com/alexxie16/auditable-voting",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Silent Alarm",
+    "description": "Duress PIN prototype that sends an encrypted SOS and location updates to trusted contacts.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/ethicnology/sec-6-silent-alarm",
+    "linkText": "github.com/ethicnology/sec-6-silent-alarm",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Nostr Learning Center",
+    "description": "Interactive lessons and quizzes on Nostr keys, events, relays and NIPs. Learners can save progress over Nostr.",
+    "cohort": "SEC-06",
+    "link": "https://github.com/alexxie16/nostr-learning-center",
+    "linkText": "github.com/alexxie16/nostr-learning-center",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false,
+    "extraLinks": [
+      {
+        "link": "https://nostr-learning-center.vercel.app",
+        "linkText": "Live lessons"
+      }
+    ]
+  },
+  {
+    "name": "FIPS",
+    "description": "Early mesh networking demo that connected two TollGates, tested Wi-Fi and Ethernet failover, and ran a Nostr relay over FIPS.",
+    "cohort": "SEC-06",
+    "link": "https://fips.network/",
+    "linkText": "fips.network",
+    "logo": "/images/showcase/fips-logo.png",
     "highlight": false
   },
   {
@@ -1418,7 +1583,7 @@
   },
   {
     "name": "Hashtree FUSE Mount",
-    "description": "Mounts Hashtree content as a live filesystem. File changes publish new roots and propagate over Blossom-backed distribution.",
+    "description": "Mounts Hashtree content as a live filesystem. File changes publish new Merkle roots over Nostr, and peers can forward requests for missing Blossom blobs.",
     "cohort": "SEC-07",
     "link": "https://github.com/mmalmi/hashtree",
     "linkText": "github.com/mmalmi/hashtree",
@@ -1541,6 +1706,81 @@
     "highlight": false
   },
   {
+    "name": "FIPS Native",
+    "description": "Cross-platform Tauri app for running a FIPS node and viewing its network topology on desktop or Android.",
+    "cohort": "SEC-07",
+    "link": "https://github.com/9qeklajc/fips-native",
+    "linkText": "github.com/9qeklajc/fips-native",
+    "logo": "/images/showcase/fips-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Shadow",
+    "description": "VPN prototype that connects a mobile device to the FIPS mesh.",
+    "cohort": "SEC-07",
+    "link": "https://github.com/justinmoon/shadow",
+    "linkText": "github.com/justinmoon/shadow",
+    "logo": "/images/showcase/fips-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Nostr Double Ratchet v2",
+    "description": "Experimental Rust rewrite of the Nostr Double Ratchet library for end-to-end encrypted messaging on desktop and mobile.",
+    "cohort": "SEC-07",
+    "link": "https://github.com/lauri000/nostr-double-ratchet/tree/experimental",
+    "linkText": "github.com/lauri000/nostr-double-ratchet/tree/experimental",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Nostr DMs in Hermes Agent",
+    "description": "Proposed Hermes Agent channels for encrypted Nostr messaging via NIP-17 and Double Ratchet.",
+    "cohort": "SEC-07",
+    "link": "https://github.com/NousResearch/hermes-agent/pull/6765",
+    "linkText": "github.com/NousResearch/hermes-agent/pull/6765",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false,
+    "extraLinks": [
+      {
+        "link": "https://github.com/NousResearch/hermes-agent/pull/7182",
+        "linkText": "Double Ratchet PR"
+      }
+    ]
+  },
+  {
+    "name": "CVM-MLS",
+    "description": "Messaging Layer Security delivery service built on ContextVM for end-to-end encrypted group messaging.",
+    "cohort": "SEC-07",
+    "link": "https://github.com/ContextVM-org/cvm-mls",
+    "linkText": "github.com/ContextVM-org/cvm-mls",
+    "logo": "/images/showcase/nostr-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "Nostr Photos",
+    "description": "Mobile photo and video library that stores files on Blossom and publishes its Merkle root to Nostr.",
+    "cohort": "SEC-07",
+    "link": "https://github.com/autumndomingo/nostr-photos",
+    "linkText": "github.com/autumndomingo/nostr-photos",
+    "logo": "/images/showcase/blossom-logo.png",
+    "highlight": false
+  },
+  {
+    "name": "FIPS",
+    "description": "Continued work on the mesh network, with automatic peer discovery and routing across Wi-Fi, Bluetooth, and Ethernet.",
+    "cohort": "SEC-07",
+    "link": "https://fips.network/",
+    "linkText": "fips.network",
+    "logo": "/images/showcase/fips-logo.png",
+    "highlight": false,
+    "extraLinks": [
+      {
+        "link": "https://github.com/jmcorgan/fips",
+        "linkText": "github.com/jmcorgan/fips"
+      }
+    ]
+  },
+  {
     "name": "Totem",
     "description": "Modular hardware for running napplets on user-controlled devices connected over a FIPS mesh. Two Totem prototypes found each other during SEC-08; the platform remains experimental.",
     "cohort": "SEC-08",
@@ -1653,12 +1893,18 @@
   },
   {
     "name": "FIPS on FreeBSD",
-    "description": "Exploratory FreeBSD packaging and service support for FIPS, including TUN integration work.",
+    "description": "FreeBSD port of FIPS with native packaging, a system service, TUN networking and .fips DNS.",
     "cohort": "SEC-08",
-    "link": "",
-    "linkText": "",
+    "link": "https://github.com/jmcorgan/fips/tree/master/packaging/freebsd",
+    "linkText": "FreeBSD packaging",
     "logo": "/images/showcase/fips-logo.png",
-    "highlight": false
+    "highlight": false,
+    "extraLinks": [
+      {
+        "link": "https://github.com/jmcorgan/fips/pull/129",
+        "linkText": "FreeBSD port PR"
+      }
+    ]
   },
   {
     "name": "fipsd",
@@ -1857,7 +2103,13 @@
     "link": "https://github.com/jurraca/narwal",
     "linkText": "github.com/jurraca/narwal",
     "logo": "/images/showcase/blossom-logo.png",
-    "highlight": false
+    "highlight": false,
+    "extraLinks": [
+      {
+        "link": "https://github.com/jurraca/narwal-cli",
+        "linkText": "Narwal publisher CLI"
+      }
+    ]
   },
   {
     "name": "Hashtree Explainer",
